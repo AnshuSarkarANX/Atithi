@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { fetchFoundationStatus } from '@/api/foundation'
 import { supabase } from '@/lib/supabase'
 
@@ -25,6 +26,7 @@ export function FoundationPage() {
     <header>Moi Achhin Hotel &amp; Lodging</header>
     <h1>Atithi</h1>
     <p className="location">Tenga, Arunachal Pradesh</p>
+    <Link to="/account">My account</Link>
     <section aria-labelledby="inventory" className="mt-12 border-t border-border pt-6">
       <h2 id="inventory">Development inventory</h2>
       <div aria-live="polite"><InventoryStatus /></div>

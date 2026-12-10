@@ -7,5 +7,5 @@ const validEndpoint = endpoint && (endpoint.protocol === 'https:' ||
   (endpoint.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname)))
 
 export const supabase = validEndpoint && key?.startsWith('sb_publishable_')
-  ? createClient(endpoint.origin, key)
+  ? createClient(endpoint.origin, key, { auth: { flowType: 'pkce' } })
   : null

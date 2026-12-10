@@ -31,3 +31,34 @@
   button { margin-top: 1rem; border-radius: var(--radius); background: var(--primary); color: var(--primary-foreground); padding: .65rem 1rem; cursor: pointer; }
   a { text-decoration: underline; }
 }
+.inventory-editor section { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.25rem; }
+.inventory-editor li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.inventory-editor li button { flex: none; margin: 0; white-space: nowrap; }
+.inventory-editor form { max-width: 30rem; margin-block: 1.25rem; }
+.inventory-editor fieldset { min-width: 0; }
+.inventory-editor legend { font-weight: 600; }
+.inventory-editor label { display: block; margin-top: .75rem; }
+.inventory-editor input:not([type=checkbox]) { display: block; width: 100%; margin-top: .25rem; padding: .5rem; border: 1px solid var(--muted-foreground); border-radius: var(--radius); background: white; }
+.inventory-editor button:disabled { opacity: .6; cursor: default; }
+.inventory-editor select { display: block; margin-top: .25rem; width: 100%; padding: .5rem; background: white; border: 1px solid var(--muted-foreground); border-radius: var(--radius); }
+.booking-page h1 { font-size: clamp(2.8rem, 9vw, 5rem); }
+.reservation-panel, .my-bookings li { padding: 1.5rem 0; border-top: 1px solid var(--border); margin-top: 1.5rem; }
+.reservation-panel legend { font: 500 1.4rem/1.4 Georgia, serif; }
+.reservation-panel fieldset { min-width: 0; }
+.reservation-panel fieldset fieldset { margin-top: 1.25rem; }
+.reservation-panel label { display: block; margin-top: .8rem; }
+.reservation-panel input, .reservation-panel textarea { display: block; width: min(100%, 28rem); margin: .3rem 0 .65rem; border: 1px solid var(--muted-foreground); padding: .5rem; border-radius: var(--radius); background: white; }
+.reservation-panel input[type=number] { width: 6rem; }
+.quote-details { max-width: 32rem; margin-block: 1.25rem; }
+.quote-details p { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--border); }
+.quote-details strong { white-space: nowrap; }
+.my-bookings summary { cursor: pointer; text-decoration: underline; padding-block: .5rem; }
+.booking-page p { overflow-wrap: anywhere; }
+.inquiry-card { margin: 1.5rem 0; border-top: 1px solid var(--border); padding: 1rem 0; }
+.inquiry-card h2 { margin-bottom: .25rem; }
+.inquiry-card h3 { margin-top: 1rem; font-weight: 600; }
+.inquiry-message { white-space: pre-wrap; margin-top: .75rem; }
+.booking-page button:disabled { opacity: .65; cursor: default; }
+.notification-link { display: inline-flex; align-items: center; gap: .3rem; }
+.notification-link > span { display: inline-flex; }
+.unread-bubble { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding-inline: .3rem; border-radius: 1rem; background: #914023; color: white; font: 600 .8rem/1 system-ui,sans-serif; font-variant-numeric: tabular-nums; }

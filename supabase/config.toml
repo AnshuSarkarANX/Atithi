@@ -26,13 +26,44 @@ port = 54323
 [auth]
 enabled = true
 site_url = "http://localhost:5173"
-enable_signup = false
+enable_signup = true
+additional_redirect_urls = ["http://localhost:5173/account"]
 enable_anonymous_sign_ins = false
+
+[auth.email]
+enable_signup = false
+
+[auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
 
 [analytics]
 enabled = false
 
 # Public connectivity probe. Only aggregate catalogue counts may leave this endpoint.
 [functions.foundation-status]
+enabled = true
+verify_jwt = false
+
+# The handler validates every bearer token through Supabase Auth.
+[functions.account-profile]
+enabled = true
+verify_jwt = false
+
+[functions.availability]
+enabled = true
+verify_jwt = false
+
+# The handler verifies the session and the database resolves the current owner role.
+[functions.owner-inventory]
+enabled = true
+verify_jwt = false
+
+[functions.reservations]
+enabled = true
+verify_jwt = false
+
+[functions.communications]
 enabled = true
 verify_jwt = false

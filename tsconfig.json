@@ -28,6 +28,6 @@
   "include": [
     "src",
     "vite.config.ts",
-    "supabase/functions/foundation-status/handler.ts"
+    "supabase/functions/*/handler.ts"
   ]
 }

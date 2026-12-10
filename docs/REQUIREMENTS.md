@@ -5,16 +5,30 @@ Moi Achhin Hotel & Lodging in Tenga, Arunachal Pradesh needs a single record of 
 ## People and access
 
 - Guests search rooms, view property details, select meals, submit special requirements, reserve a room, pay an advance, view their bookings and send inquiries.
+- Phase 4 allows guests to search without signing in. Search results and property details preserve the dates and guest count in the URL. The property page shows room capacity, nightly rates and active per-serving meal prices from availability.
+- Room search shows the tax-inclusive nightly rate and the room total for the selected nights. **Select room** opens the room for any role. Guests can choose up to one dish per breakfast, lunch and dinner category for a stay date and repeat a day's menu across the stay with date-specific changes. Meal dates include check-in and end before checkout. The schedule survives reload and Google sign-in, appears in the inquiry or booking, and supplies the quantities for the server quote.
+- Owner and staff navigation supports browsing availability. Personal booking, inquiry and reservation actions are guest-only in the interface. Opening a guest-only page with an owner or staff account returns to My account.
 - Owners manage room inventory and meals, review bookings and payment records, approve or cancel bookings, and receive notifications.
 - Staff is a reserved role. New accounts start as guests. Only server-controlled allow-lists of verified email addresses can confer privileged roles.
+- Phase 2 matches the current confirmed Auth email to a verified Google identity and a private allow-list entry. Role changes take effect on the next protected profile request. The account page supports signing out of the current browser session.
 - Every protected endpoint validates the caller and authorizes the operation on the requested resource. Booking access is scoped to the guest's identity or an authorized owner.
+
+## Guest communication
+
+Guests, owners and staff see their own unread count in navigation. New notifications shows only unread items, five per page. Reading one updates the counter and moves the item into read-only history, paginated at 20 items. Both lists follow the same recipient and role access rules.
+
+Guests can draft a question on the property site. Sending requires a confirmed account email matching a verified Google identity. An optional alternate contact email is guest-supplied information. Owners receive in-app notifications, can reply once and can resolve an inquiry. Guests can open their own inquiries, replies and notifications under My account. A transition from awaiting approval to confirmed creates one in-app confirmation per booking. Phase 7 can ship independently of the Phase 6 approval controls.
 
 ## Booking and payment rules
 
 - Each room represents one physical unit. Check-in is inclusive and checkout exclusive in the property's local calendar. Back-to-back stays are allowed.
 - The database must validate availability and create the reservation in one transaction, including for concurrent requests. Active holds occupy the same inventory as bookings awaiting approval and approved bookings.
 - Unpaid holds expire automatically. The reservation path also reclaims expired holds so a delayed cleanup job cannot indefinitely block inventory.
+- A signed-in guest reviews a server quote before placing a hold. The booking stores the guest name, account email, special requirements and a snapshot of the quoted room and meal prices. Replaying the same hold request returns the original booking, including its original expiry. An expired hold requires a new reservation request.
+- Development holds last 30 minutes. Room and meal prices include tax. The quote counts room-nights and whole meal servings for the entire stay. Owners assign each physical room to one category. For each category they can enable online advance bookings and set the percentage of the total due upfront (0–100%, up to two decimal places). A guest can see a closed category's available rooms and contact the hotel. Enabled categories support 0% for a zero-advance quote. The server rounds the advance to the nearest paise and snapshots the category and rate on the hold.
 - Server code reads configured prices and advance rules, calculates the quote and preserves the amounts used for payment reconciliation. The client supplies selections.
+- Owners can add rooms and meal options, edit names, capacity and prices, and deactivate or reactivate items. Each physical room and each meal has a stable ID and code. Rates use decimal rupees per room-night or per serving. Store INR amounts to two decimal places, including historical booking rates. Convert the final amount to integer paise on the server when calling Razorpay.
+- Owners may configure a positive maximum number of nights per stay. The initial setting is unlimited. Availability accepts arrival today or later in Asia/Kolkata, a later checkout and a positive whole guest count. It returns active rooms that fit the whole party and active meal options. Confirmed stays and stays awaiting approval block their room. Cancelled stays free it.
 - Verify the test payment signature on the server, bind it to the stored order, amount, currency and booking, and handle duplicate notifications idempotently. A verified payment moves a booking to owner review. Only owner approval confirms the booking.
 
 ## Delivery plan and approval gates
@@ -31,9 +45,11 @@ Moi Achhin Hotel & Lodging in Tenga, Arunachal Pradesh needs a single record of 
 
 At every gate run relevant tests, lint and type checking, record results and outstanding checks in PROGRESS.md, then wait for approval. A full owner dashboard, service requests, guest chat, reviews and other optional features are outside the seven phases.
 
+For the existing hosted Phase 1 test project, preserve its records and verify the applied foundation with rollback-only SQL tests. Use a separate empty or disposable database for a clean reset and seed replay.
+
 ## Assumptions and decisions still needed
 
-- Phase 1 uses a single property, INR amounts in integer paise and local stay dates in Asia/Kolkata. Seed prices, capacities, room names and guest details are synthetic. A meal price represents one serving per person.
+- Phase 1 uses a single property, INR pricing and local stay dates in Asia/Kolkata. Seed prices, capacities, room names and guest details are synthetic. A meal price represents one serving per person.
 - Seed bookings are private historical fixtures with no sign-in accounts. Future guest-created bookings must be linked to the authenticated user's ID.
-- Confirm real inventory, pricing, meal units, occupancy rules and taxes before configuring guest quotes. Confirm hold duration, advance formula, rounding, late-payment handling, cancellation/refund policy and owner approval timing before enabling their respective workflows.
+- Confirm real inventory, pricing, meal units and occupancy rules before using production rates. The owner sets each category's advance percentage. Confirm late-payment handling, cancellation/refund policy and owner approval timing before enabling their respective workflows.
 - An authorized operator must supply approved role emails, Google OAuth configuration and Razorpay test credentials when those phases are approved.
