@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8f6ef;
+  --foreground: #213d35;
+  --primary: #195343;
+  --primary-foreground: #fff;
+  --muted: #eeece3;
+  --muted-foreground: #506358;
+  --border: #c6cec1;
+  --radius: .5rem;
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+}
+@layer base {
+  body { background: var(--background); color: var(--foreground); font-family: 'Source Sans 3', system-ui, sans-serif; }
+  main { max-width: 50rem; margin: 0 auto; padding: clamp(2rem, 8vw, 6rem) 1.5rem; }
+  header, dt { font-weight: 600; }
+  h1 { font: 500 clamp(4rem, 15vw, 8rem)/1.15 'Spectral', Georgia, serif; margin: 2rem 0 .5rem; }
+  h2 { font: 500 1.75rem/1.3 'Spectral', Georgia, serif; margin-bottom: 1rem; }
+  p { max-width: 54ch; line-height: 1.65; }
+  dt, .location { color: var(--muted-foreground); }
+  dd { font-size: 2.5rem; font-variant-numeric: tabular-nums; }
+  button { margin-top: 1rem; border-radius: var(--radius); background: var(--primary); color: var(--primary-foreground); padding: .65rem 1rem; cursor: pointer; }
+  a { text-decoration: underline; }
+}

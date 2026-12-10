@@ -1,0 +1,38 @@
+project_id = "atithi"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.migrations]
+enabled = true
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+enable_signup = false
+enable_anonymous_sign_ins = false
+
+[analytics]
+enabled = false
+
+# Public connectivity probe. Only aggregate catalogue counts may leave this endpoint.
+[functions.foundation-status]
+enabled = true
+verify_jwt = false
