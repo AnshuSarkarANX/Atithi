@@ -13,7 +13,11 @@ Use Node.js 22.18 or newer and run `npm ci` from the repository root. Keep the e
 
 Run `npm run dev` and open the local URL printed by Vite. Restart Vite after editing the environment file. Choose check-in, checkout and guests, then select **Search rooms**. A room name opens its details and the property's active meal options. The results and property URLs preserve the stay across refreshes and shared links. **Property** on the home page opens today's one-night, one-guest view in the property calendar.
 
-Guest pages use the same two public environment values and the deployed `availability` Edge Function. The foundation connectivity check remains available at `/development`. The homepage artwork is an illustrative mountain landscape.
+On mobile, use **Menu** in the navigation bar to open the available navigation links. Tap outside the menu or press Escape to close it.
+
+Guest pages use the same two public environment values and the deployed `availability` Edge Function. The foundation connectivity check remains available at `/development`. The homepage uses an AI-generated illustrative mountain landscape, not a photograph of the property.
+
+Room selection, reservation, account, inquiry, notification and inventory pages share the same visual design. Owner inventory remains a single page with room, meal and category forms.
 
 Room results show the nightly rate and room total for the chosen dates. **Select room** opens its details. Pick a **Meal date**, then choose up to one dish each for breakfast, lunch and dinner. Skip any category or change its dish while keeping its serving count. Owners assign each dish a category in **Manage inventory**. **Use this menu for every day** replaces the stay's schedule with the selected day's meals and quantities. You can then change or clear individual dates. Meal dates run from arrival through the last overnight stay. The stay total includes the room and scheduled meals. Online-bookable rooms offer **Reserve this room**. For other rooms, **Ask about this stay** opens an editable inquiry with the room, dates, party size and meal schedule.
 
@@ -21,7 +25,7 @@ Room results show the nightly rate and room total for the chosen dates. **Select
 
 ### Google accounts
 
-From the home page, open **My account** and choose **Continue with Google**. Supabase Auth handles the PKCE exchange and restores the session on reload. The account page reads the role from the protected `account-profile` Edge Function. **Sign out** ends the current browser session.
+From the home page, open **My account** and choose **Continue with Google**. Supabase Auth handles the PKCE exchange and restores the session on reload. The account page reads the role from the protected `account-profile` Edge Function. Owners can open **Owner → Sign out** in the top bar to end the current browser session.
 
 For a new test project, create a Google OAuth web client. Use `http://localhost:5173` as the development JavaScript origin and the Supabase provider's `https://<project-ref>.supabase.co/auth/v1/callback` as the Google redirect URI. Enable Google in the hosted project's Auth provider settings, enter the client ID and secret there, and add `http://localhost:5173/account` to the project's allowed redirect URLs. For Google's testing audience, add the test Gmail address under **Test users**. [Supabase Google OAuth guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
 
@@ -31,23 +35,27 @@ An Auth user receives a profile automatically. The default role is `guest`. A da
 
 The **Notifications** bubble counts all unread items visible to the signed-in account. **New notifications** lists unread items, five per page. Opening an item or marking it read moves it to **Notification history**, which lists read items, 20 per page. Reopening the app or returning to its tab refreshes the data.
 
-Owner and staff accounts can browse prices. Personal bookings, guest inquiries and reservation forms appear in the guest interface. Owners manage incoming questions under **Guest inquiries**.
+Brief toast messages confirm completed actions such as inventory saves, inquiry replies, room holds and sign-out. Each toast can be dismissed with its close button.
+
+Owner accounts open the dashboard from the home page after sign-in. The owner navigation links to notifications, inquiries, rooms, meals and categories, with **Browse property** available for checking guest-facing prices. Staff accounts can also browse prices. Personal bookings, guest inquiries and reservation forms appear in the guest interface.
 
 On **Property**, choose **Ask the hotel**, write a question and optionally add another contact email. Continue with Google, review the question, then choose **Send inquiry**. The hotel sees the verified Google account email and the separately labeled contact address. Guests can revisit their questions and replies in **My account → My inquiries**.
 
-Owners open **My account → Guest inquiries** to reply or mark an inquiry resolved. **Notifications** opens the related inquiry or confirmed booking. Delivery is in-app. A booking confirmation is created once when the booking moves from `awaiting_approval` to `confirmed`. The approval control belongs to Phase 6.
+Owners open **Inquiries** in the dashboard navigation to reply or mark an inquiry resolved. **Notifications** opens the related inquiry or confirmed booking. Delivery is in-app. A booking confirmation is created once when the booking moves from `awaiting_approval` to `confirmed`. The approval control belongs to Phase 6.
 
 ### Manage inventory
 
-Sign in with an allow-listed owner account and open **My account → Manage inventory**. Add rooms or meals with unique codes, change names and prices, update room capacity, or toggle **Active**. Enter prices in rupees with up to two decimal places (for example, 1500.50). The stay settings form accepts an optional maximum number of nights. Clearing it removes the limit. Owner access is verified on every catalogue read and save.
+Sign in with an allow-listed owner account and open **Rooms**, **Meals** or **Categories** from the dashboard. Add rooms or meals with unique codes, change names and prices, update room capacity, or toggle a room's **Active** setting. Set each meal to **Available** or **Unavailable**. Unavailable meals are excluded from guest meal options and new quotes. Enter prices in rupees with up to two decimal places (for example, 1500.50). Owner access is verified on every catalogue read and save.
 
-Public clients can request `GET /functions/v1/availability?check_in=YYYY-MM-DD&check_out=YYYY-MM-DD&guests=2` with the project's publishable key in the `apikey` header. Provide two ISO calendar dates and a whole guest count. Arrival may be today in Asia/Kolkata. Checkout must follow arrival. A successful response contains `rooms` with IDs, codes, names, capacities and nightly rates, and `meals` with IDs, codes, names and per-serving prices. An empty room list means the search found no match. Invalid input or a stay longer than the configured limit returns HTTP 400. Searching leaves inventory available to other guests.
+Editing a room, meal or category opens its form directly beneath that item in the list and removes that item's Edit button until the form is closed. Other edit buttons for the same type are unavailable until the edit is saved or canceled. Select an unavailable Edit button to see why. Drafts for different item types can remain open while switching inventory sections.
+
+Public clients can request `GET /functions/v1/availability?check_in=YYYY-MM-DD&check_out=YYYY-MM-DD&guests=2` with the project's publishable key in the `apikey` header. Provide two ISO calendar dates and a whole guest count. Arrival may be today in Asia/Kolkata. Checkout must follow arrival. A successful response contains `rooms` with IDs, codes, names, capacities and nightly rates, and `meals` with IDs, codes, names and per-serving prices. An empty room list means the search found no match. Invalid input returns HTTP 400. Searching leaves inventory available to other guests.
 
 ### Guest reservations
 
 Open a room from search results, choose **Reserve this room**, and sign in. Enter the guest name, optional special requirements and the total servings of each meal for the stay. **Review quote** shows the server's room and meal breakdown, total, advance and hold duration. **Hold room** creates the temporary reservation and opens **My bookings**, also available under **My account**. The signed-in account supplies the booking email. The hold deadline is shown in India Standard Time.
 
-Under **My account → Manage inventory → Room categories**, add or edit a category. Select **Allow advance booking online**, enter an advance percentage from 0 to 100 and save. Use **Edit** beside each room to assign it to a category. Existing rooms start in **General**. Guests can browse available rooms in closed categories and contact the hotel to reserve them. Set an enabled category to 0% to offer a zero-advance quote.
+Under **Categories** in the owner navigation, add or edit a category. Select **Allow advance booking online**, enter an advance percentage from 0 to 100 and save. Use **Edit** beside each room to assign it to a category. Existing rooms start in **General**. Guests can browse available rooms in closed categories and contact the hotel to reserve them. Set an enabled category to 0% to offer a zero-advance quote.
 
 The `reservations` function uses the 30-minute hold setting and the room category's current policy. The quote uses tax-inclusive room and meal prices in exact decimal INR. The advance is part of the total, rounded to the nearest paise. Category changes apply to new quotes. Existing holds keep their original amounts.
 

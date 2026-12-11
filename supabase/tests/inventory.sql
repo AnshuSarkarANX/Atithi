@@ -39,7 +39,6 @@ begin
     raise exception 'Owner catalogue omitted category policy';
   end if;
   change_room := change_room || jsonb_build_object('category_id',category);
-  perform public.atithi_owner_inventory(subject,'{"kind":"settings","max_stay_nights":null}');
   perform public.atithi_owner_inventory(subject,change_room);
   result := public.atithi_owner_inventory(subject,change_meal);
   select id into strict room from public.rooms where code = subject::text;
@@ -96,11 +95,13 @@ begin
   if not (public.atithi_availability(start_day+2,start_day+3,1)->'rooms' @> jsonb_build_array(jsonb_build_object('id',room))) then
     raise exception 'Adjacent stays or cancelled booking blocked the gap';
   end if;
-  perform public.atithi_owner_inventory(subject,'{"kind":"settings","max_stay_nights":2}');
-  perform public.atithi_availability(today,today+2,1);
+  update atithi_private.inventory_settings set max_stay_nights=2 where singleton;
+  if (public.atithi_availability(today,today+29,1)->>'nights')::integer <> 29 then
+    raise exception 'Historical stay limit affected availability';
+  end if;
   begin
-    perform public.atithi_availability(today,today+3,1);
-    raise exception 'Stay limit ignored';
+    perform public.atithi_owner_inventory(subject,'{"kind":"settings","max_stay_nights":2}');
+    raise exception 'Removed stay setting accepted';
   exception when invalid_parameter_value then null; end;
   begin
     perform public.atithi_availability(today-1,today,1);

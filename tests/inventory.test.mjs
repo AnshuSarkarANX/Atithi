@@ -36,7 +36,7 @@ test('owner reads and edits use the verified identity and normalized writable fi
   })
   const read = await handle(new Request(endpoint, { headers: { authorization: 'Bearer test' } }))
   assert.deepEqual(await read.json(), { change: null })
-  for (const change of [room, meal, { ...meal, price_per_serving_inr: 0.29 }, { ...meal, price_per_serving_inr: 99999999.99 }, { kind: 'settings', max_stay_nights: null }, { kind: 'settings', max_stay_nights: 7 }]) {
+  for (const change of [room, meal, { ...meal, price_per_serving_inr: 0.29 }, { ...meal, price_per_serving_inr: 99999999.99 }]) {
     const response = await handle(post(JSON.stringify(change)))
     assert.equal(response.status, 200)
     assert.deepEqual((await response.json()).change, change === room ? { ...room, code: 'TEST', name: 'Room' } : change)
@@ -51,7 +51,7 @@ test('owner endpoint rejects missing credentials, malformed changes and identity
     { ...room, capacity: 0 }, { ...room, capacity: 32768 }, { ...room, active: 'true' },
     { ...room, nightly_rate_inr: 0.999 }, { ...meal, price_per_serving_inr: 100000000 }, { ...room, nightly_rate_paise: 250 },
     { ...meal, id: null }, { ...meal, price_per_serving_inr: -5 },
-    { kind: 'settings' }, { kind: 'settings', max_stay_nights: 0 }]) {
+    { kind: 'settings' }, { kind: 'settings', max_stay_nights: 0 }, { kind: 'settings', max_stay_nights: 7 }]) {
     assert.equal((await handle(post(JSON.stringify(change)))).status, 400)
   }
   assert.equal((await handle(post('{'))).status, 400)

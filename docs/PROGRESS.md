@@ -132,3 +132,51 @@ Signed-in navigation shows an unread bubble across the guest site and account pa
 The unread-count migration and communications function are deployed to development. All six gate commands passed, including 23 unit tests and five rollback-only database suites. Desktop and mobile browser checks with 25 synthetic notifications verified the recent list, both history pages, decrement on read and hiding the zero badge.
 
 The updated New notifications page lists unread items, five per page. History lists read items, 20 per page. PostgreSQL filters by recipient, role and read status before paging. All six gate commands passed after deployment to development, including 24 unit tests and five rollback-only SQL suites. Synthetic guest, owner and staff browser sessions verified paging, moving an item into history and the unread badge.
+
+### Visual redesign
+
+The guest homepage now uses the selected mountain design, with an AI-generated illustrative landscape. Guest search and account pages use a shared forest-green and cream visual system. Existing routes, server calls, and booking and communication controls remain in place.
+
+All 24 unit tests, lint, typecheck, build, database lint and five rollback-only database suites passed. The first database lint attempt failed with a temporary CLI login error while database checks ran concurrently. A separate retry passed. Browser automation checked the homepage and search navigation at 1280 × 800 and 390 × 844, including the search URL, account heading, horizontal overflow and page errors. The in-app browser host was unavailable, so the checks used the locally installed Playwright browser. Signed-in, owner and detailed booking flows were not exercised in this visual pass.
+
+The guest and account navigation now uses a collapsible menu on mobile. Lint and build passed. Playwright checked opening and closing the menu, navigating to Property from both page types, and keeping desktop navigation visible at 1280 pixels.
+
+The mobile menu now aligns with its trigger and closes on an outside tap or Escape. The homepage underline and locally bundled Spectral and Source Sans 3 fonts bring typography closer to the selected mockup. Lint and build passed. Browser checks at 390 pixels covered both guest and account menus, dismissal, focus return, font loading and overflow, and a desktop check confirmed the navigation remained visible.
+
+### Interior page redesign
+
+Room results, property and meal selection, reservation and quote review, account, bookings, inquiries, notifications and owner inventory now use the selected visual system. The owner inventory keeps its existing single-page workflow, and the generated mockups' invented navigation and payment claims were not implemented.
+
+All 24 unit tests, lint, typecheck, build, database lint and five rollback-only database suites passed. Playwright used synthetic guest and owner sessions at 390 and 1280 pixels. It exercised room selection, meal quantities, quote review and editing, inquiry submission, inbox and notifications, empty bookings and owner room edits. The browser requests were mocked; live Google sign-in, a real hold and real owner writes were not repeated. Visual inspection covered quote, inquiry and inventory screens. No page errors or horizontal overflow were reported in checked states.
+
+Meal editing now opens directly below the selected meal in owner inventory. Lint and build passed. Synthetic owner browser checks at 390 and 1280 pixels verified placement, switching between meals, save, cancel and no horizontal overflow.
+
+Meal inventory now shows Available and Unavailable and provides an Availability selector in add and edit forms. This uses the existing active flag and server-side filtering. All 24 unit tests, lint, build and five rollback-only database suites passed. Synthetic browser checks at 390 and 1280 pixels verified both status changes, the new-meal default and guest selection after a meal becomes unavailable. Guest API responses were mocked in browser checks; the database suite independently verified inactive-meal filtering.
+
+### Stay limit removed
+
+Removed the owner stay-limit control and settings write, plus the limit checks from availability and reservation pricing and holds. A forward migration retains the previous database column as unused historical data. The migration and updated owner-inventory function are deployed to the linked development project.
+
+All 24 unit tests, lint, typecheck, build, database lint and five rollback-only database suites passed. Disposable local database tests also verified availability and quote/hold behavior with an old limit set. Synthetic browser checks at 390 and 1280 pixels verified the owner control is absent and a 60-night search reaches the results route. Browser availability was mocked. A direct hosted endpoint check was not completed after its network approval request was interrupted.
+
+### Owner workspace redesign
+
+Owners now enter a dashboard from the home page after their role is verified. The owner workspace has responsive navigation for dashboard, notifications, inquiries, rooms, meals and categories. Inventory sections use the existing editor and access rules. Owners can still browse the guest property site. Guest room search also uses the mountain visual from the approved mockup.
+
+All 24 unit tests, lint, typecheck, build, database lint and five rollback-only database suites passed. Playwright used synthetic owner, guest and staff sessions at 390 and 1280 pixels. Checks covered role-based home entry, sidebar and mobile menu, meal edit and save, room and category navigation, inquiries, notifications, guest search and horizontal overflow. Owner dashboard and meal screens were visually inspected. Browser APIs were mocked; live Google sign-in and live owner writes were not repeated. The first lint attempt included a temporary browser script and failed; it passed after the script was removed.
+
+Owner navigation now has an underlined Owner menu with sign-out. While an existing meal is being edited, all meal edit buttons are disabled and explain the lock on hover or keyboard focus. They become available after save or cancel. Unit tests, lint and build passed. Synthetic owner browser checks at 390 and 1280 pixels verified menu styling, outside and Escape dismissal, local sign-out, tooltip, save and cancel. Live sign-out was not repeated.
+
+### Action feedback toasts
+
+Added Sonner for brief success feedback on inventory changes, inquiry actions, room holds, marking a notification read and sign-out. Toasts have a close button inside the top-right corner. Validation and request errors remain inline. Stored notifications and unread counts continue to use the existing inbox.
+
+All 24 unit tests, lint, typecheck and build passed. The production build reports a JavaScript chunk above Vite's 500 kB warning threshold. Synthetic owner and guest browser checks at 390 and 1280 pixels verified inventory failure and success, inquiry send/reply/resolve, room hold, sign-out, toast dismissal and close-button placement. The checks used mocked API responses.
+
+Inventory edit locking now covers existing rooms, meals and categories. All inventory edit buttons remain disabled while any of these edits is open, with hover and keyboard-focus explanations. Synthetic owner browser checks at 390 and 1280 pixels verified each item type, cross-type locking, failed-save recovery, save, cancel and tooltip accessibility. All 24 unit tests, lint and build passed. The build retains the existing bundle-size warning.
+
+Inventory edit locks are now scoped by item type. Room, meal and category forms keep independent drafts while navigating their inventory sections. Synthetic owner browser checks at 390 and 1280 pixels verified each lock and tooltip, simultaneous edits, draft retention across sections, and saving one type without closing the others. All 24 unit tests, lint, typecheck and build passed. The existing bundle-size warning remains.
+
+Room and category edit forms now open beneath their selected item, matching meal editing. Unavailable Edit controls retain disabled semantics and show their explanation only when activated by click, tap or keyboard. Escape, focus leaving the button, or an outside click closes the explanation. Synthetic owner browser checks at 390 and 1280 pixels verified inline placement, separate drafts, save and cancel, and click/keyboard tooltip behavior. All 24 unit tests, lint and build passed. The first build exposed a TypeScript narrowing error, which was corrected before the passing build. The existing bundle-size warning remains.
+
+The Edit button is hidden for the room, meal or category currently being edited and returns when the form closes. Focus moves to the item's name field when editing starts. All 24 unit tests, lint, typecheck and build passed. Synthetic owner browser checks at 390 and 1280 pixels verified button visibility, focus, other-item locks, tooltip, independent editors, save and cancel. The existing bundle-size warning remains.

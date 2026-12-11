@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+@font-face { font-family: 'Spectral'; src: url('./assets/fonts/spectral-500.ttf') format('truetype'); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Spectral'; src: url('./assets/fonts/spectral-500-italic.ttf') format('truetype'); font-style: italic; font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Source Sans 3'; src: url('./assets/fonts/source-sans-400.ttf') format('truetype'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Source Sans 3'; src: url('./assets/fonts/source-sans-600.ttf') format('truetype'); font-style: normal; font-weight: 600; font-display: swap; }
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] { padding-right: 3rem; }
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-close-button] {
+  top: .2rem;
+  right: .2rem;
+  left: auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: #123a28;
+  transform: none;
+}
+
 :root {
   --background: #f8f6ef;
   --foreground: #213d35;
@@ -33,7 +52,7 @@
 }
 .inventory-editor section { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.25rem; }
 .inventory-editor li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
-.inventory-editor li button { flex: none; margin: 0; white-space: nowrap; }
+.inventory-editor li > button, .inventory-edit-control > button { flex: none; margin: 0; white-space: nowrap; }
 .inventory-editor form { max-width: 30rem; margin-block: 1.25rem; }
 .inventory-editor fieldset { min-width: 0; }
 .inventory-editor legend { font-weight: 600; }
@@ -62,3 +81,54 @@
 .notification-link { display: inline-flex; align-items: center; gap: .3rem; }
 .notification-link > span { display: inline-flex; }
 .unread-bubble { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding-inline: .3rem; border-radius: 1rem; background: #914023; color: white; font: 600 .8rem/1 system-ui,sans-serif; font-variant-numeric: tabular-nums; }
+
+/* Shared account and operational surfaces */
+:root { --background: #f8f3e8; --foreground: #163728; --primary: #123a28; --muted: #eee9dc; --muted-foreground: #526454; --border: #c9c9b8; }
+:focus-visible { outline: 3px solid #ad702c; outline-offset: 3px; }
+button:disabled { opacity: .6; cursor: default; }
+.account-site { min-height: 100svh; }
+.account-nav { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; min-height: 6rem; padding: 1.2rem max(1.25rem, calc((100% - 85rem) / 2)); background: #123a28; color: #fff9eb; }
+.account-nav a { text-decoration: none; }
+.account-nav a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.account-brand { max-width: 18rem; font: 500 clamp(1.2rem, 2vw, 1.75rem)/1.1 'Spectral', Georgia, serif; }
+.account-nav nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1rem 2rem; font-size: 1rem; }
+.account-main { max-width: 75rem; padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4rem) 5rem; }
+.account-back { display: inline-block; font-size: .95rem; text-underline-offset: .25em; }
+.account-main h1 { margin: 1.25rem 0 2rem; font-size: clamp(2.75rem, 6vw, 4.5rem); line-height: 1.05; letter-spacing: -.02em; }
+.account-main section[aria-label="Signed-in account"] { margin-bottom: 1.5rem; padding: 1.25rem; background: #eee9dc; border-radius: .5rem; }
+.account-main section[aria-label="Signed-in account"] p + p { margin-top: .35rem; }
+.account-main section[aria-label="Signed-in account"] a { text-underline-offset: .2em; }
+.account-main button { min-height: 2.75rem; }
+.account-main input, .account-main select, .account-main textarea { max-width: 100%; color: var(--foreground); }
+.reservation-panel, .my-bookings li, .inquiry-card { border-color: var(--border); }
+.reservation-panel input, .reservation-panel textarea, .inventory-editor input:not([type=checkbox]), .inventory-editor select { min-height: 2.75rem; background: #fffdf8; }
+@media (max-width: 40rem) {
+  .account-nav { min-height: 5.5rem; }
+  .account-brand { max-width: 10rem; font-size: 1.12rem; }
+  .account-nav nav { gap: .75rem; font-size: .9rem; }
+}
+
+.mobile-menu-toggle { display: none; }
+@media (max-width: 40rem) {
+  .guest-nav, .account-nav { position: relative; }
+  .guest-nav .mobile-menu-toggle, .account-nav .mobile-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: .5rem .65rem;
+    border: 1px solid currentColor;
+    border-radius: .35rem;
+    background: transparent;
+    color: inherit;
+    font: 600 .9rem/1 'Source Sans 3', system-ui, sans-serif;
+  }
+  .menu-icon { width: 1.2rem; height: .85rem; border-block: 2px solid currentColor; position: relative; }
+  .menu-icon::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid currentColor; transform: translateY(-50%); }
+  .guest-site .guest-nav nav, .account-nav nav { display: none; position: absolute; z-index: 10; top: calc(100% + .25rem); right: 0; min-width: 12rem; padding: .5rem; background: #123a28; color: #fff9eb; border-radius: .4rem; box-shadow: 0 8px 24px #001a102e; }
+  .account-nav nav { right: 1.25rem; }
+  .guest-site .guest-nav nav.navigation-open, .account-nav nav.navigation-open { display: grid; gap: 0; justify-content: stretch; align-items: stretch; text-align: left; }
+  .guest-nav nav a, .account-nav nav a { display: flex; align-items: center; justify-content: flex-start; min-height: 2.75rem; width: 100%; padding: .6rem .8rem; }
+}

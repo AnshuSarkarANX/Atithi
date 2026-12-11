@@ -41,7 +41,7 @@ begin
   insert into public.meal_options(id,code,name,price_per_serving_inr,category) values
     (meal,meal::text,'Test lunch',2.03,'Lunch'),(alternate,alternate::text,'Other lunch',3,'Lunch');
   both_lunches := jsonb_build_object(meal::text,1,alternate::text,1);
-  update atithi_private.inventory_settings set hold_minutes=30,max_stay_nights=null;
+  update atithi_private.inventory_settings set hold_minutes=30,max_stay_nights=1;
   selection := jsonb_build_object('room_id',room,'check_in',arrival,'check_out',arrival+2,'guests',2,
     'guest_name','Synthetic guest','special_requirements','Late arrival','meals',jsonb_build_object(meal::text,3));
   begin

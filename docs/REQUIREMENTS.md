@@ -6,9 +6,14 @@ Moi Achhin Hotel & Lodging in Tenga, Arunachal Pradesh needs a single record of 
 
 - Guests search rooms, view property details, select meals, submit special requirements, reserve a room, pay an advance, view their bookings and send inquiries.
 - Phase 4 allows guests to search without signing in. Search results and property details preserve the dates and guest count in the URL. The property page shows room capacity, nightly rates and active per-serving meal prices from availability.
+- The guest homepage uses an illustrative mountain landscape. Guest and account pages share the hotel identity, navigation and visual styling across mobile and desktop.
+- On mobile, the navigation links open from a menu button on guest and account pages.
+- Room selection, reservations, communications and inventory use responsive layouts consistent with the guest homepage, while retaining their existing actions and role access.
 - Room search shows the tax-inclusive nightly rate and the room total for the selected nights. **Select room** opens the room for any role. Guests can choose up to one dish per breakfast, lunch and dinner category for a stay date and repeat a day's menu across the stay with date-specific changes. Meal dates include check-in and end before checkout. The schedule survives reload and Google sign-in, appears in the inquiry or booking, and supplies the quantities for the server quote.
-- Owner and staff navigation supports browsing availability. Personal booking, inquiry and reservation actions are guest-only in the interface. Opening a guest-only page with an owner or staff account returns to My account.
+- Owners enter an owner dashboard with navigation to notifications, inquiries, rooms, meals and room categories. The Owner menu provides sign-out. Owners and staff can browse availability. Personal booking, inquiry and reservation actions are guest-only in the interface. Opening a guest-only page with an owner or staff account returns to My account.
 - Owners manage room inventory and meals, review bookings and payment records, approve or cancel bookings, and receive notifications.
+- Room, meal and category edits open beneath the selected item in the owner inventory list, and that item's Edit button is hidden until the form is closed. While an existing item is being edited, other edit buttons for that same type remain unavailable until the edit is saved or canceled. Selecting an unavailable Edit button shows an explanation. Different item types can be edited independently while navigating inventory sections.
+- Owners set meals to Available or Unavailable. Unavailable meals are excluded from guest availability and new quotes.
 - Staff is a reserved role. New accounts start as guests. Only server-controlled allow-lists of verified email addresses can confer privileged roles.
 - Phase 2 matches the current confirmed Auth email to a verified Google identity and a private allow-list entry. Role changes take effect on the next protected profile request. The account page supports signing out of the current browser session.
 - Every protected endpoint validates the caller and authorizes the operation on the requested resource. Booking access is scoped to the guest's identity or an authorized owner.
@@ -16,6 +21,8 @@ Moi Achhin Hotel & Lodging in Tenga, Arunachal Pradesh needs a single record of 
 ## Guest communication
 
 Guests, owners and staff see their own unread count in navigation. New notifications shows only unread items, five per page. Reading one updates the counter and moves the item into read-only history, paginated at 20 items. Both lists follow the same recipient and role access rules.
+
+Brief, dismissible toast messages confirm completed inventory, inquiry, hold and sign-out actions. Form and request failures remain visible alongside their controls.
 
 Guests can draft a question on the property site. Sending requires a confirmed account email matching a verified Google identity. An optional alternate contact email is guest-supplied information. Owners receive in-app notifications, can reply once and can resolve an inquiry. Guests can open their own inquiries, replies and notifications under My account. A transition from awaiting approval to confirmed creates one in-app confirmation per booking. Phase 7 can ship independently of the Phase 6 approval controls.
 
@@ -28,7 +35,7 @@ Guests can draft a question on the property site. Sending requires a confirmed a
 - Development holds last 30 minutes. Room and meal prices include tax. The quote counts room-nights and whole meal servings for the entire stay. Owners assign each physical room to one category. For each category they can enable online advance bookings and set the percentage of the total due upfront (0–100%, up to two decimal places). A guest can see a closed category's available rooms and contact the hotel. Enabled categories support 0% for a zero-advance quote. The server rounds the advance to the nearest paise and snapshots the category and rate on the hold.
 - Server code reads configured prices and advance rules, calculates the quote and preserves the amounts used for payment reconciliation. The client supplies selections.
 - Owners can add rooms and meal options, edit names, capacity and prices, and deactivate or reactivate items. Each physical room and each meal has a stable ID and code. Rates use decimal rupees per room-night or per serving. Store INR amounts to two decimal places, including historical booking rates. Convert the final amount to integer paise on the server when calling Razorpay.
-- Owners may configure a positive maximum number of nights per stay. The initial setting is unlimited. Availability accepts arrival today or later in Asia/Kolkata, a later checkout and a positive whole guest count. It returns active rooms that fit the whole party and active meal options. Confirmed stays and stays awaiting approval block their room. Cancelled stays free it.
+- Availability accepts arrival today or later in Asia/Kolkata, a later checkout and a positive whole guest count. It returns active rooms that fit the whole party and active meal options. Confirmed stays and stays awaiting approval block their room. Cancelled stays free it.
 - Verify the test payment signature on the server, bind it to the stored order, amount, currency and booking, and handle duplicate notifications idempotently. A verified payment moves a booking to owner review. Only owner approval confirms the booking.
 
 ## Delivery plan and approval gates

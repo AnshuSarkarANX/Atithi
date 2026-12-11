@@ -2,10 +2,12 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Toaster } from 'sonner'
 import { FoundationPage } from './pages/FoundationPage'
 import { AccountPage } from './pages/AccountPage'
 import { GuestPage } from './pages/GuestPage'
 import './index.css'
+import './pages/redesign.css'
 
 const client = new QueryClient()
 
@@ -13,6 +15,9 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={client}>
       <BrowserRouter>
+        <Toaster position="top-right" closeButton visibleToasts={3} toastOptions={{
+          style: { background: '#fffaf1', color: '#123a28', border: '1px solid #c9c4b3', fontFamily: "'Source Sans 3', system-ui, sans-serif" },
+        }} />
         <Routes>
           <Route path="/" element={<GuestPage view="home" />} />
           <Route path="/rooms" element={<GuestPage view="rooms" />} />

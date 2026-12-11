@@ -80,3 +80,62 @@
 @media (max-width: 23rem) {
   .stay-search { grid-template-columns: minmax(0,1fr); }
 }
+
+/* Guest experience */
+.guest-site {
+  --ink: #123a28;
+  --paper: #f8f3e8;
+  --line: #c9c9b8;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 clamp(1.25rem, 5vw, 5rem) 4rem;
+}
+.guest-nav { min-height: 6rem; gap: 1.5rem; padding: 1.25rem 0; }
+.guest-nav nav { gap: clamp(1rem, 3vw, 3rem); font: 500 1rem/1.3 'Source Sans 3', system-ui, sans-serif; }
+.guest-nav a { text-decoration: none; }
+.guest-nav a:hover, .guest-nav a[aria-current] { text-decoration: underline; text-underline-offset: .3em; }
+.guest-brand { max-width: 18rem; font: 500 clamp(1.2rem, 2vw, 1.75rem)/1.1 var(--display); letter-spacing: -.02em; }
+.guest-site-home {
+  min-height: 100svh;
+  background: linear-gradient(180deg, rgba(6, 28, 24, .76), rgba(6, 28, 24, .15) 48%, rgba(6, 28, 24, .65)), url('../assets/mountain-valley.png') center / cover no-repeat;
+  color: #fff9eb;
+  display: flex;
+  flex-direction: column;
+}
+.guest-site-home .guest-nav, .guest-site-home .guest-main { width: 100%; }
+.guest-site-home .guest-main { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(1rem, 4vh, 3rem); }
+.guest-site-home .guest-hero { display: block; margin: clamp(4rem, 13vh, 9rem) 0 clamp(3rem, 8vh, 6rem); }
+.guest-site-home .guest-hero h1 { max-width: 12ch; margin: 0; font: 500 clamp(3.5rem, 7.2vw, 7rem)/.98 var(--display); letter-spacing: -.03em; text-wrap: balance; }
+.guest-site-home .guest-hero h1::after { content: ''; display: block; width: 6rem; height: 5px; background: #e4ad60; border-radius: 80% 45% 70% 40%; transform: rotate(-2deg); transform-origin: left center; margin-top: 1.5rem; }
+.guest-site-home .guest-search-section { border: 0; border-radius: .5rem; background: #fbf3e3; color: var(--ink); padding: clamp(1.15rem, 2.2vw, 2rem); }
+.guest-site-home .guest-search-section h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+.guest-site-home .stay-search label { font: 600 1rem/1.3 var(--display); }
+.guest-site-home .stay-search input, .guest-site-home .stay-search button { font-family: var(--display); }
+.guest-site-home .stay-search button { font-size: 1.2rem; font-weight: 500; }
+.stay-search { gap: 1rem; }
+.stay-search label { font: 600 .95rem/1.3 'Source Sans 3', system-ui, sans-serif; }
+.stay-search input, .stay-search button { height: 3.15rem; font: 400 1rem/1.2 'Source Sans 3', system-ui, sans-serif; }
+.stay-search input { background: #fffdf8; border-color: #8d9b87; padding: 0 .75rem; }
+.stay-search button { font-weight: 600; }
+.guest-heading { margin: clamp(2rem, 5vw, 4.5rem) 0 2rem; }
+.guest-site:not(.guest-site-home) h1 { font-size: clamp(2.75rem, 5vw, 4.5rem); }
+.guest-site:not(.guest-site-home) .guest-search-section { padding: 1.25rem; border: 1px solid var(--line); background: #fffaf1; border-radius: .5rem; }
+.guest-inventory { max-width: 75rem; }
+.guest-inventory h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); }
+.guest-rows li { padding: 1.5rem 0; }
+.guest-rows h3 { font-size: 1.5rem; }
+.guest-site button, .guest-site .room-action { background: #123a28; }
+.guest-site button:hover, .guest-site .room-action:hover { background: #23533a; }
+@media (min-width: 48rem) {
+  .guest-nav { font-size: 1rem; }
+  .stay-search { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(10rem, .8fr); gap: 1rem; }
+}
+@media (max-width: 40rem) {
+  .guest-nav { align-items: center; min-height: 5.5rem; }
+  .guest-nav nav { gap: .75rem 1rem; font-size: .9rem; }
+  .guest-brand { max-width: 10rem; font-size: 1.12rem; }
+  .guest-site-home { background-position: 57% center; }
+  .guest-site-home .guest-hero { margin: 5rem 0 3rem; }
+  .guest-site-home .guest-hero h1 { font-size: clamp(3.2rem, 12vw, 4.5rem); }
+  .guest-site-home .guest-main { padding-bottom: 1rem; }
+}

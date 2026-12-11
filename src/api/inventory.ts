@@ -9,7 +9,7 @@ export type InventoryItem = { id: string; code: string; name: string; active: bo
 export type RoomCategory = { id: string; name: string; advance_booking_enabled: boolean; advance_percent: number | null }
 export type Room = InventoryItem & { capacity: number; nightly_rate_inr: number; category_id: string }
 export type Meal = InventoryItem & { price_per_serving_inr: number; category: MealCategory | null }
-export type Inventory = { rooms: Room[]; meals: Meal[]; categories: RoomCategory[]; max_stay_nights: number | null }
+export type Inventory = { rooms: Room[]; meals: Meal[]; categories: RoomCategory[] }
 
 export async function ownerInventory(token: string, change?: InventoryChange): Promise<Inventory> {
   if (!supabase) throw new Error('Supabase configuration is required.')

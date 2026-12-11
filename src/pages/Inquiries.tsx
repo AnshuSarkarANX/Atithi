@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Session } from '@supabase/supabase-js'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { toast } from 'sonner'
 import { communications, type Inquiry, type Notice } from '@/api/communications'
 import { draftKey, type AccountRole } from '@/lib/useAccountAccess'
 
@@ -34,6 +35,7 @@ export function InquiryForm({ session, signIn, busy }: { session: Session | null
     onSuccess: ({ id }) => {
       sessionStorage.removeItem(storage)
       void cache.invalidateQueries({ queryKey: ['communications', session!.user.id] })
+      toast.success('Inquiry sent.')
       navigate('/account/inquiries?id=' + id, { replace: true })
     },
   })
@@ -64,6 +66,7 @@ function InquiryCard({ item, owner, session }: { item: Inquiry; owner: boolean; 
     mutationFn: (action: 'reply' | 'resolve') => communications(session.access_token, '', {
       action, id: item.id, ...(action === 'reply' ? { reply } : {}),
     }),
+    onSuccess: (_data, action) => toast.success(action === 'reply' ? 'Reply sent.' : 'Inquiry marked resolved.'),
     onSettled: () => cache.invalidateQueries({ queryKey: ['communications', session.user.id] }),
   })
   return <article className="inquiry-card">
@@ -96,7 +99,10 @@ function Notification({ item, session, role }: { item: Notice; session: Session;
     mutationFn: () => communications(session.access_token, '', { action: 'read', id: item.id }),
     onSuccess: () => {
       void cache.invalidateQueries({ queryKey: ['communications', session.user.id, 'notifications'] })
-      if (!canOpen) return
+      if (!canOpen) {
+        toast.success('Notification marked as read.')
+        return
+      }
       if (item.kind === 'booking_confirmed') navigate('/account/bookings?booking=' + item.booking_id)
       else navigate((item.kind === 'inquiry_received' ? '/account/owner-inquiries' : '/account/inquiries') + '?id=' + item.inquiry_id)
     },

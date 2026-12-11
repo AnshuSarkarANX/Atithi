@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Session } from '@supabase/supabase-js'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { toast } from 'sonner'
 import { fetchAvailability } from '@/api/availability'
 import { reservations, type Booking, type Quote, type Reviewed, type Selection } from '@/api/reservations'
 import { propertyToday, readStay } from '@/lib/stay'
@@ -77,6 +78,7 @@ export function ReservationForm({ session }: { session: Session }) {
     onSuccess: () => {
       void cache.invalidateQueries({ queryKey: ['my-bookings', session.user.id] })
       void cache.invalidateQueries({ queryKey: ['availability'] })
+      toast.success('Room held.', { description: 'You can view the hold in My bookings.' })
       navigate('/account/bookings')
     },
   })
@@ -89,7 +91,7 @@ export function ReservationForm({ session }: { session: Session }) {
     <p>The room will be held for {review.quote.hold_minutes} minutes.</p>
     {hold.isError && <p role="alert">{hold.error.message}</p>}
     <button disabled={hold.isPending} onClick={() => hold.mutate(review)}>{hold.isPending ? 'Holding room…' : 'Hold room'}</button>{' '}
-    <button disabled={hold.isPending} onClick={() => { hold.reset(); preview.reset(); setReview(null) }}>Edit selection</button>
+    <button className="secondary-button" disabled={hold.isPending} onClick={() => { hold.reset(); preview.reset(); setReview(null) }}>Edit selection</button>
   </section>
   if (availability.isPending) return <p role="status">Loading room and meals…</p>
   if (availability.isError) return <><p role="alert">{availability.error.message}</p>

@@ -6,7 +6,6 @@ type Item = { id?: string; code?: string; name: string; active: boolean }
 export type InventoryChange =
   | (Item & { kind: 'room'; capacity: number; nightly_rate_inr: number; category_id?: string })
   | (Item & { kind: 'meal'; price_per_serving_inr: number; category?: MealCategory })
-  | { kind: 'settings'; max_stay_nights: number | null }
   | { kind: 'category'; id?: string; name: string; advance_booking_enabled: boolean; advance_percent: number | null }
 
 const uuid = (v: unknown): v is string => typeof v === 'string' && /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(v)
@@ -31,10 +30,6 @@ function parseChange(input: unknown): InventoryChange {
       (percent === null ? data.advance_booking_enabled : !rupeeAmount(percent) || percent > 100)) throw invalid
     return { kind: 'category', ...(uuid(data.id) ? { id: data.id } : {}), name: data.name.trim(),
       advance_booking_enabled: data.advance_booking_enabled, advance_percent: percent as number | null }
-  }
-  if (data.kind === 'settings') {
-    if (Object.keys(data).length !== 2 || (data.max_stay_nights !== null && !integer(data.max_stay_nights, 1))) throw invalid
-    return { kind: 'settings', max_stay_nights: data.max_stay_nights }
   }
   if (typeof data.name !== 'string' || !data.name.trim() || typeof data.active !== 'boolean') throw invalid
   const item: Item = { name: data.name.trim(), active: data.active }

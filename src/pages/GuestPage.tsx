@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchAvailability, type GuestRoom } from '@/api/availability'
 import { nextDay, propertyToday, readStay, type Stay } from '@/lib/stay'
 import { useAccountAccess } from '@/lib/useAccountAccess'
+import { useMobileMenu } from '@/lib/useMobileMenu'
+import { supabase } from '@/lib/supabase'
 import { NotificationLink } from './NotificationLink'
 import { MealPicker, rupees } from './MealPicker'
 import { readMealPlan, writeMealPlan, describeMealPlan, totalServings, type MealPlan } from '@/lib/mealPlan'
-import landscape from '@/assets/valley.jpg'
 import './guest.css'
 
 const displayDate = new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })
@@ -103,27 +104,35 @@ function StayInventory({ stay, property, selected, showGuestActions }: { stay: S
 }
 
 export function GuestPage({ view }: { view: View }) {
-  const { session, role, showGuestActions } = useAccountAccess()
+  const { session, role, profile, showGuestActions } = useAccountAccess()
+  const { headerRef, menuOpen, setMenuOpen } = useMobileMenu()
   const [params] = useSearchParams()
   const today = propertyToday()
   const { stay, valid } = readStay(params, today)
   const search = new URLSearchParams(stay).toString()
   const home = view === 'home'
   const property = view === 'property'
-  return <div className="guest-site">
-    <header className="guest-nav"><Link className="guest-brand" to="/">Atithi</Link>
-      <nav aria-label="Guest navigation"><Link aria-current={property ? 'page' : undefined} to={home ? '/property' : '/property?' + search}>Property</Link>
+  if (home && role === 'owner') return <Navigate to="/account" replace />
+  if (home && ((session === undefined && supabase) || (session && profile.isPending))) return <main><p role="status">Loading your account…</p></main>
+  return <div className={`guest-site${home ? ' guest-site-home' : view === 'rooms' ? ' guest-site-rooms' : ''}`}>
+    <header className="guest-nav" ref={headerRef}><Link className="guest-brand" to="/">{hotel}</Link>
+      <button className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="guest-navigation" onClick={() => setMenuOpen(!menuOpen)}>
+        <span className="menu-icon" aria-hidden="true" /><span className="menu-toggle-label">Menu</span>
+      </button>
+      <nav id="guest-navigation" className={menuOpen ? 'navigation-open' : ''} aria-label="Guest navigation" onClick={() => setMenuOpen(false)}><Link aria-current={property ? 'page' : undefined} to={home ? '/property' : '/property?' + search}>Property</Link>
         {session && role && <NotificationLink session={session} role={role} />}
         <Link to="/account">My account</Link></nav></header>
     <main className="guest-main">
-      {home ? <div className="guest-hero"><div><p>Tenga, Arunachal Pradesh</p><h1>{hotel}</h1></div>
-        <img src={landscape} alt="Illustration of a river winding through forested mountain ridges" width="1586" height="992" /></div>
-        : <div className="guest-heading">{property && <p>Tenga, Arunachal Pradesh</p>}
-          <h1>{property ? hotel : 'Room search'}</h1>{property && showGuestActions && <Link to="/inquiry">Ask the hotel</Link>}</div>}
-      <section className="guest-search-section" aria-label="Stay dates and guests">
-        {home && <h2>Find a room</h2>}
-        <SearchForm key={search} initial={stay} today={today} />
-      </section>
+      {home ? <><div className="guest-hero"><h1>A restful<br />mountain stay<br /><em>in Tenga</em></h1></div>
+        <section className="guest-search-section" aria-label="Stay dates and guests">
+          <h2>Find a room</h2><SearchForm key={search} initial={stay} today={today} />
+        </section></> : <div className={view === 'rooms' ? 'results-hero' : undefined}>
+        <div className="guest-heading">{property && <p>Tenga, Arunachal Pradesh</p>}
+          <h1>{property ? hotel : 'Room search'}</h1>{property && showGuestActions && <Link to="/inquiry">Ask the hotel</Link>}</div>
+        <section className="guest-search-section" aria-label="Stay dates and guests">
+          <SearchForm key={search} initial={stay} today={today} />
+        </section>
+      </div>}
       {!home && <div className="guest-inventory">{valid
         ? <StayInventory stay={stay} property={property} selected={property ? params.get('room') : null} showGuestActions={showGuestActions} />
         : <p role="alert">Choose valid stay dates and a whole guest count to search.</p>}</div>}
