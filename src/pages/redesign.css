@@ -127,6 +127,7 @@
 .owner-nav-item.is-current { background: #f4eddd; color: #123a28; }
 .owner-property-link { margin: auto .8rem 0; padding-top: 1rem; border-top: 1px solid #547461; color: #e5efe3; font-size: .95rem; text-decoration: none; }
 .owner-property-link:hover { text-decoration: underline; }
+.owner-mobile-signout { display: none; }
 .owner-main { grid-column: 2; grid-row: 2; min-width: 0; width: 100%; max-width: none; margin: 0; padding: clamp(1.5rem, 3.5vw, 3.5rem); }
 .owner-page-heading { margin-bottom: 2rem; border-bottom: 1px solid #d7d2c3; padding-bottom: 1.25rem; }
 .owner-page-heading p { color: #647568; font-size: .9rem; font-weight: 600; }
@@ -160,11 +161,16 @@
   .owner-topbar { min-height: 5rem; }
   .owner-brand { max-width: 12rem; }
   .owner-topbar-actions { gap: .7rem; }
+  .owner-topbar .owner-account-menu { display: none; }
   .owner-topbar .owner-menu-toggle { display: inline-flex; align-items: center; gap: .5rem; margin: 0; padding: .65rem; min-height: 2.75rem; background: transparent; color: inherit; border: 1px solid #a4baa9; border-radius: .35rem; font: 600 .9rem/1 'Source Sans 3', sans-serif; }
   .owner-menu-toggle .menu-icon { display: block; position: relative; width: 1.2rem; height: .85rem; border-block: 2px solid currentColor; }
   .owner-menu-toggle .menu-icon::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid currentColor; transform: translateY(-50%); }
   .owner-sidebar { display: none; position: absolute; top: 100%; right: 1.25rem; width: min(17rem, calc(100vw - 2.5rem)); padding: 1rem; border-radius: 0 0 .5rem .5rem; box-shadow: 0 12px 24px #001a1038; }
   .owner-sidebar.navigation-open { display: flex; }
+  .owner-mobile-signout { display: block; }
+  .owner-mobile-signout button { width: 100%; min-height: 2.8rem; margin: 0; padding: .65rem .8rem; border: 0; border-radius: .35rem; background: transparent; color: inherit; font-weight: 600; text-align: left; }
+  .owner-mobile-signout button:hover, .owner-mobile-signout button:focus-visible { background: #2a513a; }
+  .owner-mobile-signout p { margin: .4rem .8rem; color: #fff0df; }
   .owner-main { padding: 1.5rem 1.25rem 3rem; }
   .owner-page-heading { margin-bottom: 1.5rem; }
   .owner-dashboard-grid { grid-template-columns: 1fr; }

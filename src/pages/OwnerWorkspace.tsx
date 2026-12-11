@@ -20,7 +20,7 @@ function Icon({ name }: { name: keyof typeof icons }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={icons[name]} /></svg>
 }
 
-export function OwnerAccountMenu() {
+export function OwnerAccountMenu({ mobile = false }: { mobile?: boolean }) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -60,6 +60,11 @@ export function OwnerAccountMenu() {
     }
   }
 
+  if (mobile) return <div className="owner-mobile-signout">
+    <button type="button" disabled={busy} onClick={() => void signOut()}>{busy ? 'Signing out…' : 'Sign out'}</button>
+    {error && <p role="alert">{error}</p>}
+  </div>
+
   return <div className="owner-account-menu" ref={menuRef}>
     <button className="owner-account-trigger" type="button" aria-expanded={open} aria-controls="owner-account-options"
       onClick={() => setOpen(!open)}>Owner</button>
@@ -76,7 +81,9 @@ export function OwnerNavigation({ view, section, session, open, onNavigate }: {
   const link = (label: string, to: string, icon: keyof typeof icons, active: boolean) =>
     <Link className={active ? 'owner-nav-item is-current' : 'owner-nav-item'} to={to}
       aria-current={active ? 'page' : undefined} onClick={onNavigate}><Icon name={icon} />{label}</Link>
-  return <nav className={open ? 'owner-sidebar navigation-open' : 'owner-sidebar'} id="owner-navigation" aria-label="Owner navigation" onClick={onNavigate}>
+  return <nav className={open ? 'owner-sidebar navigation-open' : 'owner-sidebar'} id="owner-navigation" aria-label="Owner navigation" onClick={event => {
+    if (event.target instanceof Element && event.target.closest('a')) onNavigate()
+  }}>
     <div className="owner-nav-group">
       {link('Dashboard', '/account', 'dashboard', view === 'account')}
       <div className={view === 'notifications' || view === 'history' ? 'owner-nav-item is-current' : 'owner-nav-item'}>
@@ -91,6 +98,7 @@ export function OwnerNavigation({ view, section, session, open, onNavigate }: {
       {link('Categories', '/account/inventory?section=categories', 'categories', view === 'inventory' && section === 'categories')}
     </div>
     <Link className="owner-property-link" to="/property" onClick={onNavigate}>Browse property <span aria-hidden="true">↗</span></Link>
+    <OwnerAccountMenu mobile />
   </nav>
 }
 

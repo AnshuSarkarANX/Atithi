@@ -25,7 +25,7 @@ Room results show the nightly rate and room total for the chosen dates. **Select
 
 ### Google accounts
 
-From the home page, open **My account** and choose **Continue with Google**. Supabase Auth handles the PKCE exchange and restores the session on reload. The account page reads the role from the protected `account-profile` Edge Function. Owners can open **Owner → Sign out** in the top bar to end the current browser session.
+From the home page, open **My account** and choose **Continue with Google**. Supabase Auth handles the PKCE exchange and restores the session on reload. The account page reads the role from the protected `account-profile` Edge Function. Owners can sign out using **Owner → Sign out** on desktop or **Menu → Sign out** on mobile.
 
 For a new test project, create a Google OAuth web client. Use `http://localhost:5173` as the development JavaScript origin and the Supabase provider's `https://<project-ref>.supabase.co/auth/v1/callback` as the Google redirect URI. Enable Google in the hosted project's Auth provider settings, enter the client ID and secret there, and add `http://localhost:5173/account` to the project's allowed redirect URLs. For Google's testing audience, add the test Gmail address under **Test users**. [Supabase Google OAuth guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
 
