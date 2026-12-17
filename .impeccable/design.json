@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T21:11:03.626Z",
+  "title": "Design System: Atithi",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Forest green",
+        "tonalRamp": [
+          "oklch(15% 0.062 159)",
+          "oklch(26% 0.062 159)",
+          "oklch(38% 0.062 159)",
+          "oklch(49% 0.062 159)",
+          "oklch(61% 0.062 159)",
+          "oklch(72% 0.062 159)",
+          "oklch(84% 0.062 159)",
+          "oklch(95% 0.062 159)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm paper",
+        "tonalRamp": [
+          "oklch(15% 0.016 86)",
+          "oklch(26% 0.016 86)",
+          "oklch(38% 0.016 86)",
+          "oklch(49% 0.016 86)",
+          "oklch(61% 0.016 86)",
+          "oklch(72% 0.016 86)",
+          "oklch(84% 0.016 86)",
+          "oklch(95% 0.016 86)"
+        ]
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "tonalRamp": [
+          "oklch(15% 0.013 79)",
+          "oklch(26% 0.013 79)",
+          "oklch(38% 0.013 79)",
+          "oklch(49% 0.013 79)",
+          "oklch(61% 0.013 79)",
+          "oklch(72% 0.013 79)",
+          "oklch(84% 0.013 79)",
+          "oklch(95% 0.013 79)"
+        ]
+      },
+      "gold": {
+        "role": "secondary",
+        "displayName": "Mountain gold",
+        "tonalRamp": [
+          "oklch(15% 0.113 74)",
+          "oklch(26% 0.113 74)",
+          "oklch(38% 0.113 74)",
+          "oklch(49% 0.113 74)",
+          "oklch(61% 0.113 74)",
+          "oklch(72% 0.113 74)",
+          "oklch(84% 0.113 74)",
+          "oklch(95% 0.113 74)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Spectral",
+        "purpose": "Guest welcome"
+      },
+      "body": {
+        "displayName": "Source Sans 3",
+        "purpose": "Operational details"
+      }
+    },
+    "shadows": [
+      {
+        "name": "owner-menu",
+        "value": "0 12px 24px #001a1038",
+        "purpose": "Floating navigation"
+      }
+    ],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "760px"
+      },
+      {
+        "name": "compact",
+        "value": "1050px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Search action",
+      "html": "<button>Search hotels</button>",
+      "css": "button,input{font:17px \"Source Sans 3\",sans-serif;background:#fffaf1;color:#123a28;border:1px solid #858f7d;border-radius:6px;padding:10px 14px}:focus-visible{outline:3px solid #cb8430;outline-offset:3px}button{background:#123a28;color:white}button:hover{background:#28583f}"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting action",
+      "html": "<button>View details</button>",
+      "css": "button,input{font:17px \"Source Sans 3\",sans-serif;background:#fffaf1;color:#123a28;border:1px solid #858f7d;border-radius:6px;padding:10px 14px}:focus-visible{outline:3px solid #cb8430;outline-offset:3px}button:hover{background:#e8e8d9}"
+    },
+    {
+      "name": "Destination",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labeled search field",
+      "html": "<label>Destination<input value=\"Tenga\"></label>",
+      "css": "button,input{font:17px \"Source Sans 3\",sans-serif;background:#fffaf1;color:#123a28;border:1px solid #858f7d;border-radius:6px;padding:10px 14px}:focus-visible{outline:3px solid #cb8430;outline-offset:3px}input{display:block;margin-top:6px}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Guest header",
+      "html": "<nav>Atithi</nav>",
+      "css": "button,input{font:17px \"Source Sans 3\",sans-serif;background:#fffaf1;color:#123a28;border:1px solid #858f7d;border-radius:6px;padding:10px 14px}:focus-visible{outline:3px solid #cb8430;outline-offset:3px}nav{background:#123a28;color:#fffaf1;font:40px Spectral,serif;padding:14px 5%}"
+    },
+    {
+      "name": "Stay panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Booking summary",
+      "html": "<section>Your stay<br>5 adults · 2 rooms</section>",
+      "css": "button,input{font:17px \"Source Sans 3\",sans-serif;background:#fffaf1;color:#123a28;border:1px solid #858f7d;border-radius:6px;padding:10px 14px}:focus-visible{outline:3px solid #cb8430;outline-offset:3px}section{color:#123a28;background:#fffaf1;border:1px solid #cecbb9;border-radius:9px;padding:26px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A mountain stay",
+    "overview": "The mountain illustration sets the scene for guests. Cream paper and dark green ink keep search fields legible over the landscape.\n\nInside the hotel workspace, the same colours frame compact lists and room schedules. The Phase 01 preview extends this identity without changing the running app.",
+    "keyCharacteristics": [
+      "Spectral headings with an italic destination",
+      "Forest navigation and cream panels",
+      "Labeled room states and aligned numbers"
+    ],
+    "rules": [
+      {
+        "name": "The Contrast Rule",
+        "body": "Place guest search fields on an opaque surface, even over artwork.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep the full stay price visible before confirmation.",
+      "Do pair room colours with readable status labels."
+    ],
+    "donts": [
+      "Don't present landscape illustrations as verified property photography."
+    ]
+  }
+}

@@ -14,7 +14,7 @@ export function useAccountAccess() {
     let previousUser: string | undefined
     const { data } = supabase.auth.onAuthStateChange((_event, current) => {
       if (previousUser && previousUser !== current?.user.id) {
-        for (const key of ['account-profile', 'owner-inventory', 'my-bookings', 'communications']) {
+        for (const key of ['account-profile', 'owner-inventory', 'my-bookings', 'communications', 'property-team', 'property-rates', 'property-inventory', 'registration']) {
           cache.removeQueries({ queryKey: [key, previousUser] })
         }
         sessionStorage.removeItem(draftKey(previousUser))

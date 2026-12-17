@@ -67,3 +67,24 @@ verify_jwt = false
 [functions.communications]
 enabled = true
 verify_jwt = false
+
+# Verify each bearer token with Supabase Auth inside the handler.
+[functions.property-team]
+enabled = true
+verify_jwt = false
+
+[functions.property-registration]
+enabled = true
+verify_jwt = false
+
+[functions.property-inventory]
+enabled = true
+verify_jwt = false
+
+[functions.property-rates]
+enabled = true
+verify_jwt = false
+
+[functions.marketplace]
+enabled = true
+verify_jwt = false

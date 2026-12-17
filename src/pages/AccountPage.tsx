@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
 import { draftKey, useAccountAccess } from '@/lib/useAccountAccess'
@@ -10,11 +10,17 @@ import { pendingDraft, Inbox, InquiryForm } from './Inquiries'
 import { NotificationLink } from './NotificationLink'
 import { OwnerAccountMenu, OwnerDashboard, OwnerNavigation } from './OwnerWorkspace'
 
-type AccountView = 'account' | 'inventory' | 'reserve' | 'bookings' | 'inquiry' | 'mine' | 'owner_inquiries' | 'notifications' | 'history'
+const Rates = lazy(() => import('./Rates'))
+const PropertyInventory = lazy(() => import('./PropertyInventory'))
+const PropertyTeam = lazy(() => import('./PropertyTeam'))
+const Registration = lazy(() => import('./Registration'))
+type AccountView = 'account' | 'inventory' | 'reserve' | 'bookings' | 'inquiry' | 'mine' | 'owner_inquiries' | 'notifications' | 'history' | 'team' | 'registration' | 'dashboard' | 'property_inventory' | 'rates'
 const communicationPaths = ['/inquiry', '/account/inquiries', '/account/owner-inquiries', '/account/notifications', '/account/notifications/history']
 
 function Account({ view, access }: { view: AccountView; access: ReturnType<typeof useAccountAccess> }) {
   const client = supabase
+  const partner = view === 'rates' || view === 'property_inventory' || view === 'dashboard' || view === 'team' || view === 'registration'
+  const { propertyId } = useParams()
   const { session, profile, role, showGuestActions } = access
   const navigate = useNavigate()
   const location = useLocation()
@@ -37,7 +43,7 @@ function Account({ view, access }: { view: AccountView; access: ReturnType<typeo
         if (draft) sessionStorage.setItem(draftKey(session.user.id), draft)
         sessionStorage.removeItem(pendingDraft)
       }
-      if (target && (target.startsWith('/reserve?') || ['/account/bookings', ...communicationPaths].includes(target.split('?')[0]))) {
+      if (target && (target.startsWith('/reserve?') || /^\/partner(?:\/register|\/[a-f\d-]{36}\/(?:team|registration|dashboard|inventory|rates))?$/i.test(target) || ['/account/bookings', ...communicationPaths].includes(target.split('?')[0]))) {
         navigate(target, { replace: true })
       }
     }
@@ -57,7 +63,9 @@ function Account({ view, access }: { view: AccountView; access: ReturnType<typeo
         if (error) throw error
         toast.success('Signed out.')
       } else {
-        if (view === 'reserve' || view === 'bookings' || communicationPaths.includes(location.pathname)) {
+        if (partner) {
+          sessionStorage.setItem('atithi-return-after-login', location.pathname)
+        } else if (view === 'reserve' || view === 'bookings' || communicationPaths.includes(location.pathname)) {
           sessionStorage.setItem('atithi-return-after-login', location.pathname + location.search)
         } else if (view !== 'account') sessionStorage.removeItem('atithi-return-after-login')
         const { error } = await client.auth.signInWithOAuth({
@@ -76,11 +84,24 @@ function Account({ view, access }: { view: AccountView; access: ReturnType<typeo
   if (!client) return <p>Set the Supabase project URL and publishable key to enable sign-in.</p>
   if (session === undefined) return <p role="status">Checking your session…</p>
   return <>
-    {session && role !== 'owner' && <section className={view === 'account' ? 'account-summary account-summary-home' : 'account-summary'} aria-label="Signed-in account" aria-live="polite">
+    {(view === 'team' || view === 'dashboard') && (session ? <Suspense fallback={<p role="status">Loading hotels…</p>}>
+      <PropertyTeam dashboard={view === 'dashboard'} key={session.user.id + propertyId} session={session} propertyId={propertyId} />
+    </Suspense> : <p>Sign in with the Google account that received your invitation.</p>)}
+    {view === 'rates' && propertyId && (session ? <Suspense fallback={<p role="status">Loading rates…</p>}>
+      <Rates key={session.user.id + propertyId} session={session} propertyId={propertyId} />
+    </Suspense> : <p>Sign in with your hotel account to manage rates.</p>)}
+    {view === 'property_inventory' && propertyId && (session ? <Suspense fallback={<p role="status">Loading inventory…</p>}>
+      <PropertyInventory key={session.user.id + propertyId} session={session} propertyId={propertyId} />
+    </Suspense> : <p>Sign in with your hotel account to manage rooms and meals.</p>)}
+    {view === 'registration' && (session ? <Suspense fallback={<p role="status">Loading registration…</p>}>
+      <Registration key={session.user.id + propertyId} session={session} propertyId={propertyId} />
+    </Suspense> : <p>Sign in with Google to save your listing and manage this hotel.</p>)}
+    {session && !partner && role !== 'owner' && <section className={view === 'account' ? 'account-summary account-summary-home' : 'account-summary'} aria-label="Signed-in account" aria-live="polite">
       <p>Signed in as {session.user.email ?? 'a guest'}.</p>
       {profile.isPending && <p>Loading your account…</p>}
       {profile.isError && <><p>{profile.error.message}</p><button onClick={() => void profile.refetch()} disabled={profile.isFetching}>Retry account</button></>}
       {profile.isSuccess && <p>Account role: {profile.data}</p>}
+      {view === 'account' && <p><Link to="/partner">My hotels and invitations</Link></p>}
       {view === 'account' && role === 'guest' && <><p><Link to="/account/bookings">My bookings</Link></p>
         <p><Link to="/account/inquiries">My inquiries</Link></p></>}
       {role && <p><NotificationLink session={session} role={role} /></p>}
@@ -98,7 +119,7 @@ function Account({ view, access }: { view: AccountView; access: ReturnType<typeo
       <Inbox key={session.user.id + view} view={view === 'history' ? 'notifications' : view} recent={view === 'notifications'} session={session} role={role} />}
     {view === 'owner_inquiries' && profile.isSuccess && profile.data !== 'owner' && <p>Owner access required.</p>}
     {message && <p role="alert">{message}</p>}
-    {role !== 'owner' && (view !== 'inquiry' || session) && <button className="account-session-button" disabled={busy} onClick={() => void changeSession()}>
+    {(role !== 'owner' || partner) && (view !== 'inquiry' || session) && <button className="account-session-button" disabled={busy} onClick={() => void changeSession()}>
       {session ? 'Sign out' : 'Continue with Google'}
     </button>}
   </>
@@ -106,13 +127,14 @@ function Account({ view, access }: { view: AccountView; access: ReturnType<typeo
 
 export function AccountPage({ view = 'account' }: { view?: AccountView }) {
   const access = useAccountAccess()
+  const partner = view === 'rates' || view === 'property_inventory' || view === 'dashboard' || view === 'team' || view === 'registration'
   const location = useLocation()
   const { headerRef, menuOpen, setMenuOpen } = useMobileMenu()
   const guestView = ['inquiry', 'mine', 'bookings', 'reserve'].includes(view)
   if (guestView && (access.role === 'owner' || access.role === 'staff')) return <Navigate to="/account" replace />
-  const titles = { account: 'My account', inventory: 'Inventory', reserve: 'Reserve a room', bookings: 'My bookings',
+  const titles = { rates: 'Rates and availability', property_inventory: 'Rooms and meals', dashboard: 'Hotel dashboard', account: 'My account', registration: location.pathname === '/partner/register' ? 'List your property' : 'Manage listing', team: location.pathname === '/partner' ? 'My hotels' : 'Hotel access', inventory: 'Inventory', reserve: 'Reserve a room', bookings: 'My bookings',
     inquiry: 'Ask the hotel', mine: 'My inquiries', notifications: 'New notifications', history: 'Notification history', owner_inquiries: 'Guest inquiries' }
-  if (access.role === 'owner' && access.session) {
+  if (!partner && access.role === 'owner' && access.session) {
     const section = new URLSearchParams(location.search).get('section')
     const inventoryTitles: Record<string, string> = { rooms: 'Rooms', meals: 'Meal options', categories: 'Room categories' }
     const title = view === 'account' ? 'Dashboard' : view === 'inventory' && section ? inventoryTitles[section] ?? titles.inventory : titles[view]
@@ -134,11 +156,14 @@ export function AccountPage({ view = 'account' }: { view?: AccountView }) {
     </div>
   }
   return <div className="account-site">
-    <header className="account-nav" ref={headerRef}><Link className="account-brand" to="/">Moi Achhin Hotel &amp; Lodging</Link>
+    <header className="account-nav" ref={headerRef}><Link className="account-brand" to="/">{partner ? 'Atithi' : 'Moi Achhin Hotel & Lodging'}</Link>
       <button className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="account-navigation" onClick={() => setMenuOpen(!menuOpen)}>
         <span className="menu-icon" aria-hidden="true" /><span className="menu-toggle-label">Menu</span>
       </button>
-      <nav id="account-navigation" className={menuOpen ? 'navigation-open' : ''} aria-label="Main navigation" onClick={() => setMenuOpen(false)}><Link to="/property">Property</Link><Link to="/account">My account</Link></nav>
+      <nav id="account-navigation" className={menuOpen ? 'navigation-open' : ''} aria-label="Main navigation" onClick={() => setMenuOpen(false)}>
+        {partner ? <Link to="/partner">My hotels</Link> : <Link to="/property">Property</Link>}
+        <Link to="/account">My account</Link>
+      </nav>
     </header>
     <main className={`booking-page account-main account-view-${view}`}>
       <div className="account-heading"><div className="account-heading-inner">

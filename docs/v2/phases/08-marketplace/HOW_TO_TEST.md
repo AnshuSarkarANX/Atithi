@@ -1,0 +1,8 @@
+# Phase 08 · Destination search · how to test
+
+1. Run npm test and the [disposable PostgreSQL rehearsal](../02-database/HOW_TO_TEST.md). Expect 12 SQL suites on each path plus three concurrency checks. For hosted verification follow [Phase 07 setup](../07-availability/HOW_TO_TEST.md) on a dedicated test project. Apply 20261217000700_marketplace.sql and deploy marketplace.
+2. Publish three synthetic properties in Tenga, West Kameng, Arunachal Pradesh. Use active rooms at 25% advance. Give Pine Ridge Inn Wi-Fi, a ₹2,000 triple and a ₹1,650 double. Give Valley Lodge a ₹2,500 family room for four and a ₹850 single. Give Juniper House AC and three ₹1,000 doubles.
+3. Signed out, open /. Type Teng, select the location via Arrow Down and Enter. Choose two unblocked nights, five adults and two rooms. Search. Verify one result each for Pine Ridge Inn and Valley Lodge, ₹7,300 and ₹6,700 respectively.
+4. Sort highest first and check only one search form remains. Apply Wi-Fi. Reload. Expect Tenga, the original dates, five adults, two rooms, sort and filter restored. Expand Pine Ridge Inn. Check ₹4,000 plus ₹3,300, ₹1,825 advance and ₹5,475 balance.
+5. Replace Wi-Fi with Air conditioning. Expect no exact match and Juniper House separately with three doubles. Choose Search this split. Reload to verify three rooms and exact allocation. Return home to see the recently viewed hotel.
+6. Repeat at 390 and 1280 px. Try exact ages, incorrect dates, removing filters, hotel-name search, signed image expiry and offline retry. Pause a hotel and repeat the search. Clear test browser storage and discard only the isolated database.

@@ -1,0 +1,19 @@
+.registration fieldset { min-width: 0; }
+.registration form > fieldset > p { margin-top: 1.5rem; }
+.registration .team-line > span { text-transform: none; }
+.registration section > label, .registration-fields { margin-block: 1rem; }
+.registration-fields { display: grid; gap: 1rem; }
+.registration textarea { padding: .65rem .9rem; background: #fffaf1; border: 1px solid #738775; border-radius: .4rem; resize: vertical; }
+.registration :is(input, textarea, select) { font-weight: 400; width: 100%; }
+.registration :is(input,textarea)::placeholder { color: #596b61; }
+.registration input::file-selector-button { cursor: pointer; color: #123a28; text-decoration: underline; margin-right: .6rem; }
+.registration .custom-policy { display: flex; align-items: center; gap: .7rem; }
+.registration .custom-policy input { width: 1.25rem; min-height: 1.25rem; accent-color: #123a28; }
+.registration .listing-cover { width: 100%; margin-block: 1rem; max-height: 20rem; object-fit: cover; border-radius: .4rem; }
+.registration .team-line > div { flex: 1 1 17rem; }
+.registration section > button, .registration [role=alert] { margin-top: 1rem; }
+.registration .team-line p { white-space: pre-line; }
+@media (min-width: 42rem) {
+  .registration-fields { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .registration-fields label:has(textarea) { grid-column: 1 / -1; }
+}

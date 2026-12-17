@@ -14,7 +14,7 @@ const expiry = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', date
 
 function QuoteDetails({ quote, plan }: { quote: Quote; plan?: MealPlan | null }) {
   return <div className="quote-details">
-    <p>{quote.nights} × {money.format(quote.nightly_rate_inr)} per night <strong>{money.format(quote.room_total_inr)}</strong></p>
+    <p>{quote.nights} {quote.nights===1?'night':'nights'} <strong>{money.format(quote.room_total_inr)}</strong></p>
     {quote.meals.map(line => <p key={line.meal_id}>{line.name}, {line.servings} × {money.format(line.price_per_serving_inr)}
       <strong>{money.format(line.line_total_inr)}</strong></p>)}
     {plan && describeMealPlan(plan, quote.meals.map(m => ({ id: m.meal_id, name: m.name }))).map(line => <p key={line}>{line}</p>)}
@@ -116,7 +116,7 @@ export function ReservationForm({ session }: { session: Session }) {
     preview.mutate(selection)
   }
   return <form className="reservation-panel" onSubmit={submit}><fieldset disabled={preview.isPending}>
-    <legend>{room.name}</legend><p>{stay.check_in} to {stay.check_out} · {stay.guests} {stay.guests === '1' ? 'guest' : 'guests'} · {money.format(room.nightly_rate_inr)} per night</p>
+    <legend>{room.name}</legend><p>{stay.check_in} to {stay.check_out} · {stay.guests} {stay.guests === '1' ? 'guest' : 'guests'} · {money.format(room.room_total_inr)} for the stay</p>
     <label>Guest name<input name="name" autoComplete="name" required maxLength={150} defaultValue={draft?.guest_name} /></label>
     <p>Booking email · {session.user.email}</p>
     {meals.length > 0 && <fieldset><legend>Meals for your stay</legend>

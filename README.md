@@ -1,5 +1,7 @@
 # Atithi
 
+The [V2 roadmap](docs/v2/IMPLEMENTATION_PLAN.md) tracks the transition to a hotel marketplace. Phase 02 adds a database migration and [disposable upgrade rehearsal](docs/v2/phases/02-database/HOW_TO_TEST.md). The V1 website continues to serve Moi Achhin. Apply the property migration before deploying the updated `foundation-status` function. No new application environment variables are required.
+
 Atithi is the reservation prototype for Moi Achhin Hotel & Lodging in Tenga, Arunachal Pradesh. Guests can search for a stay and browse room and meal prices. The development catalogue includes three sample rooms, four meal options and two private historical bookings.
 
 ## Run the home page
@@ -22,6 +24,22 @@ Room selection, reservation, account, inquiry, notification and inventory pages 
 Room results show the nightly rate and room total for the chosen dates. **Select room** opens its details. Pick a **Meal date**, then choose up to one dish each for breakfast, lunch and dinner. Skip any category or change its dish while keeping its serving count. Owners assign each dish a category in **Manage inventory**. **Use this menu for every day** replaces the stay's schedule with the selected day's meals and quantities. You can then change or clear individual dates. Meal dates run from arrival through the last overnight stay. The stay total includes the room and scheduled meals. Online-bookable rooms offer **Reserve this room**. For other rooms, **Ask about this stay** opens an editable inquiry with the room, dates, party size and meal schedule.
 
 ## Accounts and inventory
+
+### V2 hotel access
+
+After applying the foundation and team migrations and deploying `property-team`, open **My hotels** from the owner sidebar or **My hotels and invitations** from My account. The direct entry is `/partner`. Sign in with a verified Google account. Owners can invite a manager or receptionist, cancel pending invitations, change roles and remove access. Invitees open the same page with the matching account to accept or decline within seven days. Invitations are in-app only. This phase does not send email.
+
+For [Phase 04 registration](docs/v2/phases/04-registration/HOW_TO_TEST.md), apply the registration migration and deploy property-registration in a dedicated test environment. The migration creates a private property-covers bucket. Open /partner/register or select Add hotel. Save a name-only draft, then use Manage listing to finish publication, pause or resume. Marketplace search is planned for Phase 08.
+
+For [Phase 05 dashboards](docs/v2/phases/05-workspace/REVIEW.md), apply the workspace migration and redeploy both property-team and property-registration before using the new client. Select **View dashboard** from My hotels to switch hotels or complete missing optional sections. Scheduled counts use India time.
+
+For [Phase 06 rooms and meals](docs/v2/phases/06-inventory/HOW_TO_TEST.md), apply the property inventory migration and deploy property-inventory. The migration creates the private room-photos bucket. From an eligible hotel dashboard, owners and managers can open **Rooms and meals** to manage types, numbered units and dishes.
+
+For [Phase 07 pricing and matching](docs/v2/phases/07-availability/HOW_TO_TEST.md), apply 20261217000600_rates.sql after inventory and deploy property-rates. Open **Rates and availability** on the hotel dashboard to preview exact room combinations, set nightly prices, close a room type or schedule physical maintenance. All end dates are exclusive. Preview creates no holds.
+
+For [Phase 08 public search](docs/v2/phases/08-marketplace/HOW_TO_TEST.md), apply 20261217000700_marketplace.sql and deploy marketplace after Phase 07. Atithi opens at / with search results at /search. The original hotel landing page is at /moi-achhin. Public results require published properties with active, online-enabled inventory. Popular destinations are editorial suggestions. Recently viewed properties use up to five hotel slugs stored locally in the browser. No Google sign-in needed for search.
+
+Select a hotel to view your access or manage its team. Use **Switch hotel** when more than one membership is available. These roles govern V2 team access. Existing V1 inventory and inquiries still use the original property's verified allow-list. See [Phase 03 setup and checks](docs/v2/phases/03-memberships/HOW_TO_TEST.md).
 
 ### Google accounts
 
@@ -86,6 +104,11 @@ For a new, empty test project, link the CLI to it first. Apply the versioned mig
 npx supabase db push --linked --include-seed
 npx supabase functions deploy foundation-status --use-api
 npx supabase functions deploy account-profile --use-api
+npx supabase functions deploy property-team --use-api
+npx supabase functions deploy property-registration --use-api
+npx supabase functions deploy property-inventory --use-api
+npx supabase functions deploy property-rates --use-api
+npx supabase functions deploy marketplace --use-api
 npx supabase functions deploy owner-inventory --use-api
 npx supabase functions deploy availability --use-api
 npx supabase functions deploy reservations --use-api

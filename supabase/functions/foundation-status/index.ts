@@ -7,14 +7,11 @@ async function readInventory() {
   if (!url || !key) throw new Error('Missing function configuration')
 
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
-  const [rooms, meals] = await Promise.all([
-    db.from('rooms').select('id', { count: 'exact', head: true }).eq('active', true),
-    db.from('meal_options').select('id', { count: 'exact', head: true }).eq('active', true),
-  ])
-  if (rooms.error || meals.error || rooms.count === null || meals.count === null) {
+  const { data, error } = await db.rpc('atithi_foundation_status')
+  if (error || !Number.isSafeInteger(data?.rooms) || !Number.isSafeInteger(data?.meals)) {
     throw new Error('Inventory read failed')
   }
-  return { rooms: rooms.count, meals: meals.count }
+  return { rooms: data.rooms, meals: data.meals }
 }
 
 Deno.serve((request) => handleStatus(request, readInventory))

@@ -1,0 +1,79 @@
+.marketplace .guest-brand { font-size: 2rem; }
+.marketplace:not(.guest-site-home) .guest-main > h1 { margin: 2rem 0 1.25rem; font-size: clamp(2.25rem,4vw,3.7rem); }
+.marketplace .guest-main { overflow-wrap: anywhere; }
+.marketplace .guest-main button, .marketplace .guest-main :is(input:not([type=checkbox]),select) {
+  border-radius: .4rem; padding: .7rem .85rem; font: inherit; min-height: 46px; min-width: 0; margin: 0; }
+.marketplace .guest-main button { font-weight: 600; }
+.marketplace .guest-main button:hover { background: #27563e; color: #fffaf1; }
+.marketplace .guest-main button:disabled { opacity: .55; cursor: default; }
+.marketplace .guest-main :is(input:not([type=checkbox]),select), .marketplace .guest-main .party button {
+  display: block; width: 100%; background: #fffaf1; border: 1px solid #738775; color: #123a28;
+  font-weight: 400; text-align: left; margin-top: .35rem; }
+.marketplace input::placeholder { color: #566a5b; }
+.marketplace label, .marketplace .party > span { font-weight: 600; min-width: 0; display: block; }
+.market-fields, .party-row, .price-filter { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem; align-items: end; }
+.market-fields .destination, .market-fields .party, .market-fields > button, .party-row label:last-child { grid-column: 1/-1; }
+.market-fields .destination { position: relative; }
+.marketplace #destination { text-overflow: ellipsis; }
+.marketplace .guest-main .party button { display:flex; align-items:center; justify-content:space-between; gap:.4rem; }
+.marketplace .party button::after { content: ''; width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-right: .2rem; }
+.places { position: absolute; z-index: 5; top: calc(100% + .25rem); width: max(100%,min(22rem,75vw)); background: #fffaf1; border: 1px solid #738775; border-radius: .4rem; box-shadow: 0 6px 20px #123a2820; max-height: 15rem; overflow: auto; }
+.places [role=option], .places p { cursor: pointer; padding: .8rem; }
+.places [aria-selected=true], .places [role=option]:hover { background: #e0ebdb; }
+.places small { display: block; color: #455947; }
+.marketplace.guest-site-home .places { top: auto; bottom: calc(100% + .25rem); }
+.marketplace .quick-places { margin-top: 1rem; }
+.quick-places > div { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .85rem; }
+.marketplace .guest-main :is(.quick-places button,.reset) { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; min-height: 2rem; padding: .2rem; font-weight: 400; }
+.marketplace .guest-main :is(.quick-places button,.reset):hover { background: #e5eadb; color: var(--ink); }
+.marketplace .check { display: flex; gap: .65rem; align-items: center; min-height: 2.5rem; font-weight: 400; }
+.marketplace input[type=checkbox] { accent-color: #123a28; width: 1.15rem; height: 1.15rem; }
+.party-fields { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: .7rem; }
+.party-row { margin: .75rem 0; max-width: 40rem; }
+.marketplace .party-fields button { margin-right: .5rem; margin-bottom: .3rem; }
+.marketplace [role=alert] { color: #912e20; margin-top: 1rem; }
+.market-results { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.5rem; margin-top: 2rem; }
+.market-results aside details { padding: 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #fffaf1; }
+.market-results aside summary { cursor: pointer; font: 500 1.4rem var(--display); }
+.market-results aside :is(fieldset,form>label:not(.check)) { margin-block: 1rem; }
+.market-results aside form button { margin-top: .65rem; }
+.market-results .price-filter { gap: .5rem; }
+.marketplace .guest-main .price-filter input { padding-inline: .4rem; }
+.market-results .result-line, .market-hotel .breakdown div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }
+.market-results h2 { margin: 0; font-size: clamp(1.65rem,3vw,2.4rem); max-width: 30ch; }
+.market-results .result-line label { display: flex; align-items: center; gap: .6rem; white-space: nowrap; }
+.marketplace .result-line label select { width: auto; margin-top: 0; }
+.market-hotel { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; background:#fffaf1; border: 1px solid var(--line); border-radius: .55rem; padding: 1rem; margin: 1.15rem 0; }
+.market-hotel :is(img,.no-cover) { width: 100%; height: 12rem; object-fit: cover; border-radius: .35rem; }
+.market-hotel .no-cover { background: #e4eadb; color: #405944; display: grid; place-items: center; font: 500 1.1rem var(--display); }
+.market-hotel h3 { font: 500 1.85rem/1.1 var(--display); margin: .4rem 0; }
+.market-hotel ul { margin: .8rem 0; }
+.market-hotel p { color: #415945; font-size: .96rem; }
+.market-price { padding-top: .9rem; border-top: 1px solid var(--line); }
+.market-price strong { font: 500 1.8rem/1.3 var(--display); font-variant-numeric: tabular-nums; }
+.marketplace .market-price button { margin-top: 1rem; width: 100%; }
+.market-hotel .breakdown { grid-column: 1/-1; padding-top: 1rem; border-top: 1px solid var(--line); }
+.market-hotel .breakdown div { margin-top: .55rem; }
+.other-splits { margin-top: 2rem; }
+@media(max-width: 30rem) {
+  .marketplace .guest-main input[type=date] { padding-inline: .3rem; font-size: .94rem; }
+  .marketplace.guest-site-home .guest-hero { margin: 3.5rem 0 2rem; }
+}
+@media(min-width: 44rem) {
+  .market-fields { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .market-fields .destination { grid-column: span 2; }
+  .market-fields .party { grid-column: span 3; }
+  .market-fields > button { grid-column: auto; }
+  .party-row { grid-template-columns: 1fr 1fr 2fr; }
+  .party-row label:last-child { grid-column: auto; }
+  .market-hotel { grid-template-columns: minmax(0,1fr) minmax(0,1.6fr) minmax(10rem,auto); align-items: center; }
+  .market-hotel :is(img,.no-cover) { min-height: 13rem; height: 100%; }
+  .market-price { text-align: right; padding: 0; border: 0; max-width: 13rem; }
+}
+@media(min-width: 58rem) {
+  .market-results { grid-template-columns: 15rem minmax(0,1fr); }
+}
+@media(min-width: 68rem) {
+  .market-fields { grid-template-columns: minmax(13rem,2fr) 10.5rem 10.5rem minmax(12rem,1.5fr) 7rem; }
+  .market-fields .destination, .market-fields .party { grid-column: auto; }
+}
