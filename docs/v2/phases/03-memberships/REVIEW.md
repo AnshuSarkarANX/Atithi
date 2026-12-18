@@ -2,7 +2,7 @@
 
 **Ready for review · 17 December 2026.** Local implementation only. No linked database changes or function deployments.
 
-[Mobile screenshot](team-390.png) · [Desktop screenshot](team-1280.png) · [Implementation](IMPLEMENTATION.md) · [Test cases](TEST_CASES.md) · [How to test](HOW_TO_TEST.md) · [Recovery](ERROR_HANDLING.md)
+[Implementation](IMPLEMENTATION.md) · [Test cases](TEST_CASES.md) · [How to test](HOW_TO_TEST.md) · [Recovery](ERROR_HANDLING.md)
 
 | Check | Outcome |
 |---|---|

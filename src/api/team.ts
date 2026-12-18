@@ -5,13 +5,21 @@ import type { TeamAction, TeamRole } from '../../supabase/functions/property-tea
 export type { TeamAction, TeamRole }
 type Role = 'owner' | TeamRole
 type Invitation = { id: string; role: TeamRole; expires_at: string }
+export type Period={period:'today'|'tomorrow'|'week'|'month'}|{period:'custom';start:string;end:string}
+export type Report={
+  today:string;first:string;last:string;due:string
+  days:{day:string;used:number;capacity:number}[]
+  parties:{kind:'present'|'tomorrow'|'arrivals'|'departures'|'held'|'pending';day:string;guest:string;ref:string;legacy:boolean;guests:number;rooms:string[]}[]
+  balances:{ref:string;guest:string;amount:string}[]
+}
 export type Access = {
   denied?: string
   as_of: string
   hotels: { id: string; name: string; locality: string | null; role: Role
     status: 'draft' | 'published' | 'paused'; platform_paused: boolean; location:string; photo?:string
     rooms:number; completed:string[]; missing:string[] | null
-    activity: {arrivals:number;tomorrow:number;departures:number;pending:number;reserved:number} }[]
+    activity: {occupied?:number;present?:number;arrivals:number;tomorrow:number;departures:number;pending:number;reserved:number
+      occupancy?:number|null;operational?:number;vacant?:number;report?:Report} }[]
   invitations: (Invitation & { property_id: string; name: string })[]
   members?: { id: string; email: string; role: Role }[]
   pending?: (Invitation & { email: string })[]
@@ -35,8 +43,9 @@ async function request(token: string, path: string, body?: TeamAction, signal?: 
   return data
 }
 
-export async function readTeam(token: string, property: string | undefined, signal: AbortSignal): Promise<Access> {
-  const data = await request(token, property ? '?property_id=' + encodeURIComponent(property) : '', undefined, signal)
+export async function readTeam(token: string, property: string | undefined, signal: AbortSignal, range?:Period): Promise<Access> {
+  const path=property?'?'+new URLSearchParams({property_id:property,...range}).toString():''
+  const data = await request(token, path, undefined, signal)
   if (!Array.isArray(data.hotels) || !Array.isArray(data.invitations)) throw new Error('Cannot load hotels.')
   return data
 }

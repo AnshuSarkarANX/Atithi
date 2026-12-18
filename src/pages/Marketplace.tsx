@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { searchHotels, type Result } from '@/api/marketplace'
 import { useAccountAccess } from '@/lib/useAccountAccess'
 import { useMobileMenu } from '@/lib/useMobileMenu'
-import { NotificationLink } from './NotificationLink'
+import { AlertLink } from './Messages'
 import HotelSearch, { rememberHotel } from './HotelSearch'
 import './guest.css'
 import './marketplace.css'
@@ -20,6 +20,7 @@ const splitLabel=(room:Result['offer']['rooms'][number])=>room.adults+' adult'+(
 
 function HotelCard({hotel,nights,alternative,onSelect}:{hotel:Result;nights:number;alternative:boolean;onSelect:()=>void}) {
   const [failed,setFailed]=useState(false)
+  const [params]=useSearchParams()
   const {offer}=hotel
   const [expanded,setExpanded]=useState(false)
   return <article className="market-hotel">
@@ -36,6 +37,7 @@ function HotelCard({hotel,nights,alternative,onSelect}:{hotel:Result;nights:numb
     <div className="market-price">
       <p>{nights} night{nights===1?'':'s'} · {offer.rooms.length} room{offer.rooms.length===1?'':'s'}</p>
       <strong>{money(offer.total)}</strong><p>Includes tax</p><p>Advance {money(offer.advance)}</p>
+      {!alternative&&<Link className="choose-hotel" to={'/hotels/'+hotel.slug+'?'+params}>See rooms</Link>}
       {alternative?<button onClick={onSelect}>Search this split</button>:<button aria-expanded={expanded} onClick={()=>{
         if(!expanded) rememberHotel(hotel.slug)
         setExpanded(!expanded)
@@ -122,7 +124,7 @@ function SearchResults({params}:{params:URLSearchParams}) {
 
 export default function Marketplace({results=false}:{results?:boolean}) {
   const [params]=useSearchParams()
-  const {session,role}=useAccountAccess()
+  const {session}=useAccountAccess()
   const {headerRef,menuOpen,setMenuOpen}=useMobileMenu()
   return <div className={'guest-site marketplace'+(results?'':' guest-site-home')}>
     <header className="guest-nav" ref={headerRef}>
@@ -131,8 +133,9 @@ export default function Marketplace({results=false}:{results?:boolean}) {
         <span className="menu-icon" aria-hidden="true"/><span className="menu-toggle-label">Menu</span></button>
       <nav id="guest-navigation" className={menuOpen?'navigation-open':''} aria-label="Guest navigation" onClick={()=>setMenuOpen(false)}>
         <Link to="/partner/register">List your property</Link>
+        {session&&<Link to="/account/bookings">My bookings</Link>}
         {session&&<Link to="/partner">My hotels</Link>}
-        {session&&role&&<NotificationLink session={session} role={role}/>}
+        {session&&<AlertLink session={session}/>}
         <Link to="/account">{session?'My account':'Sign in'}</Link>
       </nav>
     </header>

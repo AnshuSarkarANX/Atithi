@@ -3,11 +3,11 @@ export type Party = Group & { rooms:number; split?:Group[] }
 export type Candidate = { unit:string; type:string; name:string; capacity:number; total:string; advance:string }
 type Choice = { cost:bigint; capacity:number; selected:Candidate[]; tie:string }
 
-const scaled = (value:string) => {
+export const scaled = (value:string) => {
   const [whole,fraction=''] = value.split('.')
   return BigInt(whole)*100n + BigInt(fraction.padEnd(2,'0'))
 }
-const decimal = (value:bigint) => String(value/100n)+'.'+String(value%100n).padStart(2,'0')
+export const decimal = (value:bigint) => String(value/100n)+'.'+String(value%100n).padStart(2,'0')
 const size = (g:Group) => g.adults+g.children.length
 const identity = (c:Candidate) => c.type+'/'+c.unit
 function better(a:Choice,b?:Choice) {

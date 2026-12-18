@@ -23,3 +23,31 @@
 @media(min-width: 42rem) {
   .hotel-counts { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
+.operations {border-top:1px solid #b9b8a6;padding-block:1rem}
+.operations .team-line {align-items:end}
+.operations form {margin:0 0 1rem}
+.operations label {min-width:0}
+.operations h2 {margin:0}
+.operations > h2 {margin:2.25rem 0 1rem}
+.operations p {margin:.7rem 0 1rem}
+.metric-total,.metric-entry {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem 1.25rem}
+.metric-total {padding:1.25rem;color:#fffaf1;background:#123a28;border-radius:.45rem}
+.metric-total div {display:flex;align-items:baseline;flex-wrap:wrap;gap:.3rem 1rem}
+.metric-total strong {font:600 2rem/1.15 Spectral,serif}
+.metric-days {max-height:20rem;overflow:auto;font-variant-numeric:tabular-nums}
+.metric-days > div {display:grid;grid-template-columns:7rem 1fr 5rem 6rem;align-items:center;gap:1rem;min-height:2.7rem;text-align:right;border-bottom:1px solid #dedbcf}
+.metric-days time {text-align:left}
+.metric-track {background:#e0dece;border-radius:.2rem;overflow:hidden}
+.metric-track span {display:block;background:#286045;height:.65rem}
+.metric-group {border-top:1px solid #c9c4b3}
+.metric-group summary {padding:1rem 0;cursor:pointer}
+.metric-group summary span {float:right}
+.metric-group summary:hover strong {text-decoration:underline}
+.metric-entry {padding:.75rem;background:#fffaf1;border-bottom:1px solid #dedbcf}
+@media(max-width:40rem){
+  .metric-group summary span {float:none;display:block;margin:.25rem 0 0 1rem}
+  .metric-days > div {grid-template-columns:1fr 4rem 6rem;gap:.3rem;padding:.55rem 0}
+  .metric-track {grid-row:2;grid-column:1/-1}
+  .hotel-counts {padding:.9rem;gap:.9rem .5rem}
+  .hotel-counts dd {font-size:1.35rem}
+}

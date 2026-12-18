@@ -1,6 +1,6 @@
 # Atithi V2 · Hotel marketplace
 
-17 December 2026. [Phase 07](phases/07-availability/REVIEW.md) accepted. [Phase 08](phases/08-marketplace/REVIEW.md) destination search ready for local review. Linked development still runs V1.
+18 December 2026. [Phase 16](phases/16-reports/REVIEW.md) accepted. [Phase 17](phases/17-release/REVIEW.md) local review ready. Hosted development remains at Phase 11. Release blocked on integration checks.
 
 **Resuming work?** Read [engineering instructions](../../AGENTS.md), [handover](HANDOVER.md), [progress](PROGRESS.md) and the current phase review before editing.
 

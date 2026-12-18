@@ -62,3 +62,58 @@ Apply 20261217000600_rates.sql after property inventory. rate_rules stores indep
 ## Phase 08 public search
 
 Apply 20261217000700_marketplace.sql after rates. Private destinations starts with ten editorial places. Published city, locality and hotel names augment suggestions. The service-only atithi_marketplace RPC scopes results to published listings and returns internal candidates for the Edge Function. Only the marketplace handler projects guest-facing offers. The client receives no unit IDs, private contacts or membership records. Signed listing cover URLs expire after ten minutes. See [cases](phases/08-marketplace/TEST_CASES.md).
+
+## Phase 09 hotel selection
+
+Apply 20261217000800_selection.sql after marketplace. The service-only atithi_hotel_selection function loads one listing, stay candidates, room details and active dishes. The hotel-selection handler exposes public information and validates estimates. Drafts remain hidden. No inventory writes. See [checks](phases/09-selection/TEST_CASES.md).
+
+## Phase 10 checkout
+
+Apply 20261217000900_reservations.sql after selection. Redeploy reservations together with the new client. The existing atithi-expire-holds job now cleans both generations. A private reservations parent owns the reviewed snapshot. Its room_allocations rows carry reservation_id and line_number. Rows with neither booking_id nor reservation_id represent maintenance. Keep these predicates on future rates changes.
+
+Service-only atithi_checkout reads verified contact email, serializes retries and locks the selected property before pricing and allocation. atithi_guest_stays combines the caller's existing and marketplace stays. See [verification](phases/10-reservations/TEST_CASES.md).
+
+## Phase 11 payments
+
+Apply 20261217001000_payments.sql after checkout. Private reservations store unique test order, capture and refund identifiers. payment_events uses a composite property and reservation foreign key and one record per event kind per reservation. Amounts stay in INR. Public service-only atithi_payments authorizes personal and hotel actions separately. Verified provider operations are internal to the payments function.
+
+The checkout wrapper handles zero advances transactionally. Approval deadlines replace hold expiry on allocations. Confirmation clears expiry. Terminal events release every room. Existing expire_holds covers paid approval timeouts and queues refunds. Schedule the [worker](../../supabase/payment-worker.mjs) separately. See [setup](phases/11-payments/HOW_TO_TEST.md).
+
+## Phase 12 front desk
+
+Apply 20261217001100_front_desk.sql after advances. Offline reservations have a source and no linked Auth guest. The shared physical exclusion still protects V1 reservations, V2 bookings and maintenance. guest_stays preserves actual dates, counts and historical assignments. A partial unique index allows only one open visit per unit. Released rooms lose their current allocation. No-show records have no arrival.
+
+The service-only atithi_front_desk routine checks active membership and serializes writes. desk_events records staff, request, action, receipts and exception reasons. Balance equals agreed total less verified capture and offline receipts. Guests see their own outstanding amount without physical identifiers. Dashboard counts derive current presence from open visits. [Checks](phases/12-front-desk/TEST_CASES.md).
+
+## Phase 13 room calendar
+
+Apply 20261217001200_calendar.sql after the front desk migration. Deploy front-desk again before updating the browser. The service-only atithi_calendar RPC verifies active hotel membership. It reads up to 30 IST dates with an exclusive end, joins maintenance, type closures, reservations and recorded stays, and uses the property lock for moves. The existing exclusion constraint protects concurrent reservations. Move events use the desk request key and store both physical IDs. Prices and guest-facing room types stay fixed. [Tests](phases/13-calendar/TEST_CASES.md).
+
+## Phase 14 dashboard
+
+Apply 20261217001300_metrics.sql after the calendar migration. Redeploy property-team before the client. No new credentials or stored aggregates. The existing service-only atithi_team authenticates property membership through the private team routine. A new private hotel_metrics function takes hotel, IST today and optional inclusive dates. Browser roles cannot execute it. The hotel list carries summaries only. The selected published or paused property also receives daily capacity, occupancy, grouped booking rows and open V2 balances when a period is supplied.
+
+Physical allocations provide scheduled lines and include legacy bookings. A room with an open visit contributes its actual adults and children. Released lines disappear from future counts. Past nights use guest_stays arrival and departure timestamps in IST. Maintenance reduces operational capacity. Rate closures affect saleability separately. Historical denominators use current active flags and retained maintenance records because there is no active-state history. See [review](phases/14-dashboards/REVIEW.md).
+
+## Phase 15 inquiries, alerts and test mail
+
+Apply 20261217001400_messages.sql after metrics. Redeploy communications. The service-only atithi_messages function checks verified_accounts on every operation. Hotel reads and replies also require an active membership. Questions link to a published hotel slug or the caller's own marketplace booking. Locks serialize replies. Composite keys keep bookings, questions and alerts within the same hotel. V1 inboxes remain intact.
+
+Private alerts double as the delivery queue. Unique event keys include property, audience, recipient, kind and source. Booking changes and inbox inserts share a transaction. Delivery uses a separate transaction. The atithi-test-alerts job runs every minute if cron.schedule is installed. It enqueues arrival and decision reminders, skips stale reminders and revoked access, and locks up to 100 due rows with SKIP LOCKED. Each test_mail row captures one synthetic message addressed to an account UUID at example.invalid. No external provider. Run the worker manually only on a disposable database without cron. See [verification](phases/15-communications/HOW_TO_TEST.md).
+
+## Phase 16 reports and platform operations
+
+Apply 20261218000100_operations.sql after messages. New private tables store operator UUIDs, suspended accounts, duplicate links, payment failure attempts and audit events. The public RPCs atithi_access_enabled, atithi_operations and atithi_failed_payment grant execution only to service_role. Browser requests go through authenticated Edge Functions.
+
+Provision operators only from a trusted database administration session. Replace the UUID below with a verified synthetic account in a disposable test environment. No operator is seeded. This grants platform controls including listing pauses and account suspension.
+
+```sql
+insert into atithi_private.operators(user_id)
+select id from atithi_private.verified_accounts where id = '<verified-test-uuid>'::uuid;
+```
+
+Deploy operations. Redeploy account-profile, communications, front-desk, owner-inventory, payments, property-inventory, property-rates, property-registration, property-team and reservations. The shared verifier checks application suspension after Supabase verifies the bearer token. Until every protected function is updated, older deployments cannot enforce this check. Suspension preserves the Google identity and booking history. Public search and signed provider callbacks remain independent of account suspension.
+
+Subscribe to payment.failed alongside payment.captured in Razorpay Test Mode. The payments function validates signatures and records failures by known order and unique payment ID. Earlier failures cannot be inferred from unpaid bookings. Retry of a failed refund preserves its provider reference and reservation key, resets worker attempts, and queues reconciliation. A known failed provider refund may still need manual review. No direct refunds from the console.
+
+Operator writes require a reason and unique request UUID. Same-request retries serialize under an advisory transaction lock. Audit data and action commit together. Clearing platform pause leaves the listing paused until its owner successfully revalidates. Revoke operator access by removing the specific operator UUID through trusted administration. Keep the access RPC and shared verifier in place during rollback. [Checks](phases/16-reports/TEST_CASES.md).

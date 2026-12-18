@@ -1,5 +1,6 @@
 import { AccessError, requireUser, type VerifyUser } from '../_shared/authorization.ts'
 import { inventoryEndpoint } from '../_shared/inventory-http.ts'
+import { calendarDate } from '../availability/handler.ts'
 
 export type TeamRole = 'manager' | 'receptionist'
 export type TeamAction = { property_id: string } & (
@@ -20,8 +21,16 @@ export function teamHandler(verify: VerifyUser, run: Run) {
     if (request.method === 'GET') {
       const property_id = params.get('property_id')
       if (!params.size) return run(user.id, 'read', {})
-      if (params.size !== 1 || !uuid(property_id)) throw invalid()
-      return run(user.id, 'read', { property_id })
+      if (!uuid(property_id)) throw invalid()
+      if (params.size === 1) return run(user.id, 'read', { property_id })
+      const period=params.get('period')
+      if(params.size===2 && period && ['today','tomorrow','week','month'].includes(period))
+        return run(user.id,'read',{property_id,period})
+      const start=params.get('start'), end=params.get('end')
+      if(params.size===4 && period==='custom' && calendarDate(start) && calendarDate(end) &&
+        end>=start && Date.parse(end)-Date.parse(start)<=365*86400000)
+        return run(user.id,'read',{property_id,period,start,end})
+      throw new AccessError(400,'Choose a valid dashboard period of up to 366 days.')
     }
     if (params.size) throw invalid()
     const body = await request.json().catch(() => null)

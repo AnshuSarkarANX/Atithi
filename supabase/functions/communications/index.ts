@@ -4,7 +4,10 @@ import { communicationHandler } from './handler.ts'
 
 Deno.serve(communicationHandler(verifyUser, async (caller_id, operation, payload) => {
   let query
-  if (operation === 'unread_count') {
+  if(operation==='market'){
+    const {op,...args}=payload
+    query=db.rpc('atithi_messages',{caller_id,operation:op,payload:args})
+  } else if (operation === 'unread_count') {
     query = db.rpc('atithi_unread_notifications', { caller_id })
   } else if (operation === 'notifications' && payload.status) {
     query = db.rpc('atithi_notification_page', { caller_id, read_items: payload.status === 'read', page_number: payload.page })

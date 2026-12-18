@@ -39,6 +39,7 @@ export default function Rates({session,propertyId}:{session:Session;propertyId:s
     onSuccess:(next,body)=>{
       cache.setQueryData(key,next)
       void cache.invalidateQueries({queryKey:['availability']})
+      void cache.invalidateQueries({queryKey:['property-team',session.user.id]})
       preview.reset()
       setRemove(undefined)
       toast.success(body.action==='remove'?'Rule removed.':'Rule saved.')

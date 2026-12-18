@@ -10,6 +10,20 @@ const request = (body, query = '') => new Request('https://example.invalid/commu
 const verify = async () => ({ id: 'verified-user' })
 const unexpected = () => assert.fail('Unexpected database access')
 
+test('marketplace verifies caller and rejects forged recipients and ambiguous targets',async()=>{
+  const ask={action:'market',op:'ask',slug:'pine',request:key,message:' Breakfast? ',alternate:null}
+  const handle=communicationHandler(verify,async(caller,action,args)=>({caller,action,args}))
+  assert.deepEqual(await (await handle(request(ask))).json(),{caller:'verified-user',action:'market',
+    args:{op:'ask',slug:'pine',request:key,message:'Breakfast?',alternate:null}})
+  for(const change of [{recipient:key},{hotel:key},{booking:key},{message:' '},{alternate:'invalid'},{slug:'../other'}])
+    assert.equal((await handle(request({...ask,...change}))).status,400)
+  const answer={action:'market',op:'answer',id:key,message:'At eight'}
+  assert.equal((await handle(request(answer))).status,400)
+  assert.equal((await handle(request({...answer,hotel:key}))).status,200)
+  for(const page of [-1,0.5,1000000])
+    assert.equal((await handle(request({action:'market',op:'history',page}))).status,400)
+})
+
 test('notification pages validate read status and scope both lists to the signed-in account', async () => {
   for (const status of ['unread','read']) {
     const handle = communicationHandler(verify, async (caller, operation, payload) => {

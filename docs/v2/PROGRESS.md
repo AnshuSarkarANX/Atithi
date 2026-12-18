@@ -1,6 +1,6 @@
 # V2 progress
 
-17 December 2026 · User accepted Phase 07 and authorized Phase 08.
+18 December 2026 · Phase 16 accepted. Phase 17 local checks reviewed internally. User review pending. Hosted development remains at Phase 11. Release blocked on hosted verification.
 
 | Review record | State | Authorization |
 |---|---|---|
@@ -12,15 +12,21 @@
 | [05 · My hotels and property dashboard](phases/05-workspace/REVIEW.md) | Accepted | User requested Phase 06. |
 | [06 · Room and meal inventory](phases/06-inventory/REVIEW.md) | Accepted | User requested Phase 07. |
 | [07 · Rates and room matching](phases/07-availability/REVIEW.md) | Accepted | User requested Phase 08. |
-| [08 · Destination search](phases/08-marketplace/REVIEW.md) | Ready for review | Authorized 17 December 2026. Awaiting acceptance. |
-| [09 · Hotel details and meals](phases/09-selection/REVIEW.md) | Not started | Pending |
-| [10 · Quotes, holds and My bookings](phases/10-reservations/REVIEW.md) | Not started | Pending |
-| [11 · Advances and decisions](phases/11-payments/REVIEW.md) | Not started | Pending |
-| [12 · Front desk and guest stays](phases/12-front-desk/REVIEW.md) | Not started | Pending |
-| [13 · Occupancy calendar](phases/13-calendar/REVIEW.md) | Not started | Pending |
-| [14 · Operational metrics](phases/14-dashboards/REVIEW.md) | Not started | Pending |
-| [15 · Inquiries and notifications](phases/15-communications/REVIEW.md) | Not started | Pending |
-| [16 · Reports and platform operations](phases/16-reports/REVIEW.md) | Not started | Pending |
-| [17 · Integration and release review](phases/17-release/REVIEW.md) | Not started | Pending |
+| [08 · Destination search](phases/08-marketplace/REVIEW.md) | Accepted | User requested Phase 09. |
+| [09 · Hotel details and meals](phases/09-selection/REVIEW.md) | Accepted | User requested Phase 10. |
+| [10 · Quotes, holds and My bookings](phases/10-reservations/REVIEW.md) | Accepted | User requested Phase 11. |
+| [11 · Advances and decisions](phases/11-payments/REVIEW.md) | Accepted | User requested Phase 12. |
+| [12 · Front desk and guest stays](phases/12-front-desk/REVIEW.md) | Accepted | User requested Phase 13. |
+| [13 · Occupancy calendar](phases/13-calendar/REVIEW.md) | Accepted | User requested Phase 14. |
+| [14 · Operational metrics](phases/14-dashboards/REVIEW.md) | Accepted | User requested Phase 15. |
+| [15 · Inquiries and notifications](phases/15-communications/REVIEW.md) | Accepted | User requested Phase 16. |
+| [16 · Reports and platform operations](phases/16-reports/REVIEW.md) | Accepted | User requested Phase 17. |
+| [17 · Integration and release review](phases/17-release/REVIEW.md) | Local review ready | Authorized 18 December 2026. Hosted changes and release pending. |
+
+18 December 2026 · Paid booking and simulated recovery passed in disposable PostgreSQL. Calendar keyboard focus fixed and retested at 390 and 1280 px. Default linked tests still lack three rooms. Temporary fixture checks passed with rollback. [Evidence and blockers](phases/17-release/REVIEW.md).
 
 Transition from Not started to In progress only on explicit authorization. Use Blocked for unresolved dependencies, Ready for review after recording checks, Changes requested for revisions and Accepted only on user acceptance. Keep dated decisions here and in the relevant review. [Resume instructions](HANDOVER.md).
+
+17 December 2026 · All five linked baseline suites passed with temporary fixtures. Ran seed.sql without its final commit, wrapped each suite in a savepoint, then rolled back the outer transaction. Default linked tests still require fixtures.
+
+17 December 2026 · Hosted rollback-only checks passed registration, workspace, property inventory, rates, marketplace, selection, checkout and room journey. Paid scenarios used simulated capture records. Temporary inventory removed by rollback. Phase 12 online check-in and settlement passed locally. No provider charges, refunds or scheduler changes.

@@ -1,8 +1,17 @@
 # Phase 17 · Integration and release review · how to test
 
-Planned checks
+Use Node 24 and a disposable PostgreSQL installation. From repository root in PowerShell, with project dependencies installed, run
 
-1. Complete guest search through departure and reconcile dashboard and ledger.
-2. Exercise provider interruption and recovery before any release decision.
+```powershell
+$pg = Join-Path $env:TEMP atithi-phase5-pg
+npm.cmd install --prefix $pg embedded-postgres@19.0.0-beta.20
+npm.cmd run db:test -- --disposable $pg 55522
+```
 
-Before review supply environment, synthetic accounts, setup, exact actions, expected results and cleanup. Record browser sizes where applicable.
+Choose an unused local port. Expect both sets of SQL suites, concurrency checks and “Paid guest journey and provider recovery passed” followed by exit 0. The harness starts an isolated cluster, simulates Supabase dependencies and removes its own cluster on normal shutdown. No hosted credentials needed.
+
+1. Inspect [release.mjs](../../../../supabase/tests/release.mjs). Search Journey Lodge for two nights from today in Kolkata. Select a triple and double, five adults and one dinner. Check total ₹7,100.02 and advance ₹1,775.01.
+2. Simulate lost provider connectivity before order creation and during refresh. Expect 503, immediate order retry blocked, both rooms held. Advance the test lease only. Restore connectivity, reject tampered callback, refresh, replay signed capture twice. Expect one captured event and approval pending.
+3. Approve, check in three then two guests, record ₹5,325.01 cash and check out each room. Compare front desk and dashboard after every step. Expect completed guest booking, zero due, report net ₹7,100.02.
+4. In Chrome at 390×920 and 1280×920 use a synthetic owner, six rooms with one maintenance block and one occupied room. Intercept property-team with 503 on /partner. Restore it and activate Retry with Enter. Verify 20% occupancy. Open View dashboard with Enter. Open the hotel calendar, focus a confirmed stay and press Enter. Check focus inside dialog. Close with Escape, reopen and activate Close with Enter. Both routes should restore focus to the same room button. Check document width stays within viewport.
+5. For hosted checks follow [deployment order](../../DATABASE.md#phase-16-reports-and-platform-operations) only with authorization. Use dedicated development, synthetic identities, test inventory and Razorpay Test Mode. Verify Google return paths, photo uploads and signed reads, hotel isolation, suspension, hold expiry, private alerts and signed capture and failure delivery. Check queued refunds before enabling any worker. Remove only authorized synthetic records. Never seed or reset a shared project for this test.

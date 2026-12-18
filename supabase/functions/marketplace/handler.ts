@@ -26,7 +26,7 @@ const keys=['q','hotel','check_in','check_out','adults','rooms','ages','split','
 const normalize=(v:string)=>v.toLowerCase().replace(/[\s/\u2010-\u2015-]/g,'')
 const compare=(a:string,b:string)=>a.length-b.length||a.localeCompare(b)
 const amount=(s:string)=>Number(s).toFixed(2)
-function parseSearch(params:URLSearchParams) {
+export function parseSearch(params:URLSearchParams) {
   if([...params.keys()].some(k=>!keys.includes(k)||params.getAll(k).length!==1)) throw invalid()
   const term=params.get('q')?.trim(),listing=params.get('hotel')
   const arrival=params.get('check_in'),departure=params.get('check_out')

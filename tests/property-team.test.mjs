@@ -20,6 +20,16 @@ test('team reads authenticate and accept only a single property filter', async (
   }
 })
 
+test('dashboard windows require a hotel and validated inclusive dates', async () => {
+  const prefix='?property_id='+id+'&period='
+  for(const period of ['today','tomorrow','week','month'])
+    assert.deepEqual((await (await call(undefined,prefix+period)).json()).payload,{property_id:id,period})
+  const custom=prefix+'custom&start=2028-01-01&end='
+  assert.equal((await call(undefined,custom+'2028-12-31')).status,200)
+  for(const path of ['?period=week',prefix+'all',prefix+'week&role=owner',custom+'2027-11-01',custom+'2029-01-01',custom+'2028-02-30'])
+    assert.equal((await call(undefined,path)).status,400)
+})
+
 test('invitations normalize email, reject owner grants and forged identity', async () => {
   const invite = { action: 'invite', property_id: id, role: 'manager', email: ' Sample@Example.invalid ' }
   assert.deepEqual(await (await call(invite)).json(), {

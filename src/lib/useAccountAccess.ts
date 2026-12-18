@@ -14,10 +14,13 @@ export function useAccountAccess() {
     let previousUser: string | undefined
     const { data } = supabase.auth.onAuthStateChange((_event, current) => {
       if (previousUser && previousUser !== current?.user.id) {
-        for (const key of ['account-profile', 'owner-inventory', 'my-bookings', 'communications', 'property-team', 'property-rates', 'property-inventory', 'registration']) {
+        for (const key of ['account-profile', 'operations', 'payment-ledger', 'front-desk', 'owner-inventory', 'my-bookings', 'communications', 'property-team', 'property-rates', 'property-inventory', 'registration']) {
           cache.removeQueries({ queryKey: [key, previousUser] })
         }
         sessionStorage.removeItem(draftKey(previousUser))
+        for(const key of Object.keys(sessionStorage)){
+          if(key.startsWith('atithi-question:'+previousUser+':'))sessionStorage.removeItem(key)
+        }
       }
       previousUser = current?.user.id
       setSession(current)

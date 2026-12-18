@@ -16,7 +16,8 @@
     "db:start": "supabase start",
     "db:reset": "supabase db reset --local",
     "db:lint": "supabase db lint --linked --schema public,atithi_private --fail-on error",
-    "db:test": "supabase db query --linked --file supabase/tests/foundation.sql && supabase db query --linked --file supabase/tests/identity.sql && supabase db query --linked --file supabase/tests/inventory.sql && supabase db query --linked --file supabase/tests/reservations.sql && supabase db query --linked --file supabase/tests/communications.sql",
+    "db:test": "node supabase/tests/run-db-tests.mjs",
+    "db:test:linked": "supabase db query --linked --file supabase/tests/foundation.sql && supabase db query --linked --file supabase/tests/identity.sql && supabase db query --linked --file supabase/tests/inventory.sql && supabase db query --linked --file supabase/tests/reservations.sql && supabase db query --linked --file supabase/tests/communications.sql",
     "functions:serve": "supabase functions serve"
   },
   "dependencies": {

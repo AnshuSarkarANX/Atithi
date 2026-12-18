@@ -10,7 +10,7 @@ import process from 'node:process'
 const { default: EmbeddedPostgres } = await import(pathToFileURL(resolve(process.argv[2],
   'node_modules/embedded-postgres/dist/index.js')).href)
 const pg = new EmbeddedPostgres({
-  databaseDir: mkdtempSync(join(tmpdir(), 'atithi-property-')), port: 55472,
+  databaseDir: mkdtempSync(join(tmpdir(), 'atithi-property-')), port: Number(process.argv[3] ?? 55472),
   user: 'postgres', password: randomUUID(), persistent: false,
   postgresFlags: ['-c', 'listen_addresses=127.0.0.1'], onLog: () => {},
 })
@@ -22,7 +22,12 @@ const migration = sql('migrations/' + target)
 const membershipMigration = sql('migrations/20261217000200_property_team.sql')
 const registrationMigration = sql('migrations/20261217000300_registration.sql') + '\n' + sql('migrations/20261217000400_workspace.sql') +
   '\n' + sql('migrations/20261217000500_property_inventory.sql') + '\n' + sql('migrations/20261217000600_rates.sql') +
-  '\n' + sql('migrations/20261217000700_marketplace.sql')
+  '\n' + sql('migrations/20261217000700_marketplace.sql') + '\n' + sql('migrations/20261217000800_selection.sql') +
+  '\n' + sql('migrations/20261217000900_reservations.sql') +
+  '\n' + sql('migrations/20261217001000_payments.sql') +
+  '\n' + sql('migrations/20261217001100_front_desk.sql') + '\n' + sql('migrations/20261217001200_calendar.sql') +
+  '\n' + sql('migrations/20261217001300_metrics.sql') + '\n' + sql('migrations/20261217001400_messages.sql') +
+  '\n' + sql('migrations/20261218000100_operations.sql')
 const tables = ['public.rooms','public.meal_options','public.bookings','atithi_private.inventory_settings',
   'atithi_private.room_categories','atithi_private.inquiries','atithi_private.notifications',
   'atithi_private.profiles','atithi_private.role_allowlist']
@@ -154,6 +159,92 @@ try {
     assert.ok(['PT409','23P01'].includes(conflicts.find(r=>r.status==='rejected').reason.code))
     assert.equal((await client.query('select id from atithi_private.room_allocations where room_id=$1',[unit])).rowCount,1)
     process.stdout.write('Concurrent maintenance and reservation passed\n')
+    await client.query(`update atithi_private.properties set registration=registration||
+      '{"policies":{"confirmation":"approval"}}' where id=$1`,[hotel])
+    const second = randomUUID()
+    await client.query("insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())",[second,second+'@example.invalid'])
+    const stay = (await client.query(`select jsonb_build_object('slug',slug,'check_in',current_date+15,
+      'check_out',current_date+17,'guests',2,'name','Fixture','phone','9999999999','requests','') as payload
+      from atithi_private.properties where id=$1`,[hotel])).rows[0].payload
+    stay.choices = Array(2).fill({type:type.id,adults:1,children:[],plan:{},servings:{}})
+    const checkout = 'select public.atithi_checkout($1,$2,$3,$4) as result'
+    const requests = await Promise.all([owner,second].map(async guest=>{
+      const quote = (await client.query(checkout,[guest,stay,null,null])).rows[0].result
+      return [guest,stay,randomUUID(),quote.version]
+    }))
+    const holds = await Promise.allSettled([client,other].map((conn,i)=>conn.query(checkout,requests[i])))
+    const winner = holds.findIndex(r=>r.status==='fulfilled')
+    assert.equal(holds.filter(r=>r.status==='fulfilled').length,1)
+    assert.equal(holds[1-winner].reason.code,'PT409')
+    assert.deepEqual((await client.query(checkout,requests[winner])).rows,holds[winner].value.rows)
+    assert.equal((await client.query('select id from atithi_private.reservations where property_id=$1',[hotel])).rowCount,1)
+    assert.equal((await client.query('select id from atithi_private.room_allocations where reservation_id is not null and property_id=$1',[hotel])).rowCount,2)
+    process.stdout.write('Atomic two-room race and replay passed\n')
+    const booking=holds[winner].value.rows[0].result.id
+    const decisions=await Promise.allSettled([client,other].map((conn,i)=>conn.query(
+      'select public.atithi_payments($1,$2,$3)',[owner,i?'approve':'decline',{id:booking,hotel,reason:'Fixture'}])))
+    assert.equal(decisions.filter(item=>item.status==='fulfilled').length,1)
+    assert.equal(decisions.find(item=>item.status==='rejected').reason.code,'PT409')
+    const final=(await client.query('select status from atithi_private.reservations where id=$1',[booking])).rows[0].status
+    assert.ok(['confirmed','declined'].includes(final))
+    assert.equal((await client.query('select id from atithi_private.room_allocations where reservation_id=$1',[booking])).rowCount,final==='confirmed'?2:0)
+    process.stdout.write('Concurrent approval and decline passed\n')
+    const desk='select public.atithi_front_desk($1,$2,$3,$4) as result'
+    const view=(await client.query(desk,[owner,hotel,'read',{}])).rows[0].result
+    const walk={source:'walk_in',name:'Fixture',phone:'9999999999',arrival:view.today,
+      departure:new Date(Date.parse(view.today)+86400000).toISOString().slice(0,10),
+      rooms:view.units.map(u=>({unit:u.id,price:'2000.00',adults:1,children:0}))}
+    assert.equal(walk.rooms.length,2)
+    const arrivals=await Promise.allSettled([client,other].map(conn=>conn.query(desk,
+      [owner,hotel,'create',{...walk,request:randomUUID()}])))
+    assert.equal(arrivals.filter(a=>a.status==='fulfilled').length,1)
+    assert.equal(arrivals.find(a=>a.status==='rejected').reason.code,'PT409')
+    const ref=arrivals.find(a=>a.status==='fulfilled').value.rows[0].result.id
+    const receipts=await Promise.allSettled([client,other].map(conn=>conn.query(desk,
+      [owner,hotel,'receipt',{id:ref,request:randomUUID(),amount:'4000.00',method:'cash'}])))
+    assert.equal(receipts.filter(a=>a.status==='fulfilled').length,1)
+    assert.equal(receipts.find(a=>a.status==='rejected').reason.code,'PT409')
+    const latest=(await client.query(desk,[owner,hotel,'read',{}])).rows[0].result
+    assert.equal(latest.present,2)
+    assert.equal(latest.bookings.find(b=>b.id===ref).due,'0.00')
+    const day=n=>new Date(Date.parse(view.today)+n*86400000).toISOString().slice(0,10)
+    const future={...walk,source:'phone',arrival:day(60),departure:day(62),request:randomUUID(),rooms:walk.rooms.slice(0,1)}
+    const futureId=(await client.query(desk,[owner,hotel,'create',future])).rows[0].result.id
+    const targetRoom=walk.rooms[1].unit
+    const competition=await Promise.allSettled([
+      client.query("select public.atithi_calendar($1,$2,'move',$3)",[owner,hotel,
+        {request:randomUUID(),id:futureId,line:1,from:walk.rooms[0].unit,target:targetRoom}]),
+      other.query("select public.atithi_property_rates($1,$2,'maintenance',$3)",[owner,hotel,
+        {arrival:day(61),departure:day(62),target:targetRoom}])])
+    assert.equal(competition.filter(a=>a.status==='fulfilled').length,1)
+    assert.equal(competition.find(a=>a.status==='rejected').reason.code,'PT409')
+    assert.equal((await client.query('select room_id from atithi_private.room_allocations where reservation_id=$1',[futureId])).rows[0].room_id,
+      competition[0].status==='fulfilled'?targetRoom:walk.rooms[0].unit)
+    process.stdout.write('Concurrent move and maintenance passed\n')
+    process.stdout.write('Concurrent walk-ins and competing receipts passed\n')
+    const messages='select public.atithi_messages($1,$2,$3) as result'
+    const slug=(await client.query('select slug from atithi_private.properties where id=$1',[hotel])).rows[0].slug
+    const question={slug,message:'Breakfast?',request:randomUUID(),alternate:null}
+    const inquiries=await Promise.all([client,other].map(conn=>conn.query(messages,[owner,'ask',question])))
+    const thread=inquiries[0].rows[0].result.id
+    assert.equal(inquiries[1].rows[0].result.id,thread)
+    const replies=await Promise.allSettled([client,other].map((conn,i)=>conn.query(messages,
+      [owner,'answer',{hotel,id:thread,message:'At '+(8+i)}])))
+    assert.equal(replies.filter(r=>r.status==='fulfilled').length,1)
+    assert.equal(replies.find(r=>r.status==='rejected').reason.code,'PT409')
+    assert.equal((await client.query("select id from atithi_private.alerts where question=$1 and audience='guest'",[thread])).rowCount,1)
+    process.stdout.write('Concurrent inquiry retries and competing replies passed\n')
+    await client.query('insert into atithi_private.operators values($1)',[owner])
+    const revision=(await client.query('select revision from atithi_private.properties where id=$1',[hotel])).rows[0].revision
+    const action={hotel,revision,reason:'Synthetic duplicate check',request:randomUUID()}
+    const pauses=await Promise.all([client,other].map(conn=>conn.query(
+      "select public.atithi_operations($1,'pause',$2) as result",[owner,action])))
+    assert.deepEqual(pauses[0].rows,pauses[1].rows)
+    assert.equal((await client.query('select actor from atithi_private.operator_events where request=$1',[action.request])).rowCount,1)
+    process.stdout.write('Concurrent operator replay passed\n')
+    const { verifyRelease } = await import('./release.mjs')
+    await verifyRelease(client)
+    process.stdout.write('Paid guest journey and provider recovery passed\n')
   } finally {
     await other.end()
   }

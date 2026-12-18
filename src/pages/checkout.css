@@ -1,0 +1,15 @@
+.guest-checkout > a {display:inline-block;margin-top:1.2rem}
+.guest-checkout p,.stay-quote p {margin:.55rem 0}
+.stay-quote section {border-top:1px solid var(--border);padding-top:1rem;margin-top:1rem}
+.stay-quote h3 {font:500 1.4rem/1.2 Spectral,serif;overflow-wrap:anywhere}
+.stay-quote .quote-details p {flex-wrap:wrap;gap:.35rem}
+.stay-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;margin:1rem 0}
+.stay-actions button + button {margin-left:0}
+.stay-fields {display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+.stay-fields label,.stay-filters legend {font-weight:600;min-width:0}
+.stay-fields input {display:block;width:100%;min-width:0;padding:.7rem;margin-top:.4rem;background:#fffaf1;border:1px solid #797e71;border-radius:.4rem}
+.stay-filters {max-width:56rem}
+.stay-filters fieldset {margin-top:1.2rem;min-width:0}
+.stay-filters fieldset label {display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;margin-right:1.1rem;cursor:pointer}
+.stay-filters input[type=checkbox] {width:1.15rem;height:1.15rem;accent-color:#123a28}
+.my-bookings h2,.guest-checkout h2 {overflow-wrap:anywhere}

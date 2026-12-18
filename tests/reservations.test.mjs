@@ -48,3 +48,30 @@ test('only guest selections and a reviewed quote version reach the reservation R
   }
   assert.equal((await handle(request({action:'hold',selection}))).status,400)
 })
+
+const room={type:id,adults:2,children:[5],plan:{daily:{[id]:2},'2032-03-02':{}}}
+const stay={search:'q=Hill&listing=pine&check_in=2032-03-01&check_out=2032-03-03&rooms=1&adults=2&ages=5',
+  name:' Guest ',phone:'9999999999',requests:'',choices:[room]}
+
+test('marketplace checkout derives servings, property and guest totals before forwarding a hold',async()=>{
+  const handle=reservationHandler(verify,{checkout:async(...args)=>args})
+  const version='a'.repeat(64)
+  const [caller,payload,key,signature]=await (await handle(request({action:'stay_hold',selection:stay,request_id:id,version}))).json()
+  assert.equal(caller,'verified-guest')
+  assert.equal(payload.name,'Guest')
+  assert.equal(payload.guests,3)
+  assert.equal(payload.slug,'pine')
+  assert.deepEqual(payload.choices[0].servings,{[id]:2})
+  assert.equal(key,id)
+  assert.equal(signature,version)
+})
+
+test('marketplace checkout rejects identity, price, occupancy and meal tampering',async()=>{
+  const handle=reservationHandler(verify,{checkout:unused})
+  const send=value=>handle(request({action:'stay_quote',selection:value}))
+  for(const bad of [{email:'forged@example.invalid'},{total:0},{phone:'123'},{search:stay.search+'&listing=other'},
+    {choices:[]},...[{adults:1},{children:[6]},{plan:{'2032-03-03':{}}},{plan:{daily:{[id]:0}}},{price:1}]
+      .map(change=>({choices:[{...room,...change}]}))]) assert.equal((await send({...stay,...bad})).status,400)
+  const denied=reservationHandler(async()=>null,{checkout:unused})
+  assert.equal((await denied(request({action:'stay_quote',selection:stay}))).status,401)
+})

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import type { Access } from '@/api/team'
+import type { Access,Period,Report } from '@/api/team'
+import { rupees } from './MealPicker'
 import './workspace.css'
 
 type Hotel = Access['hotels'][number]
@@ -9,7 +10,7 @@ const sections = { facilities:'Facilities', meal:'Meals', policies:'Booking poli
 const path = (id:string) => '/partner/'+id
 
 function Summary({ hotel, detail=false }: { hotel:Hotel; detail?:boolean }) {
-  const { id, name, activity, location, role, status, rooms, photo, missing } = hotel
+  const { id, name, activity, location, role, status, photo, missing } = hotel
   const owner = role==='owner'
   const draft = status==='draft'
   const base = path(id)
@@ -23,16 +24,23 @@ function Summary({ hotel, detail=false }: { hotel:Hotel; detail?:boolean }) {
       <>
         {status==='paused' && <p>{hotel.platform_paused?'Paused by Atithi. Contact support for clearance.':'Paused by owner. Existing bookings remain active.'}</p>}
         <dl className="hotel-counts">
-          <div><dt>Active rooms</dt><dd>{rooms}</dd></div>
-          <div><dt>Reserved tonight</dt><dd>{activity.reserved}</dd></div>
-          <div><dt>Arrivals today</dt><dd>{activity.arrivals}</dd></div>
+          <div><dt>Occupancy now</dt><dd>{activity.occupancy==null?'Unavailable':activity.occupancy+'%'}</dd></div>
+          <div><dt>Guests present</dt><dd>{activity.present??'—'}</dd></div>
+          <div><dt>Rooms occupied</dt><dd>{activity.occupied??'—'} / {activity.operational??'—'}</dd></div>
+          <div><dt>Vacant now</dt><dd>{activity.vacant??'—'}</dd></div>
+          <div><dt>Arrivals left today</dt><dd>{activity.arrivals}</dd></div>
           <div><dt>Arrivals tomorrow</dt><dd>{activity.tomorrow}</dd></div>
-          <div><dt>Departures today</dt><dd>{activity.departures}</dd></div>
+          <div><dt>Departures left today</dt><dd>{activity.departures}</dd></div>
           <div><dt>Pending decisions</dt><dd>{activity.pending}</dd></div>
+          <div><dt>Reserved tonight</dt><dd>{activity.reserved}</dd></div>
         </dl>
-        {detail && <p>Counts use confirmed bookings in IST. Occupancy and guests on site will appear when check-ins are recorded.</p>}
+        {detail && <p>Live counts use check-ins. Vacant rooms may be reserved for later. All dates use IST.</p>}
       </>}
     <div className="hotel-actions">
+      {detail && !draft && <Link className="hotel-primary" to={base+'/front-desk'}>Front desk</Link>}
+      {detail && !draft && <Link to={base+'/calendar'}>Room calendar</Link>}
+      {detail && !draft && <Link to={base+'/front-desk?directory=1'}>Guest directory</Link>}
+      {detail && !draft && role!=='receptionist' && <Link to={base+'/reports'}>Reports</Link>}
       {!detail && <Link className="hotel-primary" to={base+'/dashboard'}>View dashboard</Link>}
       {detail && !draft && role!=='receptionist' && <Link className="hotel-primary" to={base+'/inventory'}>Rooms and meals</Link>}
       {detail && !draft && role!=='receptionist' && <Link to={base+'/rates'}>Rates and availability</Link>}
@@ -56,7 +64,8 @@ export function MyHotels({ hotels }: {hotels:Hotel[]}) {
   </>
 }
 
-export function Dashboard({ hotel, hotels }: {hotel:Hotel;hotels:Hotel[]}) {
+type Filters={range:Period;onChange:(period:Period)=>void;loading:boolean}
+export function Dashboard({ hotel, hotels,range,onChange,loading }: {hotel:Hotel;hotels:Hotel[]}&Filters) {
   const navigate=useNavigate()
   const percent=70+10*hotel.completed.length
   return <>
@@ -65,6 +74,9 @@ export function Dashboard({ hotel, hotels }: {hotel:Hotel;hotels:Hotel[]}) {
       {hotels.map(h=><option key={h.id} value={h.id}>{h.name} · {h.location || h.status}</option>)}
     </select></label>}
     <Summary hotel={hotel} detail/>
+    {hotel.status!=='draft'&&(hotel.activity.report?
+      <Operations report={hotel.activity.report} hotel={hotel.id} range={range} onChange={onChange} loading={loading}/>:
+      <p role="alert">Forecast unavailable. Refresh to check hotel data.</p>)}
     {hotel.status!=='draft' && percent<100 && <section className="profile-progress">
       <div className="team-line"><h2>Profile completeness</h2><strong>{percent}%</strong></div>
       <progress aria-label="Profile completeness" value={percent} max={100}/>
@@ -75,4 +87,87 @@ export function Dashboard({ hotel, hotels }: {hotel:Hotel;hotels:Hotel[]}) {
       </div>)}
     </section>}
   </>
+}
+const dateLabel=(day:string)=>new Date(day).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+const percentage=(used:number,total:number)=>total?(100*used/total).toLocaleString('en-IN',{maximumFractionDigits:1})+'%':'Unavailable'
+const names={today:'Today',tomorrow:'Tomorrow',week:'Next 7 days',month:'Next 30 days',custom:'Custom dates'}
+const booking=(hotel:string,ref:string)=>path(hotel)+'/front-desk?booking='+encodeURIComponent(ref)
+
+function Operations({report,hotel,range,onChange,loading}:Filters & {report:Report;hotel:string}){
+  const [choice,setChoice]=useState(range.period)
+  const [invalid,setInvalid]=useState(false)
+  const {days,first,last,today}=report
+  const used=days.reduce((sum,d)=>sum+d.used,0)
+  const capacity=days.reduce((sum,d)=>sum+d.capacity,0)
+  const groups={
+    arrivals:last<today?'Arrivals':first<today?'Arrivals and expected arrivals':'Expected arrivals',
+    departures:last<today?'Departures':first<today?'Departures and expected departures':'Expected departures',
+    pending:'Awaiting approval',held:'Awaiting payment',present:'Guests in house now',tomorrow:'Arrivals tomorrow',
+  }
+  function parties(kind:keyof typeof groups){
+    const list=report.parties.filter(p=>p.kind===kind)
+    const units=list.reduce((n,p)=>n+p.rooms.length,0)
+    const guests=list.reduce((n,p)=>n+p.guests,0)
+    return <details className="metric-group">
+      <summary><strong>{groups[kind]}</strong>
+        <span>{list.length} {list.length===1?'booking':'bookings'} · {units} {units===1?'room':'rooms'} · {guests} {guests===1?'guest':'guests'}</span>
+      </summary>
+      {!list.length&&<p>No matching bookings.</p>}
+      {list.map(p=><div key={p.ref} className="metric-entry">
+        {p.legacy?<strong>{p.guest} · Legacy booking</strong>:<Link to={booking(hotel,p.ref)}>{p.guest} · {p.ref.slice(0,8)}</Link>}
+        <span>{kind!=='present'&&dateLabel(p.day)+' · '}{p.rooms.join(', ')} · {p.guests} {p.guests===1?'guest':'guests'}</span>
+      </div>)}
+    </details>
+  }
+  return <div className="operations">
+    <div className="team-line">
+      <h2>Occupancy by date</h2>
+      <label>Period<select value={choice} disabled={loading} onChange={e=>{
+        const value=e.target.value as Period['period']
+        setChoice(value)
+        setInvalid(false)
+        if(value!=='custom')onChange({period:value})
+      }}>
+        {Object.entries(names).map(([key,name])=><option key={key} value={key}>{name}</option>)}
+      </select></label>
+    </div>
+    {choice==='custom'&&<form className="team-controls" onSubmit={e=>{
+      e.preventDefault()
+      const fields=new FormData(e.currentTarget)
+      const start=String(fields.get('start')),end=String(fields.get('end'))
+      if(end<start||Date.parse(end)-Date.parse(start)>365*86400000){setInvalid(true);return}
+      setInvalid(false)
+      onChange({period:'custom',start,end})
+    }}>
+      <label>From<input type="date" name="start" required defaultValue={first}/></label>
+      <label>Through<input type="date" name="end" required defaultValue={last}/></label>
+      <button disabled={loading}>Apply dates</button>
+    </form>}
+    {invalid&&<p role="alert">Choose one to 366 days. End date must be on or after start date.</p>}
+    {loading&&<p role="status">Updating dates. Previous period shown below.</p>}
+    <div className="metric-total">
+      <div><strong>{percentage(used,capacity)}</strong>
+        <span>{used} of {capacity} operational room nights</span></div>
+      <span>{dateLabel(first)}{last!==first&&' – '+dateLabel(last)}</span>
+    </div>
+    <p>{first<today?'Past nights use recorded stays. ':''}{last>=today?'Today and future nights use confirmed rooms. ':''}Maintenance reduces capacity.</p>
+    <div className="metric-days" tabIndex={0} role="region" aria-label="Daily room occupancy">
+      {days.map(d=><div key={d.day}>
+        <time dateTime={d.day}>{dateLabel(d.day)}</time>
+        <span className="metric-track" aria-hidden="true"><span style={{width:(d.capacity?100*d.used/d.capacity:0)+'%'}}/></span>
+        <span>{d.used} / {d.capacity}</span><strong>{percentage(d.used,d.capacity)}</strong>
+      </div>)}
+    </div>
+    <p>Today’s arrivals and departures show bookings still expected. Open a row to see matching stays.</p>
+    {parties('arrivals')}{parties('departures')}{parties('pending')}{parties('held')}
+    <h2>Current activity</h2>
+    {parties('present')}{parties('tomorrow')}
+    <details className="metric-group">
+      <summary><strong>Outstanding across all stays</strong><span>{rupees.format(Number(report.due))}</span></summary>
+      {!report.balances.length&&<p>No outstanding balances.</p>}
+      {report.balances.map(b=><div className="metric-entry" key={b.ref}>
+        <Link to={booking(hotel,b.ref)}>{b.guest} · {b.ref.slice(0,8)}</Link><span>{rupees.format(Number(b.amount))}</span>
+      </div>)}
+    </details>
+  </div>
 }

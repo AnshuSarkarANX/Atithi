@@ -9,6 +9,7 @@ export function MealPicker({ meals, stay, plan, onChange }: {
   meals: GuestMeal[]; stay: Stay; plan: MealPlan; onChange?: (plan: MealPlan) => void
 }) {
   const [selected, setSelected] = useState(stay.check_in)
+  const [dateError, setDateError] = useState(false)
   const day = selected >= stay.check_in && selected < stay.check_out ? selected : stay.check_in
   const counts = plan[day] ?? plan.daily ?? {}
   const last = new Date(Date.parse(stay.check_out) - 86400000).toISOString().slice(0, 10)
@@ -21,7 +22,12 @@ export function MealPicker({ meals, stay, plan, onChange }: {
   }
   return <>{onChange && <div className="meal-days">
     <label>Meal date<input type="date" value={day} min={stay.check_in} max={last}
-      onChange={e => { if (e.target.value && e.target.validity.valid) setSelected(e.target.value) }} /></label>
+      onChange={e => {
+        const valid = !!e.target.value && e.target.validity.valid
+        setDateError(!valid)
+        if (valid) setSelected(e.target.value)
+      }} /></label>
+    {dateError && <p role="alert">Choose a night from check-in through the night before checkout. Previous date kept.</p>}
     {Object.keys(counts).length > 0 && <button type="button" onClick={() => update({})}>Clear this day</button>}
   </div>}
   <ul className="meal-picker">{mealCategories.map(category => {

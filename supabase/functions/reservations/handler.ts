@@ -1,3 +1,5 @@
+import { parseParty } from '../property-rates/handler.ts'
+import { parseSearch } from '../marketplace/handler.ts'
 import { requireUser, AccessError, type VerifyUser } from '../_shared/authorization.ts'
 import { inventoryEndpoint } from '../_shared/inventory-http.ts'
 import { calendarDate } from '../availability/handler.ts'
@@ -8,6 +10,7 @@ export type Selection = {
   guest_name: string; special_requirements: string; meals: Record<string, number>; meal_plan?: MealPlan
 }
 type Repository = {
+  checkout: (caller:string, selection:unknown, key:string|null, version:string|null)=>Promise<unknown>
   list: (caller: string, id: string | null) => Promise<unknown[]>
   reserve: (caller: string, selection: Selection, key: string | null, version: string | null) => Promise<unknown>
 }
@@ -53,6 +56,32 @@ function parseSelection(value: unknown): Selection {
     ...(plan ? { meal_plan: plan } : {}) }
 }
 
+function parseStay(value:unknown) {
+  const invalid=()=>new AccessError(400,'Check guest name, ten-digit phone and room selections.')
+  if(!object(value)||Object.keys(value).length!==5||typeof value.search!=='string'||
+    typeof value.name!=='string'||!value.name.trim()||value.name.length>150||
+    typeof value.phone!=='string'||!/^\d{10}$/.test(value.phone)||
+    typeof value.requests!=='string'||value.requests.length>2000||!Array.isArray(value.choices)) throw invalid()
+  const params=new URLSearchParams(value.search)
+  const slug=params.get('listing')
+  if(!slug||params.getAll('listing').length!==1||!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw invalid()
+  params.delete('listing')
+  const {arrival,departure,party,listing}=parseSearch(params)
+  if(listing&&listing!==slug) throw invalid()
+  const choices=value.choices.map(row=>{
+    if(!object(row)||Object.keys(row).length!==4||!uuid(row.type)||!object(row.plan)) throw invalid()
+    const plan:MealPlan={}
+    for(const [day,menu] of Object.entries(row.plan)) {
+      if(!object(menu)||(day!=='daily'&&(!calendarDate(day)||day<arrival||day>=departure))) throw invalid()
+      plan[day]=parseMeals(menu)
+    }
+    return {type:row.type,adults:row.adults,children:row.children,plan,servings:totalServings(plan,arrival,departure)}
+  })
+  parseParty({...party,split:choices.map(({adults,children})=>({adults,children}))})
+  return {slug,check_in:arrival,check_out:departure,name:value.name.trim(),phone:value.phone,
+    requests:value.requests.trim(),choices,guests:party.adults+party.children.length}
+}
+
 export function reservationHandler(verify: VerifyUser, repo: Repository) {
   return inventoryEndpoint(['GET','POST'], async request => {
     const caller = await requireUser(request, verify)
@@ -67,6 +96,11 @@ export function reservationHandler(verify: VerifyUser, repo: Repository) {
     if (params.size) throw new AccessError(400, 'Unexpected reservation query.')
     const body: unknown = await request.json().catch(() => null)
     if (!object(body)) throw new AccessError(400, 'Supply a reservation request.')
+    if(body.action==='stay_quote'&&Object.keys(body).length===2)
+      return repo.checkout(caller.id,parseStay(body.selection),null,null)
+    if(body.action==='stay_hold'&&Object.keys(body).length===4&&uuid(body.request_id)&&
+      typeof body.version==='string'&&/^[a-f0-9]{64}$/.test(body.version))
+      return repo.checkout(caller.id,parseStay(body.selection),body.request_id,body.version)
     const selection = parseSelection(body.selection)
     if (body.action === 'quote' && Object.keys(body).length === 2) return repo.reserve(caller.id, selection, null, null)
     if (body.action === 'hold' && Object.keys(body).length === 4 && uuid(body.request_id) &&

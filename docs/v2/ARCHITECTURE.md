@@ -8,7 +8,7 @@ Retain Vite, React, TypeScript, React Router, TanStack Query, Tailwind, Sonner, 
 
 | Surface | Routes and responsibilities |
 |---|---|
-| Guest | /, /search, /hotels/:slug, /checkout, /account/bookings, /account/inquiries and /account/notifications |
+| Guest | /, /search, /hotels/:slug, /checkout, /account/bookings, /ask, /account/messages and /account/alerts. Legacy /account/inquiries and /account/notifications remain available |
 | Partner entry | /partner lists authorized hotels, /partner/register starts or resumes registration |
 | Hotel | /partner/:propertyId with dashboard, calendar, reservations, front-desk, guests, rooms, rates, meals, inquiries, notifications, payments, reports, settings and team sections |
 | Platform | /admin with properties, users, locations, payments and operational reports |

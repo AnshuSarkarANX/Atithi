@@ -6,8 +6,8 @@
 
 | Screen | Mobile | Desktop |
 |---|---|---|
-| My hotels | [390 px](hotels-390.png) | [1280 px](hotels-1280.png) |
-| Hotel dashboard | [390 px](dashboard-390.png) | [1280 px](dashboard-1280.png) |
+| My hotels | 390 px | 1280 px |
+| Hotel dashboard | 390 px | 1280 px |
 
 All six gates passed. npm test ran 32 cases. Lint, typecheck and build passed with the existing bundle-size warning. Linked db:lint and db:test covered the V1 development baseline only. No deployment or hosted migration.
 
