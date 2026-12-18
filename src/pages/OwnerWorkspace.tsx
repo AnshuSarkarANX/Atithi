@@ -85,6 +85,7 @@ export function OwnerNavigation({ view, section, session, open, onNavigate }: {
     if (event.target instanceof Element && event.target.closest('a')) onNavigate()
   }}>
     <div className="owner-nav-group">
+      {link('My hotels', '/partner', 'categories', false)}
       {link('Dashboard', '/account', 'dashboard', view === 'account')}
       <div className={view === 'notifications' || view === 'history' ? 'owner-nav-item is-current' : 'owner-nav-item'}>
         <Icon name="notifications" /><NotificationLink session={session} role="owner" current={view === 'notifications'} />

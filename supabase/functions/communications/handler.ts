@@ -27,6 +27,24 @@ export function communicationHandler(verify: VerifyUser, run: Repository) {
     const body = await request.json().catch(() => null)
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw invalid()
     const count = Object.keys(body).length
+    if(body.action==='market'){
+      const {op,hotel,...args}=body
+      delete args.action
+      const size=Object.keys(args).length
+      const scoped=hotel!==undefined
+      if(scoped&&!uuid(hotel))throw invalid()
+      if(op==='ask'&&!scoped&&size===4&&uuid(args.request)&&message(args.message)&&
+        (uuid(args.booking)||(typeof args.slug==='string'&&/^[a-z0-9-]{1,200}$/.test(args.slug)))&&
+        (args.alternate===null||(typeof args.alternate==='string'&&args.alternate.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(args.alternate))))
+        return run(caller.id,'market',{op,...args,message:args.message.trim()})
+      if((op==='badge'&&!size)||
+        (['questions','unread','history'].includes(op)&&size===1&&Number.isInteger(args.page)&&args.page>=0&&args.page<=999999)||
+        (uuid(args.id)&&((size===1&&(op==='questions'||op==='open_alert'||(scoped&&op==='resolve_question')))||
+          (scoped&&op==='answer'&&size===2&&message(args.message))))){
+        return run(caller.id,'market',{op,...(scoped?{hotel}:{}),...args})
+      }
+      throw invalid()
+    }
     switch (body.action) {
       case 'create': {
         const email = body.contact_email

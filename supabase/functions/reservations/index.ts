@@ -4,8 +4,15 @@ import { reservationHandler } from './handler.ts'
 
 Deno.serve(reservationHandler(verifyUser, {
   async list(caller_id, booking_id) {
-    const { data, error } = await db.rpc('atithi_my_bookings', { caller_id, booking_id })
+    const { data, error } = await db.rpc('atithi_guest_stays', { caller_id, booking_id })
     if (error || !Array.isArray(data)) throw new Error('Booking lookup failed')
+    return data
+  },
+  async checkout(caller_id, selection, request_key, reviewed) {
+    const {data,error}=await db.rpc('atithi_checkout',{caller_id,selection,request_key,reviewed})
+    if(error&&['PT400','PT403','PT409','PT503'].includes(error.code))
+      throw new AccessError(Number(error.code.slice(2)),error.message)
+    if(error) throw error
     return data
   },
   async reserve(caller_id, selection, request_key, reviewed_quote) {

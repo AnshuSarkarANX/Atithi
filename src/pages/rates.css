@@ -1,0 +1,10 @@
+.rates .stay-result { background: #e4eddf; padding: .6rem 1rem; margin-top: 1.25rem; border-radius: .45rem; }
+.rates .stay-result .team-line:first-child strong { font: 600 1.4rem/1.2 'Spectral',serif; }
+.rates .stay-result .team-line + .team-line { border-color: #bbcbb8; }
+.rates #match .stock-fields:first-child { margin-top: 0; }
+@media (min-width: 50rem) {
+  .rates #match .stock-fields:has(input[name=rooms]) { grid-template-columns: 1fr 2fr 1fr; }
+}
+.rates input[type=date] { display: block; min-width: 0; }
+.rates [role=alert] { margin-top: 1rem; }
+.rates #rules > .team-line > div:first-child { flex: 1 1 16rem; }

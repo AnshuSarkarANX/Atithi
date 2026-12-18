@@ -1,0 +1,27 @@
+.team.ops {max-width:64rem;font-variant-numeric:tabular-nums}
+.ops .team-line {align-items:center}
+.ops h2 {margin:1.6rem 0 .5rem}
+.ops .team-line h2,.ops-confirm h2 {margin:0}
+.ops form {margin:1rem 0}
+.ops > p {max-width:76ch}
+.ops form fieldset.team-controls label {flex:1 1 14rem}
+.ops fieldset,.ops input,.ops select {min-width:0;max-width:100%}
+.ops .ops-period {margin:1rem 0;font-weight:600}
+.ops-band,.ops-stats,.ops-location {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}
+.ops-band,.ops-stats {padding:clamp(.9rem,3vw,1.5rem);border-radius:.5rem}
+.ops-band {background:#123a28;color:#fffaf1}
+.ops-band strong,.ops-stats dd {display:block;font:600 clamp(1.25rem,2vw,1.7rem)/1.15 Spectral,serif;margin:.35rem 0}
+.ops-band small {display:block;font-size:.95rem}
+@media(max-width:47.99rem){.ops-band small:first-child {min-height:3rem}}
+.ops-stats {background:#fffaf1;border:1px solid #d7d3c4}
+.ops-stats dt {color:#485e50}
+.ops details {border-bottom:1px solid #c9c4b3;padding:.45rem 0}
+.ops summary {font-weight:600;cursor:pointer;padding:.75rem 0}
+.ops summary:hover {text-decoration:underline}
+.ops details[open] {padding-bottom:1.2rem}
+.ops-nav {display:flex;gap:.5rem;flex-wrap:wrap;margin:1.4rem 0}
+.ops-confirm {margin:auto;background:#fffaf1;color:#123a28;width:min(94%,32rem);padding:1.25rem;border-radius:.6rem}
+.ops-confirm::backdrop {background:rgba(13,37,26,.55)}
+.ops-confirm label {margin:1.25rem 0}
+@media(min-width:48rem){.ops-band,.ops-stats,.ops-location{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:40rem){.ops-location {grid-template-columns:1fr}.ops-nav button{flex:1 0 auto}}

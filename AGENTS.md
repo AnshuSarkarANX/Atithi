@@ -1,6 +1,17 @@
 # Engineering conventions
 
+Use the caveman skill (full) for all replies and progress updates unless the user requests another style. Preserve technical accuracy and safety-critical details.
+
 Read docs/REQUIREMENTS.md and docs/PROGRESS.md before changing the project. Implement only the approved phase. Every phase ends with a review and explicit approval before the next starts.
+
+## Marketplace V2
+
+- Before V2 work read docs/v2/README.md, HANDOVER.md, PROGRESS.md, REQUIREMENTS.md, IMPLEMENTATION_PLAN.md and DECISIONS.md in docs/v2/, then the active phase records and relevant technical guides. V1 documents describe the baseline. Use V2 requirements for approved changes and preserve existing data and unaffected functionality.
+- Check the phase number and explicit user approval against the review record. A planned phase, passing checks or a request for revisions does not authorize the next phase. Stop at review until the user explicitly approves progression. Resolve conflicting records before implementation.
+- During work record changes, test cases, reproduction steps, failures and recovery in the active phase directory. Keep V2 progress current. Before pausing or handing off, update HANDOVER.md with remaining work, checks and approval status. Never record secrets or real guest details.
+- For V2 authorize each hotel operation using verified identity and server-managed property membership. Keep platform privileges separate. No global hotel access from a property role.
+
+## Shared conventions
 
 - Keep routes and presentation in src, API handlers in supabase/functions and database changes in versioned SQL migrations. Use React Router for navigation and TanStack Query for server state. Render accessible loading, empty and error states on small screens first.
 - Keep the browser limited to public configuration, Supabase Auth and Edge Function calls. Validate inputs on the server, authenticate each protected request and scope reads and writes to the caller. Trust verified identities and server-managed allow-lists for roles.

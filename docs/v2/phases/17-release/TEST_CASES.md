@@ -1,0 +1,13 @@
+# Phase 17 · Integration and release review · test cases
+
+| ID | Scenario | Observed | Result |
+|---|---|---|---|
+| 17-01 | Search, select 3 + 2 adults, dinner, two nights | Both candidates available, ₹7,100.02 total | Local pass |
+| 17-02 | Provider offline before order and during refresh | 503, PT409 on premature retry, two held rooms, recovery after simulated lease expiry | Local pass |
+| 17-03 | Alter signed body, reconcile and replay twice | 401 and no capture, then exactly one ₹1,775.01 capture | Local pass |
+| 17-04 | Approve, arrive and depart per room | Dashboard and front desk people/rooms agreed at 0/0, 3/1, 5/2, 2/1, 0/0 | Local pass |
+| 17-05 | Settle ₹5,325.01 cash and compare report with booking | Net ₹7,100.02, completed, zero due | Local pass |
+| 17-06 | Upgrade, clean replay, seed twice and concurrent writes | 21 SQL suites twice and concurrency checks passed | Disposable pass |
+| 17-07 | Hotel list 503 then keyboard retry, dashboard, dialog focus and document width | Focus initially lost. Escape and Close both restored focus after fix at both widths | Chrome pass |
+| 17-08 | Linked baseline | Three rooms absent. Five suites pass inside temporary seeded transaction | Default fails |
+| 17-09 | Hosted migrations, protected endpoints, identity, Storage, cron and real Test Mode | Dry run only. [Remaining checks](HOW_TO_TEST.md) | Pending |

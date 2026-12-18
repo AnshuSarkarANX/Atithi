@@ -1,0 +1,6 @@
+# Phase 15 · Inquiries and notifications · error handling
+
+- Reject invalid targets, unverified accounts, oversized messages, spoofed scope, malformed alternate addresses and invalid pages. Membership revocation removes access on refresh. Guest booking references are checked against verified user. Hide inbox on read failures and allow retry.
+- Stable request keys return the original question on unchanged retry. Changed payload under the same key conflicts. Lock the thread for answer or resolution. First reply wins. Same actor replaying an identical answer succeeds without another alert. Form errors stay visible.
+- Skip stale reminders and unauthorized recipients. Delivery failure rolls back only the individual mailbox insert. Retry after 1, 2, 4 and 8 minutes. Fifth failure stops retries and shows a delivery warning on the inbox item. Review private failed rows by alert ID. After fixing transport, an operator can requeue that row by resetting attempts and setting delivery to queued and retry_at to now. Never replay the booking or send to the alternate address.
+- Linked db:test stopped because the three V1 room fixtures are absent. All five baseline suites passed inside a temporary seeded rollback transaction. Disposable harness invokes worker directly. No hosted cron or delivery changes.

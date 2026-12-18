@@ -67,3 +67,40 @@ verify_jwt = false
 [functions.communications]
 enabled = true
 verify_jwt = false
+
+# Verify each bearer token with Supabase Auth inside the handler.
+[functions.property-team]
+enabled = true
+verify_jwt = false
+
+[functions.property-registration]
+enabled = true
+verify_jwt = false
+
+[functions.property-inventory]
+enabled = true
+verify_jwt = false
+
+[functions.property-rates]
+enabled = true
+verify_jwt = false
+
+[functions.marketplace]
+enabled = true
+verify_jwt = false
+
+[functions.hotel-selection]
+enabled = true
+verify_jwt = false
+
+# Auth checked in handler, alongside signed Razorpay callbacks and worker requests.
+[functions.payments]
+verify_jwt = false
+
+# Validates Supabase Auth token and active property membership on every operation.
+[functions.front-desk]
+verify_jwt = false
+
+# Validates Supabase identity before dispatching hotel or platform requests.
+[functions.operations]
+verify_jwt = false

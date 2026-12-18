@@ -47,7 +47,7 @@ function RoomList({ rooms, search, nights, selected, showGuestActions }: {
     <div><h3>{selected ? room.name : <Link to={'/property?' + search + '&room=' + encodeURIComponent(room.id)}>{room.name}</Link>}</h3>
       <p>{room.category_name} · Up to {room.capacity} {room.capacity === 1 ? 'guest' : 'guests'}</p>
       <p>{room.advance_booking_enabled ? `${room.advance_percent}% advance` : showGuestActions ? 'Contact the hotel to reserve' : 'Online booking closed'}</p></div>
-    <div className="guest-price"><span>{rupees.format(room.nightly_rate_inr)} per night</span>
+    <div className="guest-price"><span>{Math.round(room.room_total_inr*100)===Math.round(room.nightly_rate_inr*nights*100)?rupees.format(room.nightly_rate_inr)+' per night':'Rates vary by date'}</span>
       <strong>{rupees.format(room.room_total_inr)}</strong><small>Room total for {nights} {nights === 1 ? 'night' : 'nights'}</small></div>
     {!selected && <Link className="room-action" aria-label={'Select room: ' + room.name}
       to={'/property?' + search + '&room=' + encodeURIComponent(room.id)}>Select room</Link>}
@@ -120,6 +120,7 @@ export function GuestPage({ view }: { view: View }) {
         <span className="menu-icon" aria-hidden="true" /><span className="menu-toggle-label">Menu</span>
       </button>
       <nav id="guest-navigation" className={menuOpen ? 'navigation-open' : ''} aria-label="Guest navigation" onClick={() => setMenuOpen(false)}><Link aria-current={property ? 'page' : undefined} to={home ? '/property' : '/property?' + search}>Property</Link>
+        <Link to="/partner/register">List your property</Link>
         {session && role && <NotificationLink session={session} role={role} />}
         <Link to="/account">My account</Link></nav></header>
     <main className="guest-main">

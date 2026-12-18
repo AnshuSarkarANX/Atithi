@@ -1,0 +1,9 @@
+# Phase 03 · Verification steps
+
+1. Run the [Phase 02 standalone rehearsal](../02-database/HOW_TO_TEST.md) with the updated runner. Expect seven suites twice, including [memberships.sql](../../../../supabase/tests/memberships.sql). Run npm test for [handler cases](../../../../tests/property-team.test.mjs).
+2. For browser testing use an isolated test project with Phase 02 then Phase 03 migrations applied, updated foundation-status, account-profile and property-team functions deployed, and Google configured per the [README](../../../../README.md). Start the app with npm run dev. Never provision test roles in production.
+3. Use a verified legacy owner at Moi Achhin and a second verified test account. For switching, provision a second synthetic property in the test database and assign the second account an owner membership there. The SQL suite demonstrates the setup. Use separate browser profiles.
+4. Owner opens My hotels, Manage team, enters the other account's Google email and selects Manager. Create invitation. Verify pending row. Try a duplicate and check that the original remains intact.
+5. Recipient opens My account, My hotels and invitations. Accept. Select View access at Moi Achhin and switch to the other property. Only the owned hotel shows the roster and editor. A different account cannot see or accept the invitation.
+6. Original owner refreshes, changes the member to Receptionist, then selects Remove access and confirms. Return to the recipient tab. Verify denial on refresh, including direct navigation to the revoked URL. All my hotels should still show the other property.
+7. Repeat with cancelled and declined invitations. Verify sign-out, narrow layout at 390 px, desktop at 1280 px and keyboard operation. Delete only disposable fixtures or discard the isolated database. The automated rehearsal stops its own temporary server.

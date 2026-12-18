@@ -1,0 +1,39 @@
+.team.room-calendar {max-width:100%;min-width:0}
+.room-calendar > h2 {margin:1.25rem 0 1rem}
+.calendar-tools label:first-child {max-width:18rem}
+.room-calendar .calendar-tools {display:flex;gap:1rem;align-items:end;flex-wrap:wrap;margin-bottom:1.25rem}
+.calendar-tools label {min-width:0}
+.calendar-tools div {display:flex;gap:.35rem;margin-left:auto}
+.calendar-tools button {min-width:44px;font-weight:600}
+.room-scroll {max-height:65vh;overflow:auto;border-radius:.6rem;border:1px solid #c9c4b3;background:#fffaf1}
+.room-scroll table {width:100%;border-collapse:separate;border-spacing:0;text-align:left}
+.room-scroll :is(td,th) {min-width:8.5rem;border-bottom:1px solid #dedbcf;border-right:1px solid #dedbcf;padding:.32rem;color:#496152}
+.room-scroll th {position:sticky;left:0;padding:.8rem;background:#f5f0e4;color:#123a28;z-index:1;font-weight:600}
+.room-scroll thead th {top:0;left:auto;z-index:2;background:#123a28;color:#fffaf1;border-color:#436151}
+.room-scroll thead th:first-child {left:0;z-index:3}
+.room-scroll th[aria-current] {background:#e4ad60;color:#123a28}
+.room-scroll small {display:block;font-size:.86rem;font-weight:400}
+.room-scroll td {text-align:center}
+.room-scroll td button {display:block;text-align:left;line-height:1.2;width:100%;padding:.55rem;background:#e2e8e4;color:#344939;font-weight:600}
+.room-scroll td button+button {margin-top:.35rem}
+.room-scroll button.vacant {background:transparent;color:#496152;font-weight:400;text-align:center}
+.room-scroll [data-state="Confirmed"] {background:#d6e7f5;color:#1b4767}
+.room-scroll [data-state="Checked in"] {background:#21563e;color:#fffaf1}
+.room-scroll [data-state="Pending"] {background:#ffe3af;color:#693e0d}
+.room-scroll [data-state="Held"] {background:#ece2f3;color:#624376}
+.room-scroll :is([data-state="Maintenance"],[data-state="Closed"]) {background:#f7dbd0;color:#7f301e}
+.room-scroll button:focus-visible {outline-offset:-2px}
+.room-scroll .day-list {table-layout:fixed}
+.day-list th:first-child {width:34%}
+.room-drawer {margin:0 0 0 auto;width:min(100%,37rem);height:100dvh;max-height:100dvh;max-width:100%;padding:clamp(1rem,4vw,2rem);background:#f8f3e8;color:#123a28;overscroll-behavior:contain}
+.room-drawer::backdrop {background:rgba(13,37,26,.44)}
+.room-drawer .team-line:first-child {margin-top:0;align-items:center}
+.room-drawer section {padding:1rem}
+@media(max-width:640px){
+  .room-calendar .calendar-tools {display:grid;grid-template-columns:1.35fr 1fr;gap:.6rem}
+  .calendar-tools label:first-child {grid-column:1/-1;max-width:none}
+  .calendar-tools div {grid-column:1/-1;width:100%}
+  .calendar-tools div button:nth-child(2) {flex:1}
+  .calendar-tools :is(input,select) {width:100%;padding-inline:.4rem}
+  .room-scroll th:first-child {min-width:5rem;padding-inline:.5rem}
+}
