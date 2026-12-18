@@ -9,8 +9,7 @@ import { useMobileMenu } from '@/lib/useMobileMenu'
 import { OwnerInventory } from './OwnerInventory'
 import { MyBookings, ReservationForm } from './Reservations'
 import { pendingDraft, Inbox, InquiryForm } from './Inquiries'
-import { NotificationLink } from './NotificationLink'
-import { OwnerAccountMenu, OwnerDashboard, OwnerNavigation } from './OwnerWorkspace'
+import { OwnerDashboard, OwnerNavigation } from './OwnerWorkspace'
 
 const Reports = lazy(() => import('./Reports'))
 const Platform = lazy(() => import('./Platform'))
@@ -20,8 +19,8 @@ const Rates = lazy(() => import('./Rates'))
 const PropertyInventory = lazy(() => import('./PropertyInventory'))
 const PropertyTeam = lazy(() => import('./PropertyTeam'))
 const Registration = lazy(() => import('./Registration'))
-type AccountView = 'platform' | 'reports' | 'ask' | 'messages' | 'alerts' | 'calendar' | 'desk' | 'checkout' | 'account' | 'inventory' | 'reserve' | 'bookings' | 'inquiry' | 'mine' | 'owner_inquiries' | 'notifications' | 'history' | 'team' | 'registration' | 'dashboard' | 'property_inventory' | 'rates'
-const communicationPaths = ['/admin', '/ask', '/account/messages', '/account/alerts', '/inquiry', '/account/inquiries', '/account/owner-inquiries', '/account/notifications', '/account/notifications/history']
+type AccountView = 'platform' | 'reports' | 'ask' | 'messages' | 'alerts' | 'calendar' | 'desk' | 'checkout' | 'account' | 'inventory' | 'reserve' | 'bookings' | 'inquiry' | 'mine' | 'owner_inquiries' | 'team' | 'registration' | 'dashboard' | 'property_inventory' | 'rates'
+const communicationPaths = ['/admin', '/ask', '/account/messages', '/account/alerts', '/inquiry', '/account/inquiries', '/account/owner-inquiries']
 
 function Account({ view, access }: { view: AccountView; access: ReturnType<typeof useAccountAccess> }) {
   const client = supabase
@@ -131,8 +130,7 @@ function Account({ view, access }: { view: AccountView; access: ReturnType<typeo
       {view === 'account' && <p><Link to="/partner">My hotels and invitations</Link></p>}
       {view === 'account' && role === 'guest' && <><p><Link to="/account/bookings">My bookings</Link></p>
         <p><Link to="/account/inquiries">Legacy inquiries</Link></p></>}
-      {view==='account'&&<p><Link to="/account/messages">My inquiries</Link> · <AlertLink session={session}/></p>}
-      {role && <p>Legacy · <NotificationLink session={session} role={role} /></p>}
+      {view==='account'&&<><p><Link to="/account/messages">My inquiries</Link></p><p><AlertLink session={session}/></p></>}
     </section>}
     {view === 'account' && role === 'owner' && session && <OwnerDashboard session={session} />}
     {view === 'inventory' && profile.isSuccess && session && (profile.data === 'owner'
@@ -145,11 +143,11 @@ function Account({ view, access }: { view: AccountView; access: ReturnType<typeo
     {view==='bookings'&&session&&<p><Link to="/account/messages">My inquiries</Link> · <AlertLink session={session}/></p>}
     {view === 'bookings' && session && <MyBookings key={session.user.id} session={session} />}
     {view === 'inquiry' && showGuestActions && <InquiryForm key={session?.user.id ?? 'signed-out'} session={session} busy={busy} signIn={changeSession} />}
-    {session && role && ((view === 'mine' && role === 'guest') || view === 'notifications' || view === 'history' || (view === 'owner_inquiries' && role === 'owner')) &&
-      <Inbox key={session.user.id + view} view={view === 'history' ? 'notifications' : view} recent={view === 'notifications'} session={session} role={role} />}
+    {session && role && ((view === 'mine' && role === 'guest') || (view === 'owner_inquiries' && role === 'owner')) &&
+      <Inbox key={session.user.id + view} view={view} session={session} role={role} />}
     {view === 'owner_inquiries' && profile.isSuccess && profile.data !== 'owner' && <p>Owner access required.</p>}
     {message && <p role="alert">{message}</p>}
-    {(role !== 'owner' || partner || ['platform','ask','messages','alerts','bookings'].includes(view)) && (!['ask','inquiry'].includes(view) || session) && <button className="account-session-button" disabled={busy} onClick={() => void changeSession()}>
+    {(session ? view === 'account' : !['ask','inquiry'].includes(view)) && <button className="account-session-button" disabled={busy} onClick={() => void changeSession()}>
       {session ? 'Sign out' : 'Continue with Google'}
     </button>}
   </>
@@ -163,16 +161,17 @@ export function AccountPage({ view = 'account' }: { view?: AccountView }) {
   const guestView = ['inquiry', 'mine', 'reserve'].includes(view)
   if (guestView && (access.role === 'owner' || access.role === 'staff')) return <Navigate to="/account" replace />
   const marketplace = ['platform','ask','messages','alerts'].includes(view)||view==='checkout'||view==='bookings'
+  const brand = view === 'account' || partner || marketplace ? 'Atithi' : 'Moi Achhin Hotel & Lodging'
   const titles = { platform:'Platform operations',reports:'Hotel reports',ask:'Ask the hotel',messages:partner?'Guest inquiries':'My inquiries',alerts:'Notifications', calendar:'Room calendar', desk: 'Front desk', checkout:'Guest details', rates: 'Rates and availability', property_inventory: 'Rooms and meals', dashboard: 'Hotel dashboard', account: 'My account', registration: location.pathname === '/partner/register' ? 'List your property' : 'Manage listing', team: location.pathname === '/partner' ? 'My hotels' : 'Hotel access', inventory: 'Inventory', reserve: 'Reserve a room', bookings: 'My bookings',
-    inquiry: 'Ask the hotel', mine: 'My inquiries', notifications: 'New notifications', history: 'Notification history', owner_inquiries: 'Guest inquiries' }
+    inquiry: 'Ask the hotel', mine: 'My inquiries', owner_inquiries: 'Guest inquiries' }
   if (!marketplace && !partner && access.role === 'owner' && access.session) {
     const section = new URLSearchParams(location.search).get('section')
     const inventoryTitles: Record<string, string> = { rooms: 'Rooms', meals: 'Meal options', categories: 'Room categories' }
-    const title = view === 'account' ? 'Dashboard' : view === 'inventory' && section ? inventoryTitles[section] ?? titles.inventory : titles[view]
+    const title = view === 'inventory' && section ? inventoryTitles[section] ?? titles.inventory : titles[view]
     return <div className="owner-workspace">
       <header className="owner-header" ref={headerRef}>
-        <div className="owner-topbar"><Link className="owner-brand" to="/account">Moi Achhin Hotel &amp; Lodging</Link>
-          <div className="owner-topbar-actions"><OwnerAccountMenu />
+        <div className="owner-topbar"><Link className="owner-brand" to="/account">{brand}</Link>
+          <div className="owner-topbar-actions">
           <button className="mobile-menu-toggle owner-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="owner-navigation" onClick={() => setMenuOpen(!menuOpen)}>
             <span className="menu-icon" aria-hidden="true" />Menu
           </button>
@@ -187,7 +186,7 @@ export function AccountPage({ view = 'account' }: { view?: AccountView }) {
     </div>
   }
   return <div className="account-site">
-    <header className="account-nav" ref={headerRef}><Link className="account-brand" to="/">{partner || marketplace ? 'Atithi' : 'Moi Achhin Hotel & Lodging'}</Link>
+    <header className="account-nav" ref={headerRef}><Link className="account-brand" to="/">{brand}</Link>
       <button className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="account-navigation" onClick={() => setMenuOpen(!menuOpen)}>
         <span className="menu-icon" aria-hidden="true" /><span className="menu-toggle-label">Menu</span>
       </button>

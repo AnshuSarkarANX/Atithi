@@ -1,5 +1,9 @@
 # Phase 17 · Integration and release review · how to test
 
+From My bookings, choose Ask the hotel. Verify the heading matches the hotel name without a booking ID. Simulate a failed reservation lookup, type a question, restore connectivity and retry. Verify the draft remains and the inquiry references the selected booking.
+
+Account revision. As guest and owner, verify My account has one Notifications link and one Sign out button. Check bookings, My hotels and alerts have no sign-out action. Open /account/notifications and /account/notifications/history and verify current unread and read views respectively. Sign out from My account and check Continue with Google returns.
+
 Use Node 24 and a disposable PostgreSQL installation. From repository root in PowerShell, with project dependencies installed, run
 
 ```powershell

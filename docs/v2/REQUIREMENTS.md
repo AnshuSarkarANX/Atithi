@@ -1,5 +1,7 @@
 # Marketplace requirements
 
+Show Sign out only on My account for every role. Use one personal Notifications inbox. Redirect legacy notification links to current alerts and history. Keep hotel alerts scoped to the selected hotel.
+
 Atithi connects travellers with independently operated hotels in India. Every hotel has isolated inventory, operational records and permissions. One Google account can book as a guest and belong to multiple hotels with different roles.
 
 ## Guest experience

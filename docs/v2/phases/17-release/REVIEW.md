@@ -2,6 +2,8 @@
 
 18 December 2026 · Phase 17 local review ready. **Release blocked.** User acceptance pending.
 
+Account revision passed 69 tests, lint, typecheck and build with a 547.01 kB chunk warning. Local production preview passed guest and owner checks at 390 and 1280 px with simulated sessions. Database checks below predate this frontend revision.
+
 | Gate | Outcome |
 |---|---|
 | npm test | 69 passed |

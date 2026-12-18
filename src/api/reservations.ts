@@ -23,9 +23,15 @@ export type Booking = Partial<import('./payments').PaymentInfo> & {
   check_in: string; check_out: string; status: string; special_requirements: string
   hold_expires_at: string | null; quote: Quote | null; meal_plan?: MealPlan | null
 }
-export async function reservations<T>(token: string, body?: Record<string, unknown>): Promise<T> {
+export function getBooking(token: string, id: string) {
+  return reservationRequest<Booking>(token, 'reservations?id=' + encodeURIComponent(id))
+}
+export function reservations<T>(token: string, body?: Record<string, unknown>) {
+  return reservationRequest<T>(token, 'reservations', body)
+}
+async function reservationRequest<T>(token: string, path: string, body?: Record<string, unknown>): Promise<T> {
   if (!supabase) throw new Error('Sign in to continue.')
-  const { data, error } = await supabase.functions.invoke<T>('reservations', {
+  const { data, error } = await supabase.functions.invoke<T>(path, {
     method: body ? 'POST' : 'GET', body, headers: { Authorization: 'Bearer ' + token },
   })
   if (error instanceof FunctionsHttpError) {
