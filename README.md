@@ -61,7 +61,7 @@ Select a hotel to view your access or manage its team. Use **Switch hotel** when
 
 ### Google accounts
 
-From the home page, open **My account** and choose **Continue with Google**. Supabase Auth handles the PKCE exchange and restores the session on reload. The account page reads the role from the protected `account-profile` Edge Function. Owners can sign out using **Owner → Sign out** on desktop or **Menu → Sign out** on mobile.
+From the home page, open **My account** and choose **Continue with Google**. Supabase Auth handles the PKCE exchange and restores the session on reload. The account page reads the role from the protected `account-profile` Edge Function. All roles sign out only from **My account** on desktop and mobile.
 
 For a new test project, create a Google OAuth web client. Use `http://localhost:5173` as the development JavaScript origin and the Supabase provider's `https://<project-ref>.supabase.co/auth/v1/callback` as the Google redirect URI. Enable Google in the hosted project's Auth provider settings, enter the client ID and secret there, and add `http://localhost:5173/account` to the project's allowed redirect URLs. For Google's testing audience, add the test Gmail address under **Test users**. [Supabase Google OAuth guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
 
@@ -69,7 +69,7 @@ An Auth user receives a profile automatically. The default role is `guest`. A da
 
 ### Inquiries and notifications
 
-The **Notifications** bubble counts all unread items visible to the signed-in account. **New notifications** lists unread items, five per page. Opening an item or marking it read moves it to **Notification history**, which lists read items, 20 per page. Reopening the app or returning to its tab refreshes the data.
+**My account** has one **Notifications** inbox at `/account/alerts`. Old notification bookmarks redirect to unread alerts or **Read history**. Legacy records remain stored separately. Hotel alerts remain scoped to each hotel.
 
 Brief toast messages confirm completed actions such as inventory saves, inquiry replies, room holds and sign-out. Each toast can be dismissed with its close button.
 

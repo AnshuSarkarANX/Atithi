@@ -1,5 +1,11 @@
 # V2 progress
 
+Ask the hotel shows the booked hotel name. Simulated retry and inquiry submission passed at both widths. All 69 tests, typecheck, lint and build passed.
+
+My account navbar now shows Atithi for all roles. Production build and local browser checks passed.
+
+Phase 17 account revision. Sign out moved exclusively to My account. One personal Notifications inbox replaces legacy links. Guest and owner preview checks passed at both widths.
+
 18 December 2026 · Phase 16 accepted. Phase 17 local checks reviewed internally. User review pending. Hosted development remains at Phase 11. Release blocked on hosted verification.
 
 | Review record | State | Authorization |

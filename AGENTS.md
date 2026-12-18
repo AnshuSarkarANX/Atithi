@@ -2,6 +2,8 @@
 
 Use the caveman skill (full) for all replies and progress updates unless the user requests another style. Preserve technical accuracy and safety-critical details.
 
+Use the impeccable skill for every UI or UX change, including layout, styling, navigation, interaction flows, accessibility, responsive behavior and user-facing copy. Preserve Atithi’s existing design unless the user requests a redesign.
+
 Read docs/REQUIREMENTS.md and docs/PROGRESS.md before changing the project. Implement only the approved phase. Every phase ends with a review and explicit approval before the next starts.
 
 ## Marketplace V2

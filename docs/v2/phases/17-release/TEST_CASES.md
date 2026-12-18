@@ -2,6 +2,9 @@
 
 | ID | Scenario | Observed | Result |
 |---|---|---|---|
+| 17-12 | Ask the hotel from a booking, simulate 503 and retry | Hotel name displayed, ID absent from page text, draft retained, correct reference submitted | Mocked Chrome pass at 390 and 1280 px |
+| 17-11 | Open My account as guest and owner, then sign out | Navbar reads Atithi before and after sign-out at 390 and 1280 px | Local Chrome pass with simulated sessions |
+| 17-10 | Guest and owner at 390 and 1280 px | One personal badge with 3 unread, sign-out only on account, both old URLs redirect, sign-out restores Google button | Chrome pass with mocked sessions |
 | 17-01 | Search, select 3 + 2 adults, dinner, two nights | Both candidates available, ₹7,100.02 total | Local pass |
 | 17-02 | Provider offline before order and during refresh | 503, PT409 on premature retry, two held rooms, recovery after simulated lease expiry | Local pass |
 | 17-03 | Alter signed body, reconcile and replay twice | 401 and no capture, then exactly one ₹1,775.01 capture | Local pass |

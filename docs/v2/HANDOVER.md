@@ -1,5 +1,11 @@
 # Session handover · 18 December 2026
 
+Ask the hotel heading uses the booked hotel name. Local verification complete. No hosted changes.
+
+My account navbar branding updated to Atithi. Verified locally on mobile and desktop. Deployment pending.
+
+Phase 17 account revision ready for review. Sign out only on My account. Old notification URLs redirect to marketplace alerts. No data migration or deployment. Account checks passed with simulated sessions.
+
 Phase 16 accepted. [Phase 17 local review](phases/17-release/REVIEW.md) awaiting user acceptance. Release blocked. No deployment authorized. CLI and frontend targets matched. Supabase dry run confirmed five outstanding migrations.
 
 Paid five-guest journey passed on disposable SQL with simulated Razorpay interruption, signature checks, capture replay, partial occupancy and ledger reconciliation. Calendar focus restored on Escape and Close. See [reproduction](phases/17-release/HOW_TO_TEST.md) and [cleanup notes](phases/17-release/ERROR_HANDLING.md). Payment worker also processes refunds. Keep it disabled while refunds are deferred.

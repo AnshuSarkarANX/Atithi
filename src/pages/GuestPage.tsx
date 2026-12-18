@@ -6,7 +6,7 @@ import { nextDay, propertyToday, readStay, type Stay } from '@/lib/stay'
 import { useAccountAccess } from '@/lib/useAccountAccess'
 import { useMobileMenu } from '@/lib/useMobileMenu'
 import { supabase } from '@/lib/supabase'
-import { NotificationLink } from './NotificationLink'
+import { AlertLink } from './Messages'
 import { MealPicker, rupees } from './MealPicker'
 import { readMealPlan, writeMealPlan, describeMealPlan, totalServings, type MealPlan } from '@/lib/mealPlan'
 import './guest.css'
@@ -121,7 +121,7 @@ export function GuestPage({ view }: { view: View }) {
       </button>
       <nav id="guest-navigation" className={menuOpen ? 'navigation-open' : ''} aria-label="Guest navigation" onClick={() => setMenuOpen(false)}><Link aria-current={property ? 'page' : undefined} to={home ? '/property' : '/property?' + search}>Property</Link>
         <Link to="/partner/register">List your property</Link>
-        {session && role && <NotificationLink session={session} role={role} />}
+        {session && <AlertLink session={session} />}
         <Link to="/account">My account</Link></nav></header>
     <main className="guest-main">
       {home ? <><div className="guest-hero"><h1>A restful<br />mountain stay<br /><em>in Tenga</em></h1></div>

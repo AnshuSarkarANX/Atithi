@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Session } from '@supabase/supabase-js'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { communications, type Inquiry, type Notice } from '@/api/communications'
+import { communications, type Inquiry } from '@/api/communications'
 import { draftKey, type AccountRole } from '@/lib/useAccountAccess'
 
 export const pendingDraft = 'atithi-inquiry-before-login'
@@ -87,63 +87,28 @@ function InquiryCard({ item, owner, session }: { item: Inquiry; owner: boolean; 
   </article>
 }
 
-const labels = {
-  inquiry_received: 'New guest inquiry', inquiry_replied: 'The hotel answered your inquiry',
-  inquiry_resolved: 'Your inquiry was resolved', booking_confirmed: 'Your booking is confirmed',
-}
-function Notification({ item, session, role }: { item: Notice; session: Session; role: AccountRole }) {
-  const navigate = useNavigate()
-  const cache = useQueryClient()
-  const canOpen = item.kind === 'inquiry_received' ? role === 'owner' : role === 'guest'
-  const open = useMutation({
-    mutationFn: () => communications(session.access_token, '', { action: 'read', id: item.id }),
-    onSuccess: () => {
-      void cache.invalidateQueries({ queryKey: ['communications', session.user.id, 'notifications'] })
-      if (!canOpen) {
-        toast.success('Notification marked as read.')
-        return
-      }
-      if (item.kind === 'booking_confirmed') navigate('/account/bookings?booking=' + item.booking_id)
-      else navigate((item.kind === 'inquiry_received' ? '/account/owner-inquiries' : '/account/inquiries') + '?id=' + item.inquiry_id)
-    },
-  })
-  return <article className="inquiry-card"><h2>{labels[item.kind]}</h2>
-    <p>{item.read_at ? 'Read' : 'Unread'} · {formatDate(item.created_at)}</p>
-    {(canOpen || !item.read_at) && <button disabled={open.isPending} onClick={() => open.mutate()}>
-      {canOpen ? (item.booking_id ? 'View booking' : 'View inquiry') : 'Mark as read'}
-    </button>}
-    {open.isError && <p role="alert">{open.error.message}</p>}
-  </article>
-}
-
-export type InboxView = 'mine' | 'owner_inquiries' | 'notifications'
-export function Inbox({ view, recent = false, session, role }: { view: InboxView; recent?: boolean; session: Session; role: AccountRole }) {
+export type InboxView = 'mine' | 'owner_inquiries'
+export function Inbox({ view, session, role }: { view: InboxView; session: Session; role: AccountRole }) {
   const [params, setParams] = useSearchParams()
-  const id = view === 'notifications' ? null : params.get('id')
+  const id = params.get('id')
   const page = Number(params.get('page') || 0)
-  const pageSize = recent ? 5 : 20
+  const pageSize = 20
   const search = new URLSearchParams({ view })
-  if (view === 'notifications') search.set('status', recent ? 'unread' : 'read')
   if (id) search.set('id', id)
   else search.set('page', String(page))
   const query = useQuery({
     queryKey: ['communications', session.user.id, view, role, search.toString()], gcTime: 0, retry: false,
-    queryFn: async () => view === 'notifications'
-      ? { notices: await communications<Notice[]>(session.access_token, '?' + search) }
-      : { inquiries: await communications<Inquiry[]>(session.access_token, '?' + search) },
+    queryFn: () => communications<Inquiry[]>(session.access_token, '?' + search),
   })
-  const count = query.data?.inquiries?.length ?? query.data?.notices?.length ?? 0
+  const count = query.data?.length ?? 0
   return <>
-    {recent && <p><Link to="/account/notifications/history">View notification history</Link></p>}
     {view === 'mine' && <p><Link to="/inquiry">Ask the hotel</Link></p>}
-    {id && view !== 'notifications' && <p><Link to={view === 'owner_inquiries' ? '/account/owner-inquiries' : '/account/inquiries'}>View all inquiries</Link></p>}
+    {id && <p><Link to={view === 'owner_inquiries' ? '/account/owner-inquiries' : '/account/inquiries'}>View all inquiries</Link></p>}
     {query.isPending && <p role="status">Loading inbox…</p>}
     {query.isError && <><p role="alert">{query.error.message}</p><button onClick={() => void query.refetch()}>Retry inbox</button></>}
     {query.isSuccess && <>
-      {count === 0 && <p>{page > 0 ? 'No more items on this page.' : view !== 'notifications' ? 'No inquiries here yet.' :
-        recent ? 'You have no unread notifications.' : 'Your read notifications will appear here.'}</p>}
-      {query.data.inquiries?.slice(0, 20).map(item => <InquiryCard key={item.id} item={item} owner={view === 'owner_inquiries'} session={session} />)}
-      {query.data.notices?.slice(0, pageSize).map(item => <Notification key={item.id} item={item} session={session} role={role} />)}
+      {count === 0 && <p>{page > 0 ? 'No more items on this page.' : 'No inquiries here yet.'}</p>}
+      {query.data.slice(0, pageSize).map(item => <InquiryCard key={item.id} item={item} owner={view === 'owner_inquiries'} session={session} />)}
       {!id && page > 0 && <button onClick={() => setParams({ page: String(page - 1) })}>Previous page</button>}
       {count > pageSize && <button onClick={() => setParams({ page: String(page + 1) })}>Next page</button>}
     </>}

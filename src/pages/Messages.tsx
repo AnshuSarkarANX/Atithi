@@ -4,6 +4,7 @@ import type {Session} from '@supabase/supabase-js'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {toast} from 'sonner'
 import {communications} from '@/api/communications'
+import {getBooking} from '@/api/reservations'
 import './team.css'
 import './messages.css'
 
@@ -118,6 +119,12 @@ export function AskHotel({session,signIn,busy}:{session:Session|null;signIn:()=>
   const cache=useQueryClient()
   const ref=params.get('booking')
   const slug=params.get('hotel')
+  const stay=useQuery({
+    queryKey:['my-bookings',session?.user.id,ref],
+    enabled:!!session&&!!ref,
+    queryFn:()=>getBooking(session!.access_token,ref!),
+    retry:false,gcTime:0,
+  })
   const suffix=ref?'booking:'+ref:'hotel:'+slug
   const draftKey='atithi-question:'+(session?.user.id??'visitor')+':'+suffix
   const [draft,setDraft]=useState<Draft>(()=>{
@@ -144,7 +151,8 @@ export function AskHotel({session,signIn,busy}:{session:Session|null;signIn:()=>
     },
   })
   if(!ref&&!slug)return <Link to="/">Choose a hotel</Link>
-  return <div className="team messages"><h2>{ref?'Booking · '+ref:slug}</h2>
+  return <div className="team messages"><h2>{ref?(stay.data?.hotel || 'Your booking'):slug}</h2>
+    {ref&&session&&stay.isError&&<p role="alert">Couldn’t load the hotel name. <button onClick={()=>void stay.refetch()}>Retry</button></p>}
     <form onSubmit={e=>{e.preventDefault();if(session)send.mutate();else signIn()}}>
       <fieldset disabled={busy||send.isPending}>
         <label>Your question<textarea value={draft.message} required maxLength={2000} onChange={e=>change({message:e.target.value})}/></label>

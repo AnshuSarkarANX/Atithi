@@ -1,5 +1,9 @@
 # Phase 17 · Integration and release review · error handling
 
+Ask the hotel shows “Your booking” until the hotel name is available. Failed lookups offer Retry without clearing the question or displaying the booking ID.
+
+Account revision. First browser check timed out loading the local dev server. Retested with a dedicated production preview and mocked sessions. Sign-out failures retain the session and offer retry through the same button.
+
 - Provider unavailable. Keep the hold, show pending status and avoid creating another order during the 45-second lease. After recovery reconcile the existing order. Reject tampered bytes with 401. Repeated captures must leave one event.
 - Calendar dialog. Close before DOM removal so native focus can return to the trigger. A failed hotel list request must expose a keyboard-accessible retry.
 - Missing linked fixtures. Keep the default failure visible. On dedicated development only, run the seed inside an outer transaction without its commit. Wrap each baseline suite in a savepoint, roll back each suite, then roll back the outer transaction.
