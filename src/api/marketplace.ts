@@ -19,5 +19,8 @@ export function directory(term:string,recent:string[],signal:AbortSignal) {
   return request<Directory>(params,signal)
 }
 export function searchHotels(params:URLSearchParams,signal:AbortSignal) {
-  return request<Results>(params,signal)
+  const query=new URLSearchParams(params)
+  if(!query.has('children_ages'))query.set('children_ages',JSON.stringify(query.has('ages')?query.get('ages')!.split(',').map(Number):[]))
+  query.delete('ages')
+  return request<Results>(query,signal)
 }

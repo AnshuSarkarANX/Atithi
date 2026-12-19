@@ -1,6 +1,6 @@
 import { AccessError } from '../_shared/authorization.ts'
 import { inventoryEndpoint } from '../_shared/inventory-http.ts'
-import { decimal,matchRooms,scaled,type Candidate,type Party,type Group } from '../_shared/room-match.ts'
+import { decimal,matchRooms,priceGroup,scaled,type Candidate,type Party,type Group } from '../_shared/room-match.ts'
 import { totalServings,type MealPlan } from '../_shared/meal-plan.ts'
 import type { MealCategory } from '../_shared/meal-categories.ts'
 import { parseSearch } from '../marketplace/handler.ts'
@@ -64,28 +64,35 @@ function calculate(data:Listing,party:Party,arrival:string,departure:string,inpu
   const lines=input.map((row,i)=>{
     const type=types.get(row.type)
     if(!type||--type.available<0) throw new AccessError(409,'Room availability changed. Refresh and choose an available type.')
-    if(row.adults+row.children.length>type.capacity) throw invalid('Room '+(i+1)+' fits up to '+type.capacity+' guests.')
+    const rate=priceGroup(data.candidates.find(candidate=>candidate.type===row.type)!,row)
+    if(rate===null)throw invalid("Room "+(i+1)+" does not fit these guest ages.")
     const meals=mealCost(row.plan,dishes,arrival,departure)
-    const rate=scaled(type.rate)
     const deposit=((rate+meals)*scaled(type.advance)+5000n)/10000n
     roomTotal+=rate
     mealTotal+=meals
     advance+=deposit
-    return {name:type.name,room:type.rate,meals:decimal(meals),total:decimal(rate+meals),advance:decimal(deposit)}
+    return {name:type.name,room:decimal(rate),meals:decimal(meals),total:decimal(rate+meals),advance:decimal(deposit)}
   })
   return {lines,rooms:decimal(roomTotal),meals:decimal(mealTotal),total:decimal(roomTotal+mealTotal),
     advance:decimal(advance),balance:decimal(roomTotal+mealTotal-advance)}
 }
 export type Estimate=ReturnType<typeof calculate>
 
-async function describe(data:Listing,party:Party,arrival:string,departure:string,services:Services) {
+async function describe(data:Listing,party:Party,arrival:string,departure:string,services:Services,roomTypes?:string[]) {
   const {slug,name,description,phone,address,checkin,checkout,facilities,kind,confirmation,cancellation,deadline,meals}=data
   const types=[...catalogue(data).values()]
   const paths=types.flatMap(t=>data.details[t.id]?.photos??[])
   const sign=(bucket:string,keys:string[])=>keys.length?services.sign(bucket,keys).catch(()=>new Map<string,string>()):new Map<string,string>()
   const [cover,images]=await Promise.all([sign('property-covers',data.cover?[data.cover]:[]),sign('room-photos',paths)])
   const recommendation=matchRooms(data.candidates,party)
-  const choices:Choice[]=recommendation?.rooms.map(({type,adults,children})=>({type,adults,children,plan:{}}))??[]
+  const available=[...data.candidates]
+  const requested=party.split&&roomTypes?party.split.map((group,i)=>{
+    const index=available.findIndex(candidate=>candidate.type===roomTypes[i]&&priceGroup(candidate,group)!==null)
+    if(index<0)return null
+    return {...group,type:available.splice(index,1)[0].type,plan:{}}
+  }):null
+  const choices:Choice[]=requested?.every(choice=>choice!==null)?requested:
+    recommendation?.rooms.map(({type,adults,children})=>({type,adults,children,plan:{}}))??[]
   return {status:'published' as const,slug,name,description,phone,address,checkin,checkout,facilities,kind,confirmation,cancellation,
     deadline,meals,arrival,departure,party,choices,cover:data.cover?cover.get(data.cover)??null:null,
     types:types.map(t=>({...t,photos:(data.details[t.id]?.photos??[]).flatMap(path=>images.get(path)??[])}))}
@@ -99,14 +106,14 @@ export function selectionHandler(services:Services) {
     const slug=params.get('listing')
     if(!slug||!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)||params.getAll('listing').length!==1) throw invalid('Choose a hotel.')
     params.delete('listing')
-    const {party,arrival,departure,listing}=parseSearch(params)
+    const {party,arrival,departure,listing,roomTypes}=parseSearch(params)
     if(listing&&listing!==slug) throw invalid('Check the selected hotel.')
     const data=await services.load(slug,arrival,departure)
     if(data.status!=='published') {
       if(request.method==='POST') throw new AccessError(409,'This hotel is no longer available.')
       return data
     }
-    if(request.method==='GET') return describe(data,party,arrival,departure,services)
+    if(request.method==='GET') return describe(data,party,arrival,departure,services,roomTypes)
     const body=await request.json().catch(()=>null)
     if(!object(body)||Object.keys(body).length!==1) throw invalid('Submit only the room selections.')
     return calculate(data,party,arrival,departure,body.choices)

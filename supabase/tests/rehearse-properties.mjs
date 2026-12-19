@@ -27,7 +27,8 @@ const registrationMigration = sql('migrations/20261217000300_registration.sql') 
   '\n' + sql('migrations/20261217001000_payments.sql') +
   '\n' + sql('migrations/20261217001100_front_desk.sql') + '\n' + sql('migrations/20261217001200_calendar.sql') +
   '\n' + sql('migrations/20261217001300_metrics.sql') + '\n' + sql('migrations/20261217001400_messages.sql') +
-  '\n' + sql('migrations/20261218000100_operations.sql')
+  '\n' + sql('migrations/20261218000100_operations.sql') +
+  '\n' + sql('migrations/20261218000200_child_policies.sql')
 const tables = ['public.rooms','public.meal_options','public.bookings','atithi_private.inventory_settings',
   'atithi_private.room_categories','atithi_private.inquiries','atithi_private.notifications',
   'atithi_private.profiles','atithi_private.role_allowlist']

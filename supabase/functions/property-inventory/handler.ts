@@ -39,6 +39,18 @@ function parse(input:unknown) {
     const advance=body.advance===null?null:money(body.advance)
     if(Number(advance)>100) throw invalid('Advance cannot exceed 100%.')
     Object.assign(result,{name:field(body.name,100),beds:field(body.beds,200),rate:money(body.rate),capacity,advance})
+    if(body.child_policy!==undefined){
+      const p=body.child_policy as Record<string,unknown>|null
+      if(p===null)result.child_policy=null
+      else {
+        if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==9)throw invalid('Check child policy.')
+        const limits=['max_adults','max_children','max_total','included_adults','free_through','adult_from']
+        if(limits.some(key=>typeof p[key]!=='number'||!Number.isSafeInteger(p[key]))||typeof p.infants_allowed!=='boolean')
+          throw invalid('Check child policy.')
+        const normalize=(v:unknown)=>Number(money(v)).toFixed(2)
+        result.child_policy={...p,extra_adult:normalize(p.extra_adult),paid_child:normalize(p.paid_child)}
+      }
+    }
   } else if(kind==='room') {
     if(!uuid(body.type_id)||typeof active!=='boolean'||!Array.isArray(body.numbers)||!body.numbers.length||
       body.numbers.length>(id?1:100)) throw invalid('Choose a room type and enter up to 100 numbers. Edit one room at a time.')

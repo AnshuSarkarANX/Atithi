@@ -1,8 +1,10 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 
+import type { ChildPolicy } from '../../supabase/functions/_shared/room-match'
+
 type RecordVersion = {id:string;version:string}
-export type RoomType = RecordVersion & {name:string;beds:string|null;capacity:number;rate:string;advance:string|null;photos:{path:string;url:string|null}[]}
+export type RoomType = RecordVersion & {name:string;beds:string|null;capacity:number;rate:string;advance:string|null;child_policy?:ChildPolicy|null;photos:{path:string;url:string|null}[]}
 export type Unit = RecordVersion & {number:string;floor:string;type_id:string;active:boolean}
 export type Dish = RecordVersion & {name:string;code:string;category:string|null;price:string;active:boolean}
 export type Stock = {property_id:string;name:string;types:RoomType[];rooms:Unit[];meals:Dish[]}

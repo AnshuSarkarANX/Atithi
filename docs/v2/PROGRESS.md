@@ -1,5 +1,7 @@
 # V2 progress
 
+Phase 17 search revision ready for review. Shared guest picker, destination title, mobile drawer, direct room combinations, and configurable child pricing. 72 Node tests and local Chrome passed at 375 and 1280 px. 22 disposable SQL suites passed twice, with a final shutdown stall. Linked baseline remains blocked on missing sample rooms.
+
 Ask the hotel shows the booked hotel name. Simulated retry and inquiry submission passed at both widths. All 69 tests, typecheck, lint and build passed.
 
 My account navbar now shows Atithi for all roles. Production build and local browser checks passed.

@@ -1,5 +1,7 @@
 # Atithi
 
+Search revision requires migration `20261218000200_child_policies.sql` and updated marketplace, hotel-selection, reservations, property-rates and property-inventory Edge Functions before deploying the frontend. Configure optional child prices in the hotel Rooms and meals editor.
+
 The [V2 roadmap](docs/v2/IMPLEMENTATION_PLAN.md) tracks the transition to a hotel marketplace. Phase 02 adds a database migration and [disposable upgrade rehearsal](docs/v2/phases/02-database/HOW_TO_TEST.md). The V1 website continues to serve Moi Achhin. Apply the property migration before deploying the updated `foundation-status` function. No new application environment variables are required.
 
 Atithi is the reservation prototype for Moi Achhin Hotel & Lodging in Tenga, Arunachal Pradesh. Guests can search for a stay and browse room and meal prices. The development catalogue includes three sample rooms, four meal options and two private historical bookings.

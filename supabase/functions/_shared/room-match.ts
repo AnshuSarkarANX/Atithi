@@ -1,6 +1,7 @@
 export type Group = { adults:number; children:number[] }
 export type Party = Group & { rooms:number; split?:Group[] }
-export type Candidate = { unit:string; type:string; name:string; capacity:number; total:string; advance:string }
+export type ChildPolicy = { max_adults:number;max_children:number;max_total:number;included_adults:number;free_through:number;adult_from:number;infants_allowed:boolean;extra_adult:string;paid_child:string }
+export type Candidate = { unit:string; type:string; name:string; capacity:number; total:string; advance:string; nights?:number; policy?:ChildPolicy|null }
 type Choice = { cost:bigint; capacity:number; selected:Candidate[]; tie:string }
 
 export const scaled = (value:string) => {
@@ -19,6 +20,7 @@ function better(a:Choice,b?:Choice) {
 // Candidates are already filtered to a single property and the entire stay.
 // Sorting both sides by capacity makes exact group assignment a monotone match.
 export function matchRooms(candidates:Candidate[],party:Party) {
+  if(candidates.some(room=>room.policy)) return matchPricedRooms(candidates,party)
   const count=party.rooms
   const people=size(party)
   if(candidates.length<count) return null
@@ -77,4 +79,84 @@ export function alternativeCount(candidates:Candidate[],party:Party) {
     }
   }
   return null
+}
+
+export function priceGroup(room:Candidate,group:Group):bigint|null {
+  const people=size(group),policy=room.policy
+  if(people>room.capacity)return null
+  if(!policy)return scaled(room.total)
+  if(!policy.infants_allowed&&group.children.includes(0))return null
+  const adults=group.adults+group.children.filter(age=>age>=policy.adult_from).length
+  const children=group.children.length-(adults-group.adults)
+  if(adults>policy.max_adults||children>policy.max_children||people>policy.max_total)return null
+  const paid=group.children.filter(age=>age>policy.free_through&&age<policy.adult_from).length
+  return scaled(room.total)+BigInt(room.nights??1)*(BigInt(Math.max(0,adults-policy.included_adults))*scaled(policy.extra_adult)+BigInt(paid)*scaled(policy.paid_child))
+}
+
+function matchPricedRooms(candidates:Candidate[],party:Party) {
+  const ordered=[...candidates].sort((a,b)=>identity(a).localeCompare(identity(b)))
+  const distinct=new Map<string,number>()
+  const rooms=ordered.filter(room=>{
+    const n=distinct.get(room.type)??0
+    distinct.set(room.type,n+1)
+    return n<party.rooms
+  })
+  type Line={room:Candidate;group:Group;cost:bigint;index:number}
+  type Allocation={cost:bigint;lines:Line[]}
+  const memo=new Map<string,Allocation|null>()
+  const all=(1<<(party.split?.length??party.children.length))-1
+  const capacity=Array.from({length:rooms.length+1},()=>Array<number>(party.rooms+1).fill(0))
+  for(let start=rooms.length-1;start>=0;start--){
+    const room=rooms[start]
+    const seats=Math.min(room.capacity,room.policy?.max_total??room.capacity)
+    for(let count=1;count<=party.rooms;count++)
+      capacity[start][count]=Math.max(capacity[start+1][count],seats+capacity[start+1][count-1])
+  }
+  function solve(start:number,left:number,adults:number,mask:number):Allocation|null {
+    if(!left)return adults===0&&mask===0?{cost:0n,lines:[]}:null
+    if(rooms.length-start<left||adults<left)return null
+    const children=party.split?party.split.reduce((n,group,i)=>n+((mask&(1<<i))?group.children.length:0),0):
+      party.children.reduce((n,_,i)=>n+((mask&(1<<i))?1:0),0)
+    if(adults+children>capacity[start][left])return null
+    const key=[start,left,adults,mask].join(':')
+    if(memo.has(key))return memo.get(key)!
+    let best:Allocation|null=null
+    const room=rooms[start]
+    function consider(group:Group,nextMask:number,index:number) {
+      const cost=priceGroup(room,group)
+      if(cost===null)return
+      const tail=solve(start+1,left-1,adults-group.adults,nextMask)
+      if(tail&&(!best||cost+tail.cost<best.cost))best={cost:cost+tail.cost,lines:[{room,group,cost,index},...tail.lines]}
+    }
+    if(party.split){
+      for(let i=0;i<party.split.length;i++)if(mask&(1<<i))consider(party.split[i],mask^(1<<i),i)
+    }else{
+      const seen=new Set<string>()
+      for(let subset=mask;;subset=(subset-1)&mask){
+        const children=party.children.filter((_,i)=>subset&(1<<i))
+        const signature=[...children].sort((a,b)=>a-b).join(',')
+        if(!seen.has(signature)){
+          seen.add(signature)
+          for(let n=1;n<=Math.min(adults-left+1,room.capacity-children.length);n++)
+            consider({adults:n,children},mask^subset,party.rooms-left)
+        }
+        if(!subset)break
+      }
+    }
+    if(rooms.length-start>left){
+      const skipped=solve(start+1,left,adults,mask)
+      if(skipped&&(!best||skipped.cost<(best as Allocation).cost))best=skipped
+    }
+    memo.set(key,best)
+    return best
+  }
+  const result=solve(0,party.rooms,party.adults,all)
+  if(!result)return null
+  let advance=0n
+  const output=result.lines.map(({room,group,cost,index})=>{
+    const deposit=(cost*scaled(room.advance)+5000n)/10000n
+    advance+=deposit
+    return {index,type:room.type,name:room.name,capacity:room.capacity,total:decimal(cost),advance:decimal(deposit),...group}
+  }).sort((a,b)=>a.index-b.index)
+  return {rooms:output,total:decimal(result.cost),advance:decimal(advance)}
 }

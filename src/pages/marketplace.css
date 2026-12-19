@@ -80,3 +80,47 @@
   .market-fields { grid-template-columns: minmax(13rem,2fr) 10.5rem 10.5rem minmax(12rem,1.5fr) 7rem; }
   .market-fields .destination, .market-fields .party { grid-column: auto; }
 }
+.search-title { display:flex; align-items:center; gap:1.25rem; margin:1.6rem 0 1rem; }
+.marketplace .guest-main .search-title h1 { font:600 1.1rem/1.2 var(--display); margin:0; flex:none; }
+.destination-title { min-width:0; flex:1; }
+.destination-title strong,.destination-title small { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.destination-title strong { font:500 clamp(1.6rem,3vw,2.8rem)/1.15 var(--display); }
+.destination-title small { color:#566a5b; font-size:.83rem; }
+.search-title a { flex:none; font-size:.9rem; text-decoration:underline; text-underline-offset:.2em; }
+.search-dates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; grid-column:1/-1; }
+.marketplace .search-fields { grid-template-columns:minmax(0,1fr) minmax(0,auto); }
+.marketplace .search-fields .party { grid-column:auto; }
+.marketplace .search-fields > button { grid-column:auto; }
+.guest-stepper { display:flex; align-items:center; justify-content:space-between; gap:1rem; max-width:28rem; margin:.55rem 0; font-weight:600; }
+.step-controls { display:flex; align-items:center; gap:.65rem; }
+.step-controls output { min-width:2.1rem; text-align:center; font-variant-numeric:tabular-nums; }
+.marketplace .guest-main .step-controls button { margin:0; width:2.75rem; height:2.75rem; padding:0; user-select:none; -webkit-user-select:none; touch-action:none; font-size:1.25rem; border:1px solid var(--line); background:#fffaf1; color:var(--ink); }
+.marketplace .guest-main .step-controls button:hover:not(:disabled) { background:#e0ebdb; }
+.child-ages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; max-width:28rem; }
+.filter-drawer { position:fixed; inset:0 0 0 auto; margin:0; width:min(23rem,92vw); height:100dvh; max-height:none; max-width:none; padding:0; border:0; background:#fffaf1; color:var(--ink); animation:filter-enter .2s ease-out; }
+.filter-drawer::backdrop { background:#123a2866; }
+.filter-content { height:100%; padding:1rem; display:flex; flex-direction:column; overflow:auto; }
+.filter-content header { display:flex; justify-content:space-between; align-items:center; gap:.75rem; margin-bottom:1rem; }
+.filter-content form { flex:1; display:flex; flex-direction:column; gap:.65rem; }
+.filter-actions { display:flex; gap:.6rem; align-items:center; }
+.filter-drawer .filter-actions { position:sticky; bottom:0; background:#fffaf1; margin-top:auto; padding:1rem 0; border-top:1px solid var(--line); }
+.filter-drawer .filter-actions button:first-child { flex:1; }
+.marketplace .room-combination { font-weight:600; color:var(--ink); }
+@keyframes filter-enter { from { transform:translateX(100%); } to { transform:translateX(0); } }
+@media(prefers-reduced-motion:reduce) { .filter-drawer { animation:none; } }
+@media(max-width:57.99rem) { .desktop-filters { display:none; } .mobile-filters { justify-self:start; } }
+@media(min-width:58rem) { .marketplace .mobile-filters { display:none; } .marketplace .search-fields { grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) 7rem; } .search-fields .search-dates { grid-column:auto; } }
+@media(min-width:44rem) { .market-fields:not(.search-fields) .search-dates { grid-column:span 2; } }
+@media(min-width:68rem) { .market-fields:not(.search-fields) { grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1.4fr) 7rem; } .market-fields:not(.search-fields) .search-dates { grid-column:auto; } }
+@media(max-width:43.99rem) {
+ .search-title { gap:.55rem; margin:1rem 0; }
+ .marketplace .guest-main .search-title h1 { font-size:.95rem; }
+ .search-title .title-in { display:none; }
+ .destination-title strong { font-size:1.2rem; }
+ .destination-title small { font-size:.72rem; }
+ .search-title a { font-size:.75rem; max-width:5rem; line-height:1.15; }
+ .marketplace .search-fields .search-dates label>span,.marketplace .search-fields .party>span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+ .marketplace .search-fields .search-dates input,.marketplace .search-fields .party button { margin-top:0; }
+ .marketplace .search-fields .party button { font-size:.92rem; padding-inline:.5rem; }
+ .marketplace .search-fields { gap:.55rem; }
+}

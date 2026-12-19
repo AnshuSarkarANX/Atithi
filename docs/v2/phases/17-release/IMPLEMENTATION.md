@@ -1,5 +1,7 @@
 # Phase 17 · Integration and release review · implementation
 
+Search revision. Shared three stepper picker replaces editable room splits on home and results. Results show destination, compact dates, combination labels and a single See rooms action. Modal mobile filters retain desktop form behavior. Search uses a JSON array of child ages. Room types support optional age-based pricing and occupancy policies, editable by authorized owners and managers. Migration 20261218000200 adds policy validation and server-side quote pricing. Search, selection and checkout calculate the same group supplement. Old room types retain legacy capacity and prices until configured.
+
 Ask the hotel now retrieves the signed-in guest’s booking by ID and displays the same hotel name as My bookings. The reference still links the draft and submitted question to the reservation.
 
 18 December 2026 · Phase 17 authorized after acceptance of Phase 16.

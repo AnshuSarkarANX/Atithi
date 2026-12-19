@@ -55,7 +55,12 @@ export default function PropertyInventory({session,propertyId}:{session:Session;
     const item=drafts[kind]
     const body:Record<string,unknown>={kind,...Object.fromEntries(form)}
     if(item) Object.assign(body,{id:item.id,version:item.version})
-    if(kind==='type') body.advance=body.advance || null
+    if(kind==='type') {
+      body.advance=body.advance || null
+      const keys=['max_adults','max_children','max_total','included_adults','free_through','adult_from','extra_adult','paid_child','infants_allowed']
+      body.child_policy=form.has('child_policy_enabled')?Object.fromEntries(keys.map(key=>[key,key==='infants_allowed'?form.has(key):['extra_adult','paid_child'].includes(key)?String(form.get(key)):Number(form.get(key))])):null
+      for(const key of [...keys,'child_policy_enabled'])delete body[key]
+    }
     else body.active=form.has('active')
     if(kind==='room') body.numbers=item?[body.numbers]:String(body.numbers).split(/[,\n]/).map(s=>s.trim()).filter(Boolean)
     save.mutate({kind,body})
@@ -74,6 +79,21 @@ export default function PropertyInventory({session,propertyId}:{session:Session;
             <label>Maximum guests<input required inputMode="numeric" name="capacity" defaultValue={type?.capacity}/></label>
             <label>Nightly rate including tax (₹)<input required inputMode="decimal" name="rate" defaultValue={type?.rate}/></label>
             <label>Advance (%)<input inputMode="decimal" name="advance" defaultValue={type?type.advance??'':'0'}/></label>
+            <details className="child-policy" open={!!type?.child_policy}><summary>Child pricing and occupancy</summary>
+              <label><input type="checkbox" name="child_policy_enabled" defaultChecked={!!type?.child_policy}/> Enable age-based pricing</label>
+              <div className="stock-fields">
+                <label>Maximum adults<input name="max_adults" type="number" min="1" defaultValue={type?.child_policy?.max_adults??type?.capacity??2}/></label>
+                <label>Maximum children<input name="max_children" type="number" min="0" defaultValue={type?.child_policy?.max_children??type?.capacity??2}/></label>
+                <label>Maximum total guests<input name="max_total" type="number" min="1" defaultValue={type?.child_policy?.max_total??type?.capacity??2}/></label>
+                <label>Adults included in base rate<input name="included_adults" type="number" min="1" defaultValue={type?.child_policy?.included_adults??1}/></label>
+                <label>Free children through age<input name="free_through" type="number" min="-1" max="17" defaultValue={type?.child_policy?.free_through??5}/></label>
+                <label>Adult pricing from age<input name="adult_from" type="number" min="0" max="18" defaultValue={type?.child_policy?.adult_from??12}/></label>
+                <label>Extra adult per night (₹)<input name="extra_adult" type="number" min="0" step=".01" defaultValue={type?.child_policy?.extra_adult??'0.00'}/></label>
+                <label>Paid child per night (₹)<input name="paid_child" type="number" min="0" step=".01" defaultValue={type?.child_policy?.paid_child??'0.00'}/></label>
+              </div>
+              <label><input type="checkbox" name="infants_allowed" defaultChecked={type?.child_policy?.infants_allowed??true}/> Allow infants under 1</label>
+              <p>Free children use existing bedding. Ages between the free and adult bands pay the child rate for an extra bed. All guests count toward maximum total.</p>
+            </details>
             <p>Enter 0 for no deposit. Leave blank to disable advance booking. Changes apply to all rooms of this type.</p>
           </>}
           {kind==='room' && <>

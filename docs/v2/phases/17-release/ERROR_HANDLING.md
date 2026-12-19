@@ -1,5 +1,9 @@
 # Phase 17 · Integration and release review · error handling
 
+Search revision. First disposable rehearsal omitted the new migration in its upgrade-only list and hit Windows EBUSY cleanup. Added migration to the upgrade list and replayed successfully. Initial browser assertion inspected the search card heading before navigation completed. Retest waited for property editor and passed both widths. Missing child ages prevent submission. Failed policy capacity or availability rejects the estimate and quote. Existing bookings use their saved snapshots.
+
+Expanded SQL quote fixture initially had a mismatched dollar-quote terminator. Corrected and reran. All assertions passed, but the final runner stalled after PostgreSQL shutdown and was stopped. Visual review found inherited oversized headings, corrected and confirmed at both viewport sizes.
+
 Ask the hotel shows “Your booking” until the hotel name is available. Failed lookups offer Retry without clearing the question or displaying the booking ID.
 
 Account revision. First browser check timed out loading the local dev server. Retested with a dedicated production preview and mocked sessions. Sign-out failures retain the session and offer retry through the same button.

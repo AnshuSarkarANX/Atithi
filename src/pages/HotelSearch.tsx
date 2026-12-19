@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { directory, type Suggestion } from '@/api/marketplace'
@@ -15,15 +15,38 @@ export function rememberHotel(slug:string) {
   try {localStorage.setItem(recentKey,JSON.stringify([slug,...recentHotels().filter(s=>s!==slug)].slice(0,5)))}
   catch { /* Search still works without device history. */ }
 }
-type Group={adults:string;ages:string}
-function initialGroups(params:URLSearchParams):Group[] {
-  try {
-    const split=JSON.parse(params.get('split')??'null')
-    if(Array.isArray(split)&&split.length) return split.map(g=>({adults:String(g.adults),ages:g.children.join(', ')}))
-  } catch { /* Invalid shared links remain editable. */ }
-  return [{adults:params.get('adults')??'2',ages:params.get('ages')??''}]
+const MAX_ADULTS=30, MAX_CHILDREN=10, MAX_ROOMS=9
+function initialNumber(value:string|null,fallback:number,max:number) {
+  const parsed=Number(value??fallback)
+  return Number.isInteger(parsed)?Math.max(1,Math.min(max,parsed)):fallback
 }
-
+function Stepper({label,value,min,max,change}:{label:string;value:number;min:number;max:number;change:(delta:number)=>void}) {
+  const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
+  const latest=useRef({value,min,max,change})
+  useEffect(()=>{latest.current={value,min,max,change}},[value,min,max,change])
+  const stop=()=>clearTimeout(timer.current)
+  useEffect(()=>()=>clearTimeout(timer.current),[])
+  function start(delta:number) {
+    stop()
+    change(delta)
+    function repeat() {
+      const current=latest.current
+      if(delta<0?current.value<=current.min:current.value>=current.max)return
+      current.change(delta)
+      timer.current=setTimeout(repeat,120)
+    }
+    timer.current=setTimeout(repeat,400)
+  }
+  return <div className="guest-stepper"><span>{label}</span><div className="step-controls">
+    {[-1,1].map(delta=><span key={delta} style={{display:'contents'}}>
+      {delta===1&&<output aria-label={label}>{value}</output>}
+      <button type="button" aria-label={(delta===1?'Increase ':'Decrease ')+label.toLowerCase()}
+        disabled={delta===1?value>=max:value<=min} onPointerDown={e=>{if(e.button===0){e.preventDefault();start(delta)}}}
+        onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={e=>e.preventDefault()}
+        onClick={e=>{if(e.detail===0)change(delta)}}>{delta===1?'+':'−'}</button>
+    </span>)}
+  </div></div>
+}
 export default function HotelSearch({params,home}:{params:URLSearchParams;home:boolean}) {
   const navigate=useNavigate()
   const today=propertyToday()
@@ -35,14 +58,13 @@ export default function HotelSearch({params,home}:{params:URLSearchParams;home:b
   const [open,setOpen]=useState(false)
   const [active,setActive]=useState(-1)
   const [expanded,setExpanded]=useState(false)
-  const [groups,setGroups]=useState(()=>initialGroups(params))
-  const [manual,setManual]=useState(params.has('split'))
-  const [rooms,setRooms]=useState(params.get('rooms')??'1')
+  const [adults,setAdults]=useState(()=>initialNumber(params.get('adults'),2,MAX_ADULTS))
+  const [count,setCount]=useState(()=>Math.min(adults,initialNumber(params.get('rooms'),1,MAX_ROOMS)))
+  const [ages,setAges]=useState<string[]>(()=> (params.get('ages')?.split(',')??[]).slice(0,MAX_CHILDREN).map(a=>/^\d{1,2}$/.test(a)&&Number(a)<=17?a:''))
+  const children=ages.length
+  const agesReady=ages.every(a=>a!=='')
   const [error,setError]=useState('')
   const [recent]=useState(recentHotels)
-  const adults=groups.reduce((sum,g)=>sum+Number(g.adults),0)
-  const count=manual?groups.length:Number(rooms)
-  const children=groups.reduce((sum,g)=>sum+(g.ages.trim()?g.ages.split(',').length:0),0)
   const popular=useQuery({queryKey:['places',recent],queryFn:({signal})=>directory('',recent,signal),retry:false,enabled:home||open})
   useEffect(()=>{
     const id=setTimeout(()=>setTerm(q.trim()),220)
@@ -52,25 +74,17 @@ export default function HotelSearch({params,home}:{params:URLSearchParams;home:b
   const list=term?matches:popular
   const options=term===q.trim()?list.data?.suggestions??[]:[]
   function choose(option:Suggestion) {
-    setQ(option.slug?option.name:option.label)
+    setQ(option.label)
     setHotel(option.slug)
     setOpen(false)
     setActive(-1)
     setError('')
   }
-  function update(i:number,fields:Partial<Group>) {
-    setGroups(prev=>prev.map((g,n)=>n===i?{...g,...fields}:g))
-  }
   function submit(e:FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if(!q.trim()) return setError('Enter a city, locality or hotel.')
     if(arrival<today||departure<=arrival) return setError('Choose a future checkout after check-in.')
-    const split=groups.map(g=>({adults:Number(g.adults),children:g.ages.trim()?g.ages.split(',').map(v=>/^\d{1,2}$/.test(v.trim())?Number(v):-1):[]}))
-    if(!Number.isSafeInteger(count)||count<1||adults<count||split.some(g=>!Number.isSafeInteger(g.adults)||g.adults<1||
-      g.children.some(age=>age<0||age>17))) {
-      setExpanded(true)
-      return setError('Each room needs at least one adult. Enter child ages from 0 to 17, separated by commas.')
-    }
+    if(!agesReady){setExpanded(true);return setError('Choose an age for every child.')}
     const next=new URLSearchParams({q:q.trim(),check_in:arrival,check_out:departure,adults:String(adults),rooms:String(count)})
     if(!home&&q.trim()===params.get('q')) {
       for(const key of ['min','max','kind','wifi','ac','parking','restaurant','breakfast','free','instant','sort']) {
@@ -78,16 +92,15 @@ export default function HotelSearch({params,home}:{params:URLSearchParams;home:b
       }
     }
     if(hotel) next.set('hotel',hotel)
-    if(children) next.set('ages',split.flatMap(g=>g.children).join(','))
-    if(manual) next.set('split',JSON.stringify(split))
+    if(children) next.set('ages',ages.join(','))
     setExpanded(false)
     setError('')
     navigate('/search?'+next)
   }
   return <section className="guest-search-section" aria-label="Search hotels">
     <form onSubmit={submit}>
-      <div className="market-fields">
-        <div className="destination" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false)}}>
+      <div className={"market-fields"+(home?"":" search-fields")}>
+        {home&&<div className="destination" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false)}}>
           <label htmlFor="destination">Destination</label>
           <input id="destination" placeholder="City, locality or hotel" type="search" required autoComplete="off" maxLength={500} title={q}
             role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="destinations"
@@ -111,39 +124,31 @@ export default function HotelSearch({params,home}:{params:URLSearchParams;home:b
               {option.slug&&<small>Hotel</small>}</div>)}
             {!options.length&&<p>{list.isError?'Suggestions unavailable. Search by name.':list.isFetching||term!==q.trim()?'Looking up places…':'No suggestions. Try searching by name.'}</p>}
           </div>}
-        </div>
-        <label>Check-in<input type="date" required min={today} value={arrival} onChange={e=>{
+        </div>}
+        <div className="search-dates" role="group" aria-label="Check-in – Check-out"><label><span>Check-in</span><input type="date" required min={today} value={arrival} onChange={e=>{
           setArrival(e.target.value)
           if(departure<=e.target.value) setDeparture(nextDay(e.target.value))
         }}/></label>
-        <label>Check-out<input type="date" required min={nextDay(arrival)} value={departure} onChange={e=>setDeparture(e.target.value)}/></label>
-        <div className="party"><span>Guests and rooms</span>
-          <button type="button" aria-expanded={expanded} aria-controls="party-fields" onClick={()=>setExpanded(!expanded)}>
+        <label><span>Check-out</span><input type="date" required min={nextDay(arrival)} value={departure} onChange={e=>setDeparture(e.target.value)}/></label></div>
+        <div className="party"><span>Guests &amp; rooms</span>
+          <button type="button" aria-label="Guests & rooms" aria-expanded={expanded} aria-controls="party-fields" onClick={()=>setExpanded(!expanded)}>
             {adults} adult{adults===1?'':'s'}{children?' · '+children+' child'+(children===1?'':'ren'):''} · {count} room{count===1?'':'s'}</button></div>
-        <button type="submit">Search</button>
+        <button type="submit" disabled={!agesReady}>Search</button>
       </div>
       {expanded&&<div className="party-fields" id="party-fields">
-        <label className="check"><input type="checkbox" checked={manual} onChange={e=>{
-          if(e.target.checked) {
-            const n=Number(rooms)
-            if(!Number.isSafeInteger(n)||n<1||n>adults) return setError('Enter at least one adult per room before splitting guests.')
-            if(n>100) return setError('For more than 100 rooms, use automatic allocation.')
-            setGroups(Array.from({length:n},(_,i)=>({adults:String(Math.floor(adults/n)+(i<adults%n?1:0)),ages:i?'':groups[0].ages})))
-          } else {
-            setRooms(String(groups.length))
-            setGroups([{adults:String(adults),ages:groups.map(g=>g.ages).filter(Boolean).join(',')}])
-          }
-          setError('')
-          setManual(e.target.checked)
-        }}/>Specify guests per room</label>
-        {groups.map((group,i)=><div className="party-row" key={i}>
-          <label>{manual?'Room '+(i+1)+' · Adults':'Adults'}<input type="number" min={1} required value={group.adults} onChange={e=>update(i,{adults:e.target.value})}/></label>
-          {!manual&&<label>Rooms<input type="number" required min={1} value={rooms} onChange={e=>setRooms(e.target.value)}/></label>}
-          <label>Child ages (optional)<input placeholder="e.g. 4, 10" value={group.ages} onChange={e=>update(i,{ages:e.target.value})}/></label>
-        </div>)}
-        {manual&&<><button type="button" onClick={()=>setGroups([...groups,{adults:'1',ages:''}])}>Add room</button>
-          {groups.length>1&&<button type="button" onClick={()=>setGroups(groups.slice(0,-1))}>Remove last room</button>}</>}
-        <button type="button" onClick={()=>setExpanded(false)}>Done</button>
+        <Stepper label="Adults" value={adults} min={1} max={MAX_ADULTS} change={delta=>{
+          const next=Math.max(1,Math.min(MAX_ADULTS,adults+delta));setAdults(next);setCount(Math.min(count,next))
+        }}/>
+        <Stepper label="Children" value={children} min={0} max={MAX_CHILDREN} change={delta=>setAges(previous=>
+          delta>0&&previous.length<MAX_CHILDREN?[...previous,'']:delta<0?previous.slice(0,-1):previous)}/>
+        <div className="child-ages">{ages.map((age,i)=><label key={i}>Age of child {i+1}
+          <select value={age} required onChange={e=>setAges(previous=>previous.map((a,j)=>i===j?e.target.value:a))}>
+            <option value="">Select age</option><option value="0">Under 1</option>
+            {Array.from({length:17},(_,n)=><option key={n+1} value={n+1}>{n+1}</option>)}
+          </select></label>)}</div>
+        <Stepper label="Rooms" value={count} min={1} max={Math.min(adults,MAX_ROOMS)} change={delta=>setCount(previous=>Math.max(1,Math.min(adults,MAX_ROOMS,previous+delta)))}/>
+        {!agesReady&&<p role="status">Select an age for every child to search.</p>}
+        <button type="button" disabled={!agesReady} onClick={()=>setExpanded(false)}>Done</button>
       </div>}
       {error&&<p role="alert">{error}</p>}
     </form>

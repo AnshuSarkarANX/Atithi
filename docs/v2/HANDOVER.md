@@ -1,5 +1,7 @@
 # Session handover · 18 December 2026
 
+Phase 17 search revision ready for review. Apply migration 20261218000200 after operations and redeploy marketplace, hotel-selection, reservations, property-rates and property-inventory before Vercel deployment. Child pricing is optional per room type. Local tests passed and 375/1280 px browser evidence verified. Linked db:test still misses baseline fixtures. Hosted deployment and user acceptance pending.
+
 Ask the hotel heading uses the booked hotel name. Local verification complete. No hosted changes.
 
 My account navbar branding updated to Atithi. Verified locally on mobile and desktop. Deployment pending.

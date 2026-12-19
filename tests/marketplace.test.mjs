@@ -35,15 +35,15 @@ test('full stay bounds, amenities, confirmation, property and cancellation filte
   assert.equal((await read([{...listing,confirmation:'approval'}],{instant:'1'})).total,0)
   assert.equal((await read([{...listing,deadline:'2000-01-01'}],{free:'1'})).total,0)
 })
-test('alternatives stay separate and respect capacity and budget',async()=>{
+test('valid combinations appear in search results and respect budget',async()=>{
   const doubles={...listing,candidates:['u1','u2','u3'].map(id=>candidate(id,2,'1000.00'))}
   const result=await read([doubles])
-  assert.equal(result.total,0)
-  assert.equal(result.alternatives[0].offer.rooms.length,3)
-  assert.equal((await read([doubles,other])).alternatives.length,0)
-  assert.equal((await read([doubles],{max:'2999'})).alternatives.length,0)
+  assert.equal(result.total,1)
+  assert.equal(result.hotels[0].offer.rooms.length,3)
+  assert.equal((await read([doubles,other])).total,2)
+  assert.equal((await read([doubles],{max:'2999'})).total,0)
   const split=JSON.stringify([{adults:4,children:[]},{adults:1,children:[]}])
-  assert.equal((await read([listing],{split})).alternatives.length,1)
+  assert.equal((await read([listing],{split})).total,1)
 })
 test('invalid links and conflicting parameters fail closed',async()=>{
   for(const extra of [{q:''},{sort:'unknown'},{rooms:'6'},{ages:'18'},{split:'broken'},{min:'10',max:'5'},{caller_id:'test'},{page:'0'}]){
@@ -61,4 +61,24 @@ test('price sorting precedes pagination and missing image service preserves offe
   assert.equal(data.hotels.length,2)
   assert.equal(data.hotels[0].slug,'lodge-10')
   assert.equal(data.hotels[0].photo,null)
+})
+
+test('ten adults receive a room combination without changing the search count',async()=>{
+  const big={...listing,candidates:Array.from({length:5},(_,i)=>candidate('u'+i,2,'1000.00'))}
+  const result=await read([big],{adults:'10',rooms:'1'})
+  assert.equal(result.total,1)
+  assert.equal(result.hotels[0].offer.rooms.length,5)
+  assert.equal(result.hotels[0].offer.total,'5000.00')
+})
+test('age policy counts infants, extra adults and paid children and prices each assigned room',async()=>{
+  const policy={max_adults:3,max_children:2,max_total:4,included_adults:1,free_through:5,adult_from:12,infants_allowed:true,extra_adult:'250.00',paid_child:'100.00'}
+  const room={...candidate('u',4,'1000.00'),nights:2,policy}
+  const hotel={...listing,candidates:[room]}
+  const values={adults:'1',rooms:'1',children_ages:'[0,7,12]'}
+  const result=await read([hotel],values)
+  assert.equal(result.hotels[0].offer.total,'1700.00')
+  assert.equal(result.hotels[0].offer.advance,'425.00')
+  assert.equal((await read([{...hotel,candidates:[{...room,policy:{...policy,infants_allowed:false}}]}],values)).total,0)
+  assert.equal((await read([{...hotel,candidates:[{...room,policy:{...policy,max_children:1}}]}],values)).total,0)
+  assert.equal((await read([{...hotel,candidates:[{...room,policy:{...policy,max_adults:1}}]}],values)).total,0)
 })

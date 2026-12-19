@@ -49,3 +49,17 @@ test('paused hotel exposes its state only and rejects selection refresh',async()
   assert.deepEqual(await (await closed(new Request(path))).json(),{status:'paused'})
   assert.equal((await closed(new Request(path,{method:'POST'}))).status,409)
 })
+test('selection preserves requested room type and prices age charges plus selected meals',async()=>{
+  const policy={max_adults:3,max_children:2,max_total:4,included_adults:1,free_through:5,adult_from:12,infants_allowed:true,extra_adult:'250.00',paid_child:'100.00'}
+  const family={...room('Family',4,'1000.00'),policy,nights:2}
+  const run=selectionHandler({load:async()=>({...listing,candidates:[family,room('Other',4,'900.00')]}),sign:async()=>new Map()})
+  const group={adults:1,children:[0,7,12]}
+  const url=path.replace('adults=5&rooms=2','adults=1&rooms=1')+'&ages=0,7,12&split='+encodeURIComponent(JSON.stringify([group]))+'&room_types='+encodeURIComponent(JSON.stringify(['Family']))
+  const data=await (await run(new Request(url))).json()
+  assert.equal(data.choices[0].type,'Family')
+  const response=await run(new Request(url,{method:'POST',body:JSON.stringify({choices:[{...group,type:'Family',plan:{daily:{toast:1}}}]})}))
+  assert.equal(response.status,200)
+  const estimate=await response.json()
+  assert.equal(estimate.total,'1780.00')
+  assert.equal(estimate.advance,'445.00')
+})

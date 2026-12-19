@@ -1,5 +1,7 @@
 # Phase 17 · Integration and release review · how to test
 
+Search revision. Use 375px and 1280px. Choose a long destination with a district and state, hold the Adults increase button to reach 10, add a child and ensure Search and Done require an age. Choose Under 1 and search for one room. Verify a valid multi-room combination appears as a normal result, with the hotel link opening that precise combination. Return to results and ensure original room count and age remain. Verify mobile Filters backdrop, Apply, Clear and Close, and desktop sidebar. In the property inventory, enable child pricing for a test room type with free through 5, adult from 12, paid child ₹100 and extra adult ₹250 per night. One adult, ages 0, 7 and 12, two nights at ₹500/night with one adult included should cost ₹1,700. Reject infants when disabled and verify capacity limits, then add meals and review the server quote.
+
 From My bookings, choose Ask the hotel. Verify the heading matches the hotel name without a booking ID. Simulate a failed reservation lookup, type a question, restore connectivity and retry. Verify the draft remains and the inquiry references the selected booking.
 
 Account revision. As guest and owner, verify My account has one Notifications link and one Sign out button. Check bookings, My hotels and alerts have no sign-out action. Open /account/notifications and /account/notifications/history and verify current unread and read views respectively. Sign out from My account and check Continue with Google returns.

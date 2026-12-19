@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { selection, type Choice, type Hotel } from '@/api/selection'
 import { rememberHotel } from './HotelSearch'
@@ -166,6 +166,9 @@ function StayEditor({hotel,search,refresh}:{hotel:Hotel;search:string;refresh:()
 export default function HotelPage() {
   const {slug=''}=useParams()
   const [params]=useSearchParams()
+  const location=useLocation()
+  const resultsSearch=typeof location.state?.resultsSearch==='string'?location.state.resultsSearch:
+    new URLSearchParams([...params].filter(([key])=>key!=='room_types')).toString()
   const query=new URLSearchParams(params)
   if(!query.has('q')) query.set('q',slug)
   if(!query.has('check_in')&&!query.has('check_out')) {
@@ -184,7 +187,7 @@ export default function HotelPage() {
     <header className="guest-nav"><Link className="guest-brand" to="/">Atithi</Link>
       <Link to="/account">My account</Link></header>
     <main className="guest-main">
-      <Link className="hotel-back" to={params.has('q')?'/search?'+params:'/'}>{params.has('q')?'Back to results':'Back to search'}</Link>
+      <Link className="hotel-back" to={params.has('q')?'/search?'+resultsSearch:'/'}>{params.has('q')?'Back to results':'Back to search'}</Link>
       {data.isPending&&<p role="status">Checking availability…</p>}
       {data.isError&&<p role="alert">{data.error.message} <button onClick={()=>void data.refetch()}>Retry</button></p>}
       {hotel?.status==='paused'&&<p role="status">Online bookings are temporarily paused for this hotel.</p>}

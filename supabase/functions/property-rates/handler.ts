@@ -20,6 +20,8 @@ export function parseParty(value:unknown):Party {
   if(!object(value)||!count(value.rooms)||Object.keys(value).some(k=>!['rooms','adults','children','split'].includes(k)))
     throw invalid('Enter a whole room count.')
   const party=group(value)
+  if(party.adults>30||party.children.length>10||value.rooms>9)
+    throw invalid('Search supports up to 30 adults, 10 children and 9 rooms.')
   if(party.adults<value.rooms) throw invalid('Include at least one adult per room.')
   if(value.split===undefined) return {...party,rooms:value.rooms}
   if(!Array.isArray(value.split)||value.split.length!==value.rooms) throw invalid('Enter one group for each room.')

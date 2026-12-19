@@ -2,6 +2,10 @@
 
 | ID | Scenario | Observed | Result |
 |---|---|---|---|
+| 17-13 | Search title long destination, date layout, 10 adults, Under 1, combination and handoff | 375 and 1280 px. Hold repeated, missing age blocked Search, API received [0], four-room result preloaded and original search count restored | Chrome preview pass |
+| 17-14 | Mobile filters and desktop sidebar | Modal locked body scroll and Apply updated query. Desktop sidebar remained visible. Visual check passed after title size correction | Chrome pass |
+| 17-15 | Child policy and room estimates | Free infant, paid child, adult-priced child, infant restriction and capacity limits. ₹1,700 rooms, ₹80 meals, ₹1,780 estimate, ₹445 advance | Automated pass |
+| 17-16 | Database checkout and migration | ₹1,700 server quote, ₹425 advance. All 22 SQL suites passed twice and concurrency checks passed. Final runner stalled after assertions | Disposable assertions pass |
 | 17-12 | Ask the hotel from a booking, simulate 503 and retry | Hotel name displayed, ID absent from page text, draft retained, correct reference submitted | Mocked Chrome pass at 390 and 1280 px |
 | 17-11 | Open My account as guest and owner, then sign out | Navbar reads Atithi before and after sign-out at 390 and 1280 px | Local Chrome pass with simulated sessions |
 | 17-10 | Guest and owner at 390 and 1280 px | One personal badge with 3 unread, sign-out only on account, both old URLs redirect, sign-out restores Google button | Chrome pass with mocked sessions |

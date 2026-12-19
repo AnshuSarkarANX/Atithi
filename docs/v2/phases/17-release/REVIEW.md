@@ -2,6 +2,8 @@
 
 18 December 2026 · Phase 17 local review ready. **Release blocked.** User acceptance pending.
 
+Search revision ready for local review. 72 Node tests, lint, typecheck and build passed. Disposable migration replay passed 22 SQL suites twice, including child policy and server quote, and concurrency checks. Final database test runner stalled after assertions and was stopped after its PostgreSQL server exited. Chrome preview passed at 375 and 1280 px using synthetic bookings and actual local search and selection handlers. Linked db:lint exited zero with existing warnings. Linked db:test still lacks three baseline rooms. New migration and Edge Function changes await deployment.
+
 Account revision passed 69 tests, lint, typecheck and build with a 547.01 kB chunk warning. Local production preview passed guest and owner checks at 390 and 1280 px with simulated sessions. Database checks below predate this frontend revision.
 
 | Gate | Outcome |
