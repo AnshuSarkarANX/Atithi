@@ -1,5 +1,13 @@
 # Phase 17 · Integration and release review · implementation
 
+Homepage and results share one date-range control with a two-month calendar, compact stacked mobile view, selected-range states, keyboard day navigation, Done and Cancel. Existing guest and date dialogs share anchored placement and body scroll locking. Guest summaries use single-line ellipsis, with the full party description on the control.
+
+Form fields use a shared 1px green-grey focus outline with 1px offset, including guest and hotel workspace inputs, selects and textareas. Keyboard focus treatment for links and buttons remains visible.
+
+Consolidated all 15 application stylesheets into `src/styles`. Updated application imports, font asset paths and the shadcn stylesheet configuration. Import order and CSS declarations preserved.
+
+Hotel page revision. Search links open a new tab with a serialized return URL and room combination. HotelGallery uses Yet Another React Lightbox with thumbnails, keyboard and swipe navigation. Vite uses native responsive images and main-image fetch priority. HotelDates debounces availability and estimate queries, retains overlapping dated meals and daily plans, and commits dates and selected rooms only on confirmation. Guest assignments use age-specific controls and shared missing/excess count validation. Room-type totals are grouped. Home and results share a native anchored guest dialog with compact age selects. Destination is the results heading.
+
 Search revision. Shared three stepper picker replaces editable room splits on home and results. Results show destination, compact dates, combination labels and a single See rooms action. Modal mobile filters retain desktop form behavior. Search uses a JSON array of child ages. Room types support optional age-based pricing and occupancy policies, editable by authorized owners and managers. Migration 20261218000200 adds policy validation and server-side quote pricing. Search, selection and checkout calculate the same group supplement. Old room types retain legacy capacity and prices until configured.
 
 Ask the hotel now retrieves the signed-in guest’s booking by ID and displays the same hotel name as My bookings. The reference still links the draft and submitted question to the reservation.

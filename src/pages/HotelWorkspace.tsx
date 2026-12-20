@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Access,Period,Report } from '@/api/team'
 import { rupees } from './MealPicker'
-import './workspace.css'
+import '../styles/workspace.css'
 
 type Hotel = Access['hotels'][number]
 const roles = { owner:'Owner', manager:'Manager', receptionist:'Receptionist' }

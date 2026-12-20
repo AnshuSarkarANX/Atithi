@@ -29,7 +29,7 @@
 .stay-search input { display: block; margin-top: .4rem; padding: 0 clamp(.35rem, 1vw, 1rem); color: var(--ink); background: transparent; border: 1px solid #6e7c69; }
 .guest-site button { background: var(--ink); color: white; }
 .stay-search button { margin: 0; padding: .4rem; font: 500 clamp(1.1rem, 1.85vw, 1.9rem)/1.1 var(--display); }
-.guest-site :focus-visible { outline: 3px solid #976729; outline-offset: 3px; }
+.guest-site :focus-visible:not(:where(input, select, textarea)) { outline: 3px solid #976729; outline-offset: 3px; }
 .guest-inventory { margin-top: 2.5rem; max-width: 64rem; }
 .guest-inventory section + section { margin-top: 2.5rem; }
 .guest-inventory h2 { font-size: clamp(1.8rem, 3vw, 2.7rem); }

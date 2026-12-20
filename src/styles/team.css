@@ -17,7 +17,7 @@
 .team button:disabled { opacity: .6; cursor: wait; }
 .team button:enabled:hover { background: #28583f; color: white; }
 .team a { font-weight: 600; text-underline-offset: .2em; }
-.team :focus-visible { outline: 3px solid #976729; outline-offset: 3px; }
+.team :focus-visible:not(:where(input, select, textarea)) { outline: 3px solid #976729; outline-offset: 3px; }
 @media (max-width: 40rem) {
   .team-controls, .team-line label, .team-controls > * { width: 100%; }
   .team form label:first-child { flex-basis: 100%; }

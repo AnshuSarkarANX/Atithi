@@ -4,8 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Session } from '@supabase/supabase-js'
 import { toast } from 'sonner'
 import { registration, type Details, type Listing, type Policies } from '@/api/registration'
-import './team.css'
-import './registration.css'
+import '../styles/team.css'
+import '../styles/registration.css'
 
 const steps = ['Property', 'Location', 'Room and cover', 'Optional details', 'Review']
 const labels = {

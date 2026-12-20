@@ -1,5 +1,13 @@
 # V2 progress
 
+Search now uses a single date-range calendar on home and results. Long occupancy summaries truncate.
+
+Form field focus styling refined to a thin, muted green ring.
+
+All application stylesheets now live in `src/styles`. Imports and asset references updated.
+
+Phase 17 hotel page revision. New-tab result links, adaptive photo grid/lightbox, independent information sections, live date estimates, grouped room totals, child assignment and count errors. Homepage row and compact guest dialog verified at 375 and 1280 px. 73 Node tests passed; local release review pending.
+
 Phase 17 search revision ready for review. Shared guest picker, destination title, mobile drawer, direct room combinations, and configurable child pricing. 72 Node tests and local Chrome passed at 375 and 1280 px. 22 disposable SQL suites passed twice, with a final shutdown stall. Linked baseline remains blocked on missing sample rooms.
 
 Ask the hotel shows the booked hotel name. Simulated retry and inquiry submission passed at both widths. All 69 tests, typecheck, lint and build passed.

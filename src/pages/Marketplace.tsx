@@ -6,8 +6,8 @@ import { useAccountAccess } from '@/lib/useAccountAccess'
 import { useMobileMenu } from '@/lib/useMobileMenu'
 import { AlertLink } from './Messages'
 import HotelSearch, { rememberHotel } from './HotelSearch'
-import './guest.css'
-import './marketplace.css'
+import '../styles/guest.css'
+import '../styles/marketplace.css'
 
 const rupees=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'})
 const money=(value:string)=>rupees.format(Number(value))
@@ -24,6 +24,7 @@ function HotelCard({hotel,nights}:{hotel:Result;nights:number}) {
   next.set("split",JSON.stringify(offer.rooms.map(r=>({adults:r.adults,children:r.children}))))
   next.delete("page")
   next.set("room_types",JSON.stringify(offer.rooms.map(r=>r.type)))
+  next.set("return_search",params.toString())
   const combination=new Map<string,number>()
   for(const room of offer.rooms) combination.set(room.name,(combination.get(room.name)??0)+1)
   return <article className="market-hotel">
@@ -40,7 +41,7 @@ function HotelCard({hotel,nights}:{hotel:Result;nights:number}) {
     <div className="market-price">
       <p>{nights} night{nights===1?'':'s'} · {offer.rooms.length} room{offer.rooms.length===1?'':'s'}</p>
       <strong>{money(offer.total)}</strong><p>Includes tax</p><p>Advance {money(offer.advance)}</p>
-      <Link className="choose-hotel" to={'/hotels/'+hotel.slug+'?'+next} state={{resultsSearch:params.toString()}} onClick={()=>rememberHotel(hotel.slug)}>See rooms</Link>
+      <Link className="choose-hotel" to={'/hotels/'+hotel.slug+'?'+next} target="_blank" rel="noopener noreferrer" onClick={()=>rememberHotel(hotel.slug)}>See rooms</Link>
     </div>
   </article>
 }
@@ -138,7 +139,7 @@ export default function Marketplace({results=false}:{results?:boolean}) {
       </nav>
     </header>
     <main className="guest-main">
-      {results?<div className="search-title"><h1>Find a Stay<span className="title-in"> in</span></h1><div className="destination-title min-w-0"><strong className="truncate" title={place}>{place}</strong>{secondary&&<small className="truncate" title={secondary}>{secondary}</small>}</div><Link to="/">Change destination</Link></div>:<div className="guest-hero"><h1>Where in<br/><em>India?</em></h1></div>}
+      {results?<div className="search-title"><div className="destination-title min-w-0"><h1 className="truncate" title={place}>{place}</h1>{secondary&&<small className="truncate" title={secondary}>{secondary}</small>}</div><Link to="/">Change destination</Link></div>:<div className="guest-hero"><h1>Where in<br/><em>India?</em></h1></div>}
       <HotelSearch key={'form-'+params.toString()} params={params} home={!results}/>
       {results&&params.has('q')&&<SearchResults key={'results-'+params.toString()} params={params}/>}
     </main>

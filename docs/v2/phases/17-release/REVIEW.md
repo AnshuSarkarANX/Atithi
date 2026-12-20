@@ -2,6 +2,12 @@
 
 18 December 2026 · Phase 17 local review ready. **Release blocked.** User acceptance pending.
 
+Date-range revision passed 73 Node tests, lint, typecheck and build. Chrome checked cross-month selections and full occupancy summaries at 375, 1029 and 1280 px. Frontend deployment pending.
+
+Stylesheet consolidation passed 73 tests, lint, typecheck and build. Existing asset bundles emitted successfully.
+
+Hotel page revision ready for local review. 73 Node tests, lint, typecheck and production build passed. Synthetic Chrome verification at 375/1280 px passed new-tab navigation, gallery counts and keyboard navigation, guest assignment, recommended restore and server-priced date preview. Linked db:lint passed with existing warnings. Linked db:test still fails because three baseline room fixtures are absent. No new SQL migration in this revision; disposable database evidence from the search revision remains applicable. Frontend and updated Edge Functions await deployment.
+
 Search revision ready for local review. 72 Node tests, lint, typecheck and build passed. Disposable migration replay passed 22 SQL suites twice, including child policy and server quote, and concurrency checks. Final database test runner stalled after assertions and was stopped after its PostgreSQL server exited. Chrome preview passed at 375 and 1280 px using synthetic bookings and actual local search and selection handlers. Linked db:lint exited zero with existing warnings. Linked db:test still lacks three baseline rooms. New migration and Edge Function changes await deployment.
 
 Account revision passed 69 tests, lint, typecheck and build with a 547.01 kB chunk warning. Local production preview passed guest and owner checks at 390 and 1280 px with simulated sessions. Database checks below predate this frontend revision.

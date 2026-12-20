@@ -6,8 +6,8 @@ import { Toaster } from 'sonner'
 import { FoundationPage } from './pages/FoundationPage'
 import { AccountPage } from './pages/AccountPage'
 import { GuestPage } from './pages/GuestPage'
-import './index.css'
-import './pages/redesign.css'
+import './styles/index.css'
+import './styles/redesign.css'
 
 const client = new QueryClient()
 const Marketplace = lazy(()=>import('./pages/Marketplace'))

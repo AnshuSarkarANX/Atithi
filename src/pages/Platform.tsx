@@ -3,8 +3,8 @@ import type {Session} from '@supabase/supabase-js'
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {toast} from 'sonner'
 import {operations,type Overview,type Account} from '@/api/operations'
-import './team.css'
-import './operations.css'
+import '../styles/team.css'
+import '../styles/operations.css'
 
 const panels=['Listings','Accounts','Locations','Payments','Audit log']
 type Pending={op:string;title:string;args:Record<string,unknown>}

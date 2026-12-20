@@ -1,4 +1,23 @@
 export type Group = { adults:number; children:number[] }
+export function partyAssignmentMessages(party:Group,groups:Group[]) {
+  const adultDifference=party.adults-groups.reduce((sum,group)=>sum+group.adults,0)
+  const childDifference=new Map<number,number>()
+  for(const age of party.children)childDifference.set(age,(childDifference.get(age)??0)+1)
+  for(const age of groups.flatMap(group=>group.children))
+    childDifference.set(age,(childDifference.get(age)??0)-1)
+  function describe(adults:number,children:number) {
+    const labels=[]
+    if(adults)labels.push(adults+' adult'+(adults===1?'':'s'))
+    if(children)labels.push(children+' child'+(children===1?'':'ren'))
+    return labels.join(' and ')
+  }
+  const missing=[...childDifference.values()].reduce((sum,n)=>sum+Math.max(n,0),0)
+  const extra=[...childDifference.values()].reduce((sum,n)=>sum+Math.max(-n,0),0)
+  const result:string[]=[]
+  if(adultDifference>0||missing)result.push('You still need to fit '+describe(Math.max(adultDifference,0),missing)+'.')
+  if(adultDifference<0||extra)result.push('Too many guests assigned. Remove '+describe(Math.max(-adultDifference,0),extra)+'.')
+  return result
+}
 export type Party = Group & { rooms:number; split?:Group[] }
 export type ChildPolicy = { max_adults:number;max_children:number;max_total:number;included_adults:number;free_through:number;adult_from:number;infants_allowed:boolean;extra_adult:string;paid_child:string }
 export type Candidate = { unit:string; type:string; name:string; capacity:number; total:string; advance:string; nights?:number; policy?:ChildPolicy|null }

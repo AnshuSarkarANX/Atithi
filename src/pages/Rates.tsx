@@ -5,9 +5,9 @@ import type { Session } from '@supabase/supabase-js'
 import { toast } from 'sonner'
 import { rates, type Change, type Preview, type RuleKind } from '@/api/rates'
 import { InventoryDenied } from '@/api/propertyInventory'
-import './team.css'
-import './propertyInventory.css'
-import './rates.css'
+import '../styles/team.css'
+import '../styles/propertyInventory.css'
+import '../styles/rates.css'
 
 const actions={rate:'Nightly rate',closure:'Close room type',maintenance:'Room maintenance'}
 const currency=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'})

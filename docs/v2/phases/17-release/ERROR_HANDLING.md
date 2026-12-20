@@ -1,5 +1,7 @@
 # Phase 17 · Integration and release review · error handling
 
+Hotel page revision. A browser test initially moved an infant to an already full room. The actual selection handler rejected the estimate; confirmed the capacity error, restored the recommendation and retested live pricing. Desktop row check initially expected identical top pixels; measured controls were within one pixel and on the same row. Invalid or unavailable date previews block confirmation until a valid estimate or an explicit selection of the new recommendation. Cancelling leaves the previous stay intact.
+
 Search revision. First disposable rehearsal omitted the new migration in its upgrade-only list and hit Windows EBUSY cleanup. Added migration to the upgrade list and replayed successfully. Initial browser assertion inspected the search card heading before navigation completed. Retest waited for property editor and passed both widths. Missing child ages prevent submission. Failed policy capacity or availability rejects the estimate and quote. Existing bookings use their saved snapshots.
 
 Expanded SQL quote fixture initially had a mismatched dollar-quote terminator. Corrected and reran. All assertions passed, but the final runner stalled after PostgreSQL shutdown and was stopped. Visual review found inherited oversized headings, corrected and confirmed at both viewport sizes.

@@ -63,3 +63,15 @@ test('selection preserves requested room type and prices age charges plus select
   assert.equal(estimate.total,'1780.00')
   assert.equal(estimate.advance,'445.00')
 })
+test('room assignment errors identify missing and extra guests including unmatched ages',async()=>{
+  const url=path.replace('adults=5','adults=4')+'&ages=0,7'
+  const missing=await call([{...first,adults:2,children:[0]},second],url)
+  assert.equal(missing.status,400)
+  assert.match((await missing.json()).error,/still need to fit 1 adult and 1 child/i)
+  const extra=await call([{...first,adults:4,children:[0,7]},second],url)
+  assert.equal(extra.status,400)
+  assert.match((await extra.json()).error,/Remove 1 adult/i)
+  const wrongAge=await call([{...first,adults:3,children:[0,8]},second],url)
+  assert.equal(wrongAge.status,400)
+  assert.match((await wrongAge.json()).error,/fit 1 child.*Remove 1 child/i)
+})

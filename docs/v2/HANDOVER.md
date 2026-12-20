@@ -1,5 +1,13 @@
 # Session handover · 18 December 2026
 
+Shared date range search picker added. Current dates commit only on Done. Long occupancy summaries use ellipsis with accessible full details. No backend changes in this revision.
+
+Form focus ring is defined centrally in `src/styles/index.css`; guest and team selectors delegate field focus to it.
+
+Stylesheets consolidated under `src/styles`. Use this directory for subsequent CSS changes.
+
+Phase 17 hotel page revision ready for review. New lightbox dependency locked in package-lock.json. Deploy updated frontend and hotel-selection, marketplace, reservations and property-rates handlers with their shared validation after required prior migrations. Browser checks passed for new tab, gallery, assignment and live date price at 375 and 1280 px. No schema migration in this revision. Hosted deployment pending.
+
 Phase 17 search revision ready for review. Apply migration 20261218000200 after operations and redeploy marketplace, hotel-selection, reservations, property-rates and property-inventory before Vercel deployment. Child pricing is optional per room type. Local tests passed and 375/1280 px browser evidence verified. Linked db:test still misses baseline fixtures. Hosted deployment and user acceptance pending.
 
 Ask the hotel heading uses the booked hotel name. Local verification complete. No hosted changes.

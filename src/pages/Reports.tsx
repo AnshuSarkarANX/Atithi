@@ -4,8 +4,8 @@ import {Link} from 'react-router-dom'
 import {useMutation,useQuery} from '@tanstack/react-query'
 import {operations,type Statement} from '@/api/operations'
 import {propertyToday} from '@/lib/stay'
-import './team.css'
-import './operations.css'
+import '../styles/team.css'
+import '../styles/operations.css'
 
 const money=(value:string|null)=>{
   if(value===null)return 'Unavailable'

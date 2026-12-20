@@ -2,6 +2,12 @@
 
 | ID | Scenario | Observed | Result |
 |---|---|---|---|
+| 17-22 | Combined date range and long occupancy | Cross-month range, keyboard arrows, cancellation, URL preservation and guest ellipsis at constrained width | Chrome pass at 375, 1029 and 1280 px |
+| 17-21 | Field focus on homepage | Pointer and keyboard focus computed as 1px outline with 1px offset and inherited muted green token | Chrome pass at 375/1280 px |
+| 17-20 | Stylesheet relocation | All 15 application CSS files under src/styles. Build emitted expected fonts and landscape asset. 73 tests and lint passed | Pass |
+| 17-17 | Hotel result link, destination heading and homepage guest modal | New tab preserved two rooms and original result URL. Age required, Under 1 selected. Desktop fields aligned on one row | Chrome pass 375 and 1280 px |
+| 17-18 | Gallery counts, navigation and separate information sections | Counts 1–6 and 8 generated correct tile counts, +2 overlay, arrow and emulated touch swipe navigated, Escape closed. Four information headings present | Chrome pass |
+| 17-19 | Room allocation, recommended restore and meal/date preview | Missing adult and infant, excess adult and capacity overflow detected. Restored selection. Daily meal yielded ₹4,200 for two nights and ₹6,300 for three, confirmed dates updated URL, cancel retained dates | Chrome pass |
 | 17-13 | Search title long destination, date layout, 10 adults, Under 1, combination and handoff | 375 and 1280 px. Hold repeated, missing age blocked Search, API received [0], four-room result preloaded and original search count restored | Chrome preview pass |
 | 17-14 | Mobile filters and desktop sidebar | Modal locked body scroll and Apply updated query. Desktop sidebar remained visible. Visual check passed after title size correction | Chrome pass |
 | 17-15 | Child policy and room estimates | Free infant, paid child, adult-priced child, infant restriction and capacity limits. ₹1,700 rooms, ₹80 meals, ₹1,780 estimate, ₹445 advance | Automated pass |

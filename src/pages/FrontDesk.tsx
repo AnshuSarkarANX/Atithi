@@ -6,8 +6,8 @@ import { toast } from 'sonner'
 import { desk,type Desk,type DeskRoom,type DeskStay } from '@/api/frontDesk'
 import { nextDay } from '@/lib/stay'
 import { rupees } from './MealPicker'
-import './team.css'
-import './frontDesk.css'
+import '../styles/team.css'
+import '../styles/frontDesk.css'
 
 type Access={session:Session;hotel:string}
 const money=(value:string)=>rupees.format(Number(value))

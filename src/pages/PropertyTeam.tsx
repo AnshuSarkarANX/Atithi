@@ -6,7 +6,7 @@ import type { Session } from '@supabase/supabase-js'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { changeTeam, readTeam, type Access, type TeamAction, type TeamRole, type Period } from '@/api/team'
-import './team.css'
+import '../styles/team.css'
 import { Dashboard, MyHotels } from './HotelWorkspace'
 
 const roles = { owner: 'Owner', manager: 'Manager', receptionist: 'Receptionist' }

@@ -5,8 +5,8 @@ import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {toast} from 'sonner'
 import {communications} from '@/api/communications'
 import {getBooking} from '@/api/reservations'
-import './team.css'
-import './messages.css'
+import '../styles/team.css'
+import '../styles/messages.css'
 
 type Access={session:Session;hotel?:string}
 type Thread={id:string;name:string;booking:string|null;sender:string;alternate:string|null;message:string;reply:string|null;resolved_at:string|null;created_at:string}

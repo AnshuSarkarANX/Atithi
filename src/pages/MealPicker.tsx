@@ -1,12 +1,12 @@
 import type { GuestMeal } from '@/api/availability'
 import { mealCategories } from '@/api/inventory'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { Stay } from '@/lib/stay'
 import { describeMealPlan, type MealCounts, type MealPlan } from '@/lib/mealPlan'
 
 export const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
-export function MealPicker({ meals, stay, plan, onChange }: {
-  meals: GuestMeal[]; stay: Stay; plan: MealPlan; onChange?: (plan: MealPlan) => void
+export function MealPicker({ meals, stay, plan, onChange, roomControl }: {
+  meals: GuestMeal[]; stay: Stay; plan: MealPlan; onChange?: (plan: MealPlan) => void; roomControl?: ReactNode
 }) {
   const [selected, setSelected] = useState(stay.check_in)
   const [dateError, setDateError] = useState(false)
@@ -20,15 +20,16 @@ export function MealPicker({ meals, stay, plan, onChange }: {
       Object.entries(menu).every(([id, count]) => daily[id] === count)) delete next[day]
     onChange?.(next)
   }
-  return <>{onChange && <div className="meal-days">
-    <label>Meal date<input type="date" value={day} min={stay.check_in} max={last}
+  return <><div className={roomControl?'hotel-meal-grid':undefined}>{roomControl}
+  {onChange && <div className="meal-days">
+    <label>{roomControl?'Date':'Meal date'}<input type="date" value={day} min={stay.check_in} max={last}
       onChange={e => {
         const valid = !!e.target.value && e.target.validity.valid
         setDateError(!valid)
         if (valid) setSelected(e.target.value)
       }} /></label>
     {dateError && <p role="alert">Choose a night from check-in through the night before checkout. Previous date kept.</p>}
-    {Object.keys(counts).length > 0 && <button type="button" onClick={() => update({})}>Clear this day</button>}
+    {!roomControl&&Object.keys(counts).length > 0 && <button type="button" onClick={() => update({})}>Clear this day</button>}
   </div>}
   <ul className="meal-picker">{mealCategories.map(category => {
     const options = meals.filter(meal => meal.category === category)
@@ -55,6 +56,8 @@ export function MealPicker({ meals, stay, plan, onChange }: {
         </label></div>}
     </li>
   })}</ul>
+  </div>
+  {roomControl&&Object.keys(counts).length > 0&&<button type="button" onClick={()=>update({})}>Clear this day</button>}
   {onChange && last !== stay.check_in && Object.keys(counts).length > 0 &&
     <button type="button" onClick={() => onChange({ daily: { ...counts } })}>Use this menu for every day</button>}
   {onChange && plan.daily && <p role="status">Daily menu applied. Choose a date to change that day.</p>}

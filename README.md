@@ -1,5 +1,7 @@
 # Atithi
 
+Hotel page revision uses Yet Another React Lightbox with the existing signed photo URLs. Run npm install to install dependencies from the lockfile. Redeploy hotel-selection, marketplace, reservations and property-rates with shared guest-assignment validation when releasing these frontend changes.
+
 Search revision requires migration `20261218000200_child_policies.sql` and updated marketplace, hotel-selection, reservations, property-rates and property-inventory Edge Functions before deploying the frontend. Configure optional child prices in the hotel Rooms and meals editor.
 
 The [V2 roadmap](docs/v2/IMPLEMENTATION_PLAN.md) tracks the transition to a hotel marketplace. Phase 02 adds a database migration and [disposable upgrade rehearsal](docs/v2/phases/02-database/HOW_TO_TEST.md). The V1 website continues to serve Moi Achhin. Apply the property migration before deploying the updated `foundation-status` function. No new application environment variables are required.

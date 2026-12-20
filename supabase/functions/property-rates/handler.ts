@@ -1,6 +1,6 @@
 import { AccessError, requireUser, type VerifyUser } from '../_shared/authorization.ts'
 import { inventoryEndpoint } from '../_shared/inventory-http.ts'
-import { alternativeCount, matchRooms, type Party, type Group, type Candidate } from '../_shared/room-match.ts'
+import { alternativeCount, matchRooms, partyAssignmentMessages, type Party, type Group, type Candidate } from '../_shared/room-match.ts'
 import { calendarDate } from '../availability/handler.ts'
 
 type Input = Record<string,unknown>
@@ -30,9 +30,8 @@ export function parseParty(value:unknown):Party {
     if(Object.keys(entry).length!==2) throw invalid()
     return parsed
   })
-  if(split.reduce((sum,g)=>sum+g.adults,0)!==party.adults||
-    split.flatMap(g=>g.children).sort().join(',')!==[...party.children].sort().join(','))
-    throw invalid('The split must include all adults and child ages exactly once.')
+  const messages=partyAssignmentMessages(party,split)
+  if(messages.length)throw invalid(messages.join(' '))
   return {...party,rooms:value.rooms,split}
 }
 

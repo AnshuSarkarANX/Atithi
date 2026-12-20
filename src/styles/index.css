@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
-@font-face { font-family: 'Spectral'; src: url('./assets/fonts/spectral-500.ttf') format('truetype'); font-style: normal; font-weight: 500; font-display: swap; }
-@font-face { font-family: 'Spectral'; src: url('./assets/fonts/spectral-500-italic.ttf') format('truetype'); font-style: italic; font-weight: 500; font-display: swap; }
-@font-face { font-family: 'Source Sans 3'; src: url('./assets/fonts/source-sans-400.ttf') format('truetype'); font-style: normal; font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Source Sans 3'; src: url('./assets/fonts/source-sans-600.ttf') format('truetype'); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Spectral'; src: url('../assets/fonts/spectral-500.ttf') format('truetype'); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Spectral'; src: url('../assets/fonts/spectral-500-italic.ttf') format('truetype'); font-style: italic; font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Source Sans 3'; src: url('../assets/fonts/source-sans-400.ttf') format('truetype'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Source Sans 3'; src: url('../assets/fonts/source-sans-600.ttf') format('truetype'); font-style: normal; font-weight: 600; font-display: swap; }
 
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] { padding-right: 3rem; }
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-close-button] {
@@ -85,6 +85,7 @@
 /* Shared account and operational surfaces */
 :root { --background: #f8f3e8; --foreground: #163728; --primary: #123a28; --muted: #eee9dc; --muted-foreground: #526454; --border: #c9c9b8; }
 :focus-visible { outline: 3px solid #ad702c; outline-offset: 3px; }
+:is(input, select, textarea):focus { outline: 1px solid var(--muted-foreground); outline-offset: 1px; }
 button:disabled { opacity: .6; cursor: default; }
 .account-site { min-height: 100svh; }
 .account-nav { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; min-height: 6rem; padding: 1.2rem max(1.25rem, calc((100% - 85rem) / 2)); background: #123a28; color: #fff9eb; }

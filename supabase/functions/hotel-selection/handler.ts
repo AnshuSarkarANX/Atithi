@@ -64,6 +64,8 @@ function calculate(data:Listing,party:Party,arrival:string,departure:string,inpu
   const lines=input.map((row,i)=>{
     const type=types.get(row.type)
     if(!type||--type.available<0) throw new AccessError(409,'Room availability changed. Refresh and choose an available type.')
+    const excess=row.adults+row.children.length-type.capacity
+    if(excess>0)throw invalid('Move '+excess+' guest'+(excess===1?'':'s')+' out of Room '+(i+1)+'. It fits up to '+type.capacity+' guests.')
     const rate=priceGroup(data.candidates.find(candidate=>candidate.type===row.type)!,row)
     if(rate===null)throw invalid("Room "+(i+1)+" does not fit these guest ages.")
     const meals=mealCost(row.plan,dishes,arrival,departure)

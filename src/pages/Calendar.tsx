@@ -7,7 +7,7 @@ import {desk,type Desk} from '@/api/frontDesk'
 import {rates} from '@/api/rates'
 import {propertyToday,nextDay} from '@/lib/stay'
 import {NewStay,StayCard,useDeskAction} from './FrontDesk'
-import './calendar.css'
+import '../styles/calendar.css'
 
 type Access={session:Session;hotel:string}
 type Span={id:string|null;line:number|null;guest:string|null;state:string;start:string;end:string}

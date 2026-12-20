@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase'
 import { AlertLink } from './Messages'
 import { MealPicker, rupees } from './MealPicker'
 import { readMealPlan, writeMealPlan, describeMealPlan, totalServings, type MealPlan } from '@/lib/mealPlan'
-import './guest.css'
+import '../styles/guest.css'
 
 const displayDate = new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })
 const hotel = 'Moi Achhin Hotel & Lodging'

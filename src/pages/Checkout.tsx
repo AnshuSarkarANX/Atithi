@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { reservations, type StayQuote } from '@/api/reservations'
 import { describeMealPlan } from '@/lib/mealPlan'
 import { rupees } from './MealPicker'
-import './checkout.css'
+import '../styles/checkout.css'
 
 const price=(amount:string)=>rupees.format(Number(amount))
 export function StaySummary({quote}:{quote:StayQuote}) {

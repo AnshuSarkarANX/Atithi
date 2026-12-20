@@ -4,8 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Session } from '@supabase/supabase-js'
 import { toast } from 'sonner'
 import { InventoryDenied, propertyInventory, type Change, type Dish, type RoomType, type Unit } from '@/api/propertyInventory'
-import './team.css'
-import './propertyInventory.css'
+import '../styles/team.css'
+import '../styles/propertyInventory.css'
 
 type Drafts = {type?:RoomType|null;room?:Unit|null;meal?:Dish|null}
 type Kind = keyof Drafts
