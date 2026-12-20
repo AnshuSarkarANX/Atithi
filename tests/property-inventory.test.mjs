@@ -60,3 +60,11 @@ test('room photo conflict removes only the newly uploaded object',async()=>{
   assert.ok(uploaded.startsWith(hotel+'/'+type+'/'))
   assert.equal(removed,uploaded)
 })
+test('meal policy validates age bands, percentage and revision',async()=>{
+  const change={kind:'meal_policy',revision:7,meal_policy:{free_through:5,adult_from:12,child_percent:50}}
+  assert.equal((await call(change)).status,200)
+  assert.equal((await call({...change,meal_policy:null})).status,200)
+  for(const policy of [{...change.meal_policy,child_percent:101},{...change.meal_policy,free_through:12},{...change.meal_policy,adult_from:19}])
+    assert.equal((await call({...change,meal_policy:policy})).status,400)
+  assert.equal((await call({...change,revision:-1})).status,400)
+})

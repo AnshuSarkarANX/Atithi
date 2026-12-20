@@ -1,5 +1,11 @@
 # Session handover · 18 December 2026
 
+Hotel detail tabs now use the loaded hotel's name as the document title.
+
+Phase 17 meal and guest assignment revision ready for review. Apply 20261220000100_meal_policies.sql after 20261218000200_child_policies.sql if pending, then redeploy hotel-selection and property-inventory with the current Edge bundle. Hotel owner can configure meal age bands in Rooms and meals. Unconfigured hotels retain standard per-serving rates. Local migration and selection checks passed. User acceptance and hosted deployment pending.
+
+Hosted search diagnosis. Linked dry run reports only child-policy migration 20261218000200 pending. Public marketplace returns 400 for children_ages JSON and 200 for legacy ages CSV on the same search. Local parser accepts both. Apply the pending migration and redeploy marketplace, hotel-selection, reservations, property-rates and property-inventory before releasing the new search client.
+
 Shared date range search picker added. Current dates commit only on Done. Long occupancy summaries use ellipsis with accessible full details. No backend changes in this revision.
 
 Form focus ring is defined centrally in `src/styles/index.css`; guest and team selectors delegate field focus to it.

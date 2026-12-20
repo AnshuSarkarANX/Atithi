@@ -138,3 +138,61 @@
  .hotel-page .hotel-meal-grid .meal-choice { flex:auto; }
  .hotel-page .hotel-meal-grid .meal-controls input { width:100%; }
 }
+/* Compact guest allocation and per-night meal plans */
+.compact-guests .hotel-section-heading { margin-bottom:.75rem; }
+.assignment-status { position:sticky; top:0; z-index:3; padding:.65rem .85rem; border:1px solid var(--line); border-radius:.4rem; background:#fffaf1; color:#8c321e; font-weight:600; margin:.6rem 0; }
+.assignment-status.assigned { color:var(--ink); background:#e6ebdf; }
+.guest-room-row { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr); gap:.55rem .9rem; align-items:end; padding:.8rem 0; border-bottom:1px solid var(--line); min-width:0; }
+.compact-guests .guest-stepper { min-width:0; display:grid; gap:.3rem; margin:0; font-weight:600; }
+.compact-guests .step-controls { display:flex; align-items:center; gap:.4rem; }
+.compact-guests .step-controls output { min-width:1.65rem; text-align:center; font-variant-numeric:tabular-nums; }
+.hotel-page .guest-main .compact-guests .step-controls button { min-height:38px; width:38px; flex:none; padding:0; margin:0; background:#fffaf1; border:1px solid var(--line); color:var(--ink); user-select:none; touch-action:none; font-size:1.15rem; }
+.hotel-page .guest-main .compact-guests .step-controls button:hover:not(:disabled) { background:#e6ebdf; }
+.guest-age-chips { grid-column:2/-1; display:flex; flex-wrap:wrap; gap:.35rem; }
+.guest-age-chips li { display:inline-flex; align-items:center; gap:.25rem; padding:.1rem .4rem; border:1px solid var(--line); border-radius:.4rem; font-size:.9rem; }
+.hotel-page .guest-main .guest-age-chips button { min-height:26px; min-width:26px; padding:0 .2rem; color:var(--ink); background:transparent; }
+.guest-room-error { grid-column:1/-1; }
+.meal-choice-row { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.75rem 0; }
+.meal-segment { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); min-width:10rem; border:1px solid var(--line); border-radius:.4rem; overflow:hidden; }
+.hotel-page .guest-main .meal-segment button { min-height:42px; min-width:0; padding:.55rem .9rem; margin:0; color:var(--ink); background:#fffaf1; border-radius:0; }
+.hotel-page .guest-main .meal-segment button+button { border-left:1px solid var(--line); }
+.hotel-page .guest-main .meal-segment button[aria-pressed=true],.hotel-page .guest-main .meal-presets button[aria-pressed=true] { background:#123a28; color:#fffaf1; border-color:#123a28; }
+.meal-selection { border-top:1px solid var(--line); padding-top:.8rem; }
+.meal-presets { display:grid; grid-template-columns:repeat(auto-fit,minmax(7rem,1fr)); gap:.5rem; margin:.55rem 0; }
+.hotel-page .guest-main .meal-presets button { display:flex; flex-direction:column; justify-content:space-between; gap:.35rem; min-width:0; min-height:66px; padding:.55rem .65rem; text-align:left; background:#fffaf1; color:var(--ink); border:1px solid var(--line); }
+.meal-presets strong { font-variant-numeric:tabular-nums; font-size:.92rem; }
+.meal-dish-note { font-size:.91rem; color:var(--muted-foreground); margin:.45rem 0; }
+.custom-meal-label { margin:.55rem 0; }
+.hotel-page .guest-main :is(.meal-custom-link,.meal-individual-link) { background:transparent; color:var(--ink); padding:.3rem 0; min-height:32px; text-decoration:underline; text-underline-offset:.15em; font-weight:600; }
+.hotel-page .guest-main .meal-individual-link { min-height:26px; display:block; font-size:.78rem; font-weight:400; }
+.meal-grid-wrap { position:relative; isolation:isolate; overflow-x:auto; max-width:100%; border:1px solid var(--line); border-radius:.45rem; margin:.55rem 0; }
+.meal-night-grid { width:max-content; min-width:100%; border-collapse:separate; border-spacing:0; font-size:.9rem; text-align:left; }
+.meal-night-grid :is(th,td) { padding:.55rem .45rem; min-width:102px; border-bottom:1px solid var(--line); vertical-align:middle; }
+.meal-night-grid thead th { background:#eeeadd; font-weight:600; text-align:center; }
+.meal-night-grid tr:last-child td,.meal-night-grid tr:last-child th { border-bottom:0; }
+.meal-night-grid th:first-child { position:sticky; left:0; z-index:4; min-width:116px; max-width:150px; background:#fffaf1; border-right:1px solid var(--line); font-weight:600; text-align:left; }
+.meal-night-grid thead th:first-child { background:#eeeadd; z-index:5; }
+.meal-individual-row th { font-weight:400!important; padding-left:.8rem; }
+.meal-toggles { display:flex; justify-content:center; gap:.18rem; }
+.hotel-page .guest-main .meal-toggle { display:grid; place-items:center; min-height:30px; min-width:29px; padding:0 .2rem; margin:0; border:1px solid var(--line); border-radius:.28rem; color:var(--ink); background:#fffaf1; font-size:.85rem; }
+.hotel-page .guest-main .meal-toggle[aria-pressed=true] { background:#123a28; color:#fffaf1; border-color:#123a28; }
+.hotel-page .guest-main .meal-toggle[aria-pressed=mixed] { background:#e6ebdf; border-color:#738775; color:var(--ink); }
+.meal-price-days { display:flex; flex-wrap:wrap; gap:.4rem .8rem; font-size:.9rem; color:var(--muted-foreground); }
+.meal-night-prices { font-size:.92rem; margin:.45rem 0; }
+.meal-total { display:flex; justify-content:space-between; gap:1rem; border-top:1px solid var(--line); padding:.65rem 0; margin-top:.7rem; font-weight:600; }
+@media(max-width:43.99rem) {
+ .guest-room-row { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr); gap:.45rem .5rem; }
+ .guest-age-chips { grid-column:1/-1; }
+ .compact-guests .step-controls { gap:.25rem; }
+ .compact-guests .step-controls output { min-width:1.2rem; }
+ .hotel-page .guest-main .compact-guests .step-controls button { width:32px; min-height:36px; }
+ .guest-room-type select { min-height:36px; padding:.4rem; font-size:.9rem; text-overflow:ellipsis; }
+ .meal-choice-row { gap:.55rem; flex-wrap:wrap; }
+ .meal-segment { min-width:8rem; }
+ .meal-presets { grid-template-columns:repeat(auto-fit,minmax(5.75rem,1fr)); gap:.4rem; }
+ .hotel-page .guest-main .meal-presets button { padding:.5rem; font-size:.88rem; }
+}
+@media(max-width:22rem) {
+ .guest-room-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .guest-room-type { grid-column:1/-1; }
+}

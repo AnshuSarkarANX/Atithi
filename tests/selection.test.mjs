@@ -75,3 +75,18 @@ test('room assignment errors identify missing and extra guests including unmatch
   assert.equal(wrongAge.status,400)
   assert.match((await wrongAge.json()).error,/fit 1 child.*Remove 1 child/i)
 })
+test('child meal policy charges each guest per night and rejects partial quantities',async()=>{
+  const policy={free_through:5,adult_from:12,child_percent:50}
+  const run=selectionHandler({load:async()=>({...listing,meal_policy:policy,candidates:[room('Family',4,'2500.00')]}),sign:async()=>new Map()})
+  const url=path.replace('adults=5&rooms=2','adults=2&rooms=1').replace('2027-02-05','2027-02-08')+'&ages=2,7'
+  const input={type:'Family',adults:2,children:[2,7],plan:{daily:{rice:4}}}
+  const response=await run(new Request(url,{method:'POST',body:JSON.stringify({choices:[input]})}))
+  assert.equal(response.status,200)
+  const estimate=await response.json()
+  assert.equal(estimate.meals,'1250.25')
+  assert.equal(estimate.total,'3750.25')
+  assert.equal(estimate.advance,'937.56')
+  const invalid=await run(new Request(url,{method:'POST',body:JSON.stringify({choices:[{...input,plan:{daily:{rice:1}}}]})}))
+  assert.equal(invalid.status,400)
+  assert.match((await invalid.json()).error,/every guest/)
+})

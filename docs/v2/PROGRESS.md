@@ -1,5 +1,9 @@
 # V2 progress
 
+Hotel detail tab title now matches the hotel's name. Local browser verified new-tab title and restoration when returning to search.
+
+Phase 17 meal and guest assignment revision ready for review. Compact steppers, explicit optional meals, plan presets, grouped night toggles, and child meal pricing. 75 automated tests, 23 SQL suites twice, and four responsive browser cases passed.
+
 Search now uses a single date-range calendar on home and results. Long occupancy summaries truncate.
 
 Form field focus styling refined to a thin, muted green ring.

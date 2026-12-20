@@ -1,5 +1,9 @@
 # Phase 17 · Integration and release review · implementation
 
+Hotel detail routes set the browser tab title to the verified listing name after loading and restore the original page title on navigation away.
+
+Meal and guest assignment revision. Shared GuestStepper supports hold-to-repeat in both search and room assignment. Single room uses the complete party automatically. Multiple-room steppers enforce one adult, available party and room-policy capacity, with individual age chips and sticky assignment status. Meal preference is explicitly chosen and saved with the draft. Yes offers available preset categories using the cheapest active dish per category. Custom grid groups by room type with an individual-room expansion and date overrides. No clears plans. Client normalizes servings from actual room occupancy and the configured hotel meal policy prices age bands consistently in both selection and checkout. Migration 20261220000100 adds an authorized, revision-checked child meal policy editor and server pricing validation.
+
 Homepage and results share one date-range control with a two-month calendar, compact stacked mobile view, selected-range states, keyboard day navigation, Done and Cancel. Existing guest and date dialogs share anchored placement and body scroll locking. Guest summaries use single-line ellipsis, with the full party description on the control.
 
 Form fields use a shared 1px green-grey focus outline with 1px offset, including guest and hotel workspace inputs, selects and textareas. Keyboard focus treatment for links and buttons remains visible.

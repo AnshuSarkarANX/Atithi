@@ -1,5 +1,7 @@
 # Atithi
 
+Meal selection revision requires migration `20261220000100_meal_policies.sql` after child room policies. Redeploy hotel-selection and property-inventory along with the updated Edge handlers. Configure hotel-level child meal pricing in Rooms and meals.
+
 Hotel page revision uses Yet Another React Lightbox with the existing signed photo URLs. Run npm install to install dependencies from the lockfile. Redeploy hotel-selection, marketplace, reservations and property-rates with shared guest-assignment validation when releasing these frontend changes.
 
 Search revision requires migration `20261218000200_child_policies.sql` and updated marketplace, hotel-selection, reservations, property-rates and property-inventory Edge Functions before deploying the frontend. Configure optional child prices in the hotel Rooms and meals editor.

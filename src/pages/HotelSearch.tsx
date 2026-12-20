@@ -10,6 +10,7 @@ import { directory, type Suggestion } from "@/api/marketplace";
 import { nextDay, propertyToday, validDate } from "@/lib/stay";
 import { useAnchoredDialog } from "@/lib/useAnchoredDialog";
 import { DateRangePicker } from "./DateRangePicker";
+import { GuestStepper } from "./GuestStepper";
 
 const recentKey = "atithi.recent-hotels";
 function recentHotels(): string[] {
@@ -44,75 +45,6 @@ function initialNumber(value: string | null, fallback: number, max: number) {
   return Number.isInteger(parsed)
     ? Math.max(1, Math.min(max, parsed))
     : fallback;
-}
-function Stepper({
-  label,
-  value,
-  min,
-  max,
-  change,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  change: (delta: number) => void;
-}) {
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const latest = useRef({ value, min, max, change });
-  useEffect(() => {
-    latest.current = { value, min, max, change };
-  }, [value, min, max, change]);
-  const stop = () => clearTimeout(timer.current);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  function start(delta: number) {
-    stop();
-    change(delta);
-    function repeat() {
-      const current = latest.current;
-      if (
-        delta < 0 ? current.value <= current.min : current.value >= current.max
-      )
-        return;
-      current.change(delta);
-      timer.current = setTimeout(repeat, 120);
-    }
-    timer.current = setTimeout(repeat, 400);
-  }
-  return (
-    <div className="guest-stepper">
-      <span>{label}</span>
-      <div className="step-controls">
-        {[-1, 1].map((delta) => (
-          <span key={delta} style={{ display: "contents" }}>
-            {delta === 1 && <output aria-label={label}>{value}</output>}
-            <button
-              type="button"
-              aria-label={
-                (delta === 1 ? "Increase " : "Decrease ") + label.toLowerCase()
-              }
-              disabled={delta === 1 ? value >= max : value <= min}
-              onPointerDown={(e) => {
-                if (e.button === 0) {
-                  e.preventDefault();
-                  start(delta);
-                }
-              }}
-              onPointerUp={stop}
-              onPointerLeave={stop}
-              onPointerCancel={stop}
-              onContextMenu={(e) => e.preventDefault()}
-              onClick={(e) => {
-                if (e.detail === 0) change(delta);
-              }}
-            >
-              {delta === 1 ? "+" : "−"}
-            </button>
-          </span>
-        ))}
-      </div>
-    </div>
-  );
 }
 export default function HotelSearch({
   params,
@@ -355,7 +287,7 @@ export default function HotelSearch({
               }}
             >
               <div className="party-menu-content">
-                <Stepper
+                <GuestStepper
                   label="Adults"
                   value={adults}
                   min={1}
@@ -369,7 +301,7 @@ export default function HotelSearch({
                     setCount(Math.min(count, next));
                   }}
                 />
-                <Stepper
+                <GuestStepper
                   label="Children"
                   value={children}
                   min={0}
@@ -409,7 +341,7 @@ export default function HotelSearch({
                     </select>
                   ))}
                 </div>
-                <Stepper
+                <GuestStepper
                   label="Rooms"
                   value={count}
                   min={1}

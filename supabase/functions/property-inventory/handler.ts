@@ -1,6 +1,7 @@
 import { AccessError, requireUser, type VerifyUser } from '../_shared/authorization.ts'
 import { inventoryEndpoint } from '../_shared/inventory-http.ts'
 import { photoExtension } from '../_shared/photo.ts'
+import { validMealPolicy } from '../_shared/meal-plan.ts'
 
 type Change = Record<string,unknown>
 type Result = {
@@ -51,6 +52,10 @@ function parse(input:unknown) {
         result.child_policy={...p,extra_adult:normalize(p.extra_adult),paid_child:normalize(p.paid_child)}
       }
     }
+  } else if(kind==='meal_policy') {
+    if(id!==undefined||typeof body.revision!=='number'||!Number.isSafeInteger(body.revision)||body.revision<0||
+      (body.meal_policy!==null&&!validMealPolicy(body.meal_policy)))throw invalid('Check child meal age bands and percentage.')
+    Object.assign(result,{revision:body.revision,meal_policy:body.meal_policy})
   } else if(kind==='room') {
     if(!uuid(body.type_id)||typeof active!=='boolean'||!Array.isArray(body.numbers)||!body.numbers.length||
       body.numbers.length>(id?1:100)) throw invalid('Choose a room type and enter up to 100 numbers. Edit one room at a time.')

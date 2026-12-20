@@ -6,6 +6,9 @@ Atithi connects travellers with independently operated hotels in India. Every ho
 
 ## Guest experience
 
+- Room selection auto-assigns guests for one room. Multiple rooms have compact, repeating adult/child steppers, individual child age chips and a sticky assignment count. Continue requires a valid assignment.
+- Guests explicitly choose Yes or No for meals. Yes enables available all-room/all-night plans and grouped room-by-night customization. Plan categories use the lowest-priced active dish for that category, identified in the UI. Meal totals include every assigned guest for each selected night, with configured hotel child meal age bands and percentages applied in the estimate and checkout.
+
 - Home and search results use one check-in/check-out range control with a calendar, explicit confirmation and cancellation. The occupancy field displays its summary on one line and truncates when space is limited.
 
 - Search without signing in by city, town, locality or hotel. Autocomplete a curated directory with district and state on the homepage. On results, show the destination and a link to change it. The shared guest picker accepts 1–30 adults, 0–10 children with required ages 0–17, and 1–9 rooms limited by adult count. Preserve search, sorting and filters in the URL. Offer popular destinations and recently viewed properties. Include available room combinations in the main results and open the recommended types and allocation directly. On mobile, filters use a modal side drawer.

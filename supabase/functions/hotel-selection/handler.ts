@@ -1,7 +1,7 @@
 import { AccessError } from '../_shared/authorization.ts'
 import { inventoryEndpoint } from '../_shared/inventory-http.ts'
-import { decimal,matchRooms,priceGroup,scaled,type Candidate,type Party,type Group } from '../_shared/room-match.ts'
-import { totalServings,type MealPlan } from '../_shared/meal-plan.ts'
+import { decimal,matchRooms,priceGroup,scaled,type Candidate,type Party,type Group,type ChildPolicy } from '../_shared/room-match.ts'
+import { guestMealPrice,totalServings,type MealPlan,type MealPolicy } from '../_shared/meal-plan.ts'
 import type { MealCategory } from '../_shared/meal-categories.ts'
 import { parseSearch } from '../marketplace/handler.ts'
 import { parseParty } from '../property-rates/handler.ts'
@@ -11,7 +11,7 @@ type Dish={id:string;name:string;price:string;category:MealCategory}
 type Listing={
   status:'published';slug:string;name:string;description:string|null;phone:string|null;address:string
   checkin:string;checkout:string;facilities:string[];kind:string;confirmation:string;cancellation:string;deadline:string|null
-  cover:string|null;candidates:Candidate[];details:Record<string,{beds:string|null;photos:string[]}>;meals:Dish[]
+  cover:string|null;candidates:Candidate[];details:Record<string,{beds:string|null;photos:string[]}>;meals:Dish[];meal_policy?:MealPolicy|null
 }
 type Unavailable={status:'paused'|'unavailable'}
 type Services={
@@ -22,16 +22,16 @@ export type Choice=Group & {type:string;plan:MealPlan}
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v)
 const invalid=(message:string)=>new AccessError(400,message)
 function catalogue(data:Listing) {
-  const types=new Map<string,{id:string;name:string;capacity:number;rate:string;advance:string;available:number;beds:string|null}>()
+  const types=new Map<string,{id:string;name:string;capacity:number;rate:string;advance:string;available:number;beds:string|null;policy?:ChildPolicy|null}>()
   for(const c of data.candidates) {
     const prior=types.get(c.type)
     if(prior) prior.available++
     else types.set(c.type,{id:c.type,name:c.name,capacity:c.capacity,rate:c.total,advance:c.advance,
-      available:1,beds:data.details[c.type]?.beds??null})
+      available:1,beds:data.details[c.type]?.beds??null,policy:c.policy})
   }
   return types
 }
-function mealCost(raw:unknown,dishes:Map<string,Dish>,arrival:string,departure:string) {
+function mealCost(raw:unknown,dishes:Map<string,Dish>,arrival:string,departure:string,group:Group,policy?:MealPolicy|null) {
   if(!object(raw)) throw invalid('Check the meal schedule.')
   for(const [day,menu] of Object.entries(raw)) {
     if(day!=='daily'&&(!calendarDate(day)||day<arrival||day>=departure))
@@ -44,11 +44,15 @@ function mealCost(raw:unknown,dishes:Map<string,Dish>,arrival:string,departure:s
       if(categories.has(dish.category)) throw invalid('Choose one dish per meal category per night.')
       if(typeof count!=='number'||!Number.isInteger(count)||count<1||count>32767)
         throw invalid('Servings must be whole numbers from 1 to 32,767.')
+      if(policy&&count!==group.adults+group.children.length)
+        throw invalid('Select meals for every guest assigned to the room.')
       categories.add(dish.category)
     }
   }
   const counts=totalServings(raw as MealPlan,arrival,departure)
-  return Object.entries(counts).reduce((sum,[id,count])=>sum+BigInt(count)*scaled(dishes.get(id)!.price),0n)
+  return Object.entries(counts).reduce((sum,[id,count])=>sum+(policy?
+    BigInt(count/(group.adults+group.children.length))*guestMealPrice(dishes.get(id)!.price,group,policy):
+    BigInt(count)*scaled(dishes.get(id)!.price)),0n)
 }
 function calculate(data:Listing,party:Party,arrival:string,departure:string,input:unknown) {
   if(!Array.isArray(input)||input.length!==party.rooms) throw invalid('Select the requested number of rooms.')
@@ -68,7 +72,7 @@ function calculate(data:Listing,party:Party,arrival:string,departure:string,inpu
     if(excess>0)throw invalid('Move '+excess+' guest'+(excess===1?'':'s')+' out of Room '+(i+1)+'. It fits up to '+type.capacity+' guests.')
     const rate=priceGroup(data.candidates.find(candidate=>candidate.type===row.type)!,row)
     if(rate===null)throw invalid("Room "+(i+1)+" does not fit these guest ages.")
-    const meals=mealCost(row.plan,dishes,arrival,departure)
+    const meals=mealCost(row.plan,dishes,arrival,departure,row,data.meal_policy)
     const deposit=((rate+meals)*scaled(type.advance)+5000n)/10000n
     roomTotal+=rate
     mealTotal+=meals
@@ -96,7 +100,7 @@ async function describe(data:Listing,party:Party,arrival:string,departure:string
   const choices:Choice[]=requested?.every(choice=>choice!==null)?requested:
     recommendation?.rooms.map(({type,adults,children})=>({type,adults,children,plan:{}}))??[]
   return {status:'published' as const,slug,name,description,phone,address,checkin,checkout,facilities,kind,confirmation,cancellation,
-    deadline,meals,arrival,departure,party,choices,cover:data.cover?cover.get(data.cover)??null:null,
+    deadline,meals,meal_policy:data.meal_policy??null,arrival,departure,party,choices,cover:data.cover?cover.get(data.cover)??null:null,
     types:types.map(t=>({...t,photos:(data.details[t.id]?.photos??[]).flatMap(path=>images.get(path)??[])}))}
 }
 export type Hotel=Awaited<ReturnType<typeof describe>>

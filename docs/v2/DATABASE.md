@@ -1,5 +1,7 @@
 # Proposed data model and migration
 
+Phase 17 meal revision adds [hotel child meal policies](../../supabase/migrations/20261220000100_meal_policies.sql). Authorized owners and managers can set free-through age, adult-rate age and the percentage between those ages. Null defaults to standard per-serving pricing for existing hotels. A configured policy enforces full room guest servings and exact age-based quotes. Apply after child room policies and redeploy hotel-selection and property-inventory. Shared guest flows also use the updated Edge handlers.
+
 Phase 17 search revision adds [child policies](../../supabase/migrations/20261218000200_child_policies.sql) to room types with constrained age boundaries, classified occupancy limits and exact nightly supplements. Apply after operations and redeploy marketplace, hotel-selection, reservations, property-rates and property-inventory before releasing the new frontend. Authorized inventory edits configure policies. Existing types have a null policy and retain their original rate and capacity.
 
 The table below describes the target model. Phase 02 implements only the [property foundation migration](../../supabase/migrations/20261217000100_property_foundation.sql). It has been rehearsed locally, not pushed to the linked project.

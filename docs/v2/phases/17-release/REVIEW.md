@@ -2,6 +2,8 @@
 
 18 December 2026 · Phase 17 local review ready. **Release blocked.** User acceptance pending.
 
+Meal and guest assignment revision ready for local review. 75 Node tests, lint, typecheck and build passed. Disposable PostgreSQL passed 23 SQL suites twice and the concurrent/paid journey checks, including the meal policy migration. Chrome passed single and three-room bookings with nine adults, two children and five nights at 375/1280 px. Linked db:lint passed with existing warnings. Linked db:test still lacks three baseline rooms. Child meal policy migration and Edge deployment pending.
+
 Date-range revision passed 73 Node tests, lint, typecheck and build. Chrome checked cross-month selections and full occupancy summaries at 375, 1029 and 1280 px. Frontend deployment pending.
 
 Stylesheet consolidation passed 73 tests, lint, typecheck and build. Existing asset bundles emitted successfully.

@@ -27,11 +27,11 @@ export default function PropertyInventory({session,propertyId}:{session:Session;
   })
   const close=(kind:Kind)=>setDrafts(prev=>({...prev,[kind]:undefined}))
   const save=useMutation({
-    mutationFn:({body}:{body:Change;kind:Kind;photo?:boolean})=>propertyInventory(token,propertyId,body),
+    mutationFn:({body}:{body:Change;kind:Kind|'meal_policy';photo?:boolean})=>propertyInventory(token,propertyId,body),
     onMutate:()=>cache.cancelQueries({queryKey:key}),
     onSuccess:(next,{kind,photo})=>{
       cache.setQueryData(key,next)
-      if(!photo) close(kind)
+      if(!photo&&kind!=='meal_policy') close(kind)
       setConfirm(undefined)
       for(const prefix of ['property-team','availability','owner-inventory','registration'])
         void cache.invalidateQueries({queryKey:[prefix]})
@@ -155,6 +155,33 @@ export default function PropertyInventory({session,propertyId}:{session:Session;
       <div className="team-line"><h2>{labels[kind]} ({rows.length})</h2>
         <button disabled={busy||editing||needsType} onClick={()=>setDrafts({...drafts,[kind]:null})}>
           Add {kind==='room'?'rooms':names[kind]}</button></div>
+      {kind==='meal'&&<details className="stock-gallery">
+        <summary>Child meal pricing</summary>
+        <p>{stock.meal_policy?
+          'Free through age '+stock.meal_policy.free_through+', '+stock.meal_policy.child_percent+'% of adult price until age '+stock.meal_policy.adult_from+'.':
+          'All guests currently pay the standard meal price.'}</p>
+        {stock.meal_policy_revision===undefined?<p>Update the inventory service to configure child meal pricing.</p>:
+          <form key={stock.meal_policy_revision} className="stock-form" onSubmit={event=>{
+            event.preventDefault()
+            const form=new FormData(event.currentTarget)
+            save.mutate({kind:'meal_policy',body:{kind:'meal_policy',revision:stock.meal_policy_revision,meal_policy:{
+              free_through:Number(form.get('free_through')),adult_from:Number(form.get('adult_from')),child_percent:Number(form.get('child_percent'))
+            }}})
+          }}>
+            <fieldset disabled={busy||editing}>
+              <div className="stock-fields">
+                <label>Free meals through age<input name="free_through" type="number" required min="-1" max="17" defaultValue={stock.meal_policy?.free_through??5}/></label>
+                <label>Adult meal price from age<input name="adult_from" type="number" required min="0" max="18" defaultValue={stock.meal_policy?.adult_from??12}/></label>
+                <label>Between bands (% of adult price)<input name="child_percent" type="number" required min="0" max="100" defaultValue={stock.meal_policy?.child_percent??50}/></label>
+              </div>
+              <p>Enter −1 for no free age band. Applies to all meals at this hotel.</p>
+              <div className="team-controls"><button type="submit">Save child meal pricing</button>
+                {stock.meal_policy&&<button type="button" className="secondary" onClick={()=>save.mutate({kind:'meal_policy',
+                  body:{kind:'meal_policy',revision:stock.meal_policy_revision,meal_policy:null}})}>Use standard meal pricing</button>}</div>
+            </fieldset>
+          </form>}
+        {save.variables?.kind==='meal_policy'&&save.isError&&<p role="alert">{save.error.message}</p>}
+      </details>}
       {editing && <p>Save or cancel this {names[kind]} before opening another. Other sections remain available.</p>}
       {save.variables?.kind===kind && save.isError && <p role="alert">{save.error.message}</p>}
       {drafts[kind]===null && editor(kind)}

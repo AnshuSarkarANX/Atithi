@@ -2,6 +2,10 @@
 
 | ID | Scenario | Observed | Result |
 |---|---|---|---|
+| 17-26 | Open hotel in a new tab | Tab title matches hotel name and returns to marketplace title on navigation back | Chrome pass |
+| 17-23 | Single and three-room stay with 9 adults, ages 2/7, five nights | Single room auto-assigns. Multi-room steppers, hold, age chips, restore and assignment status checked at 375/1280 px. Review gated on explicit meal choice | Chrome pass |
+| 17-24 | Meal plan and custom grid | Breakfast + Dinner ₹14,250, remove breakfast one night ₹13,300, individual lunch edit, sticky room header and empty No plans | Chrome pass |
+| 17-25 | Hotel child meal policy authorization and quote | Guest denied, stale owner revision rejected, full guest quantities required, paise rounding and ₹3,750.25 checkout fixture verified | 75 Node tests and 23 SQL suites twice passed |
 | 17-22 | Combined date range and long occupancy | Cross-month range, keyboard arrows, cancellation, URL preservation and guest ellipsis at constrained width | Chrome pass at 375, 1029 and 1280 px |
 | 17-21 | Field focus on homepage | Pointer and keyboard focus computed as 1px outline with 1px offset and inherited muted green token | Chrome pass at 375/1280 px |
 | 17-20 | Stylesheet relocation | All 15 application CSS files under src/styles. Build emitted expected fonts and landscape asset. 73 tests and lint passed | Pass |
