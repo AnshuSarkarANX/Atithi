@@ -9,8 +9,8 @@ export function RoleNavLinks() {
   return <>
     {role==='owner'?<NavLink to="/partner">My hotels</NavLink>:
       role==='staff'?<NavLink to={roleHome(account)}>Hotel dashboard</NavLink>:
-      <><Link className="list-property-link" to="/partner/register">List your property</Link>
-        {session&&<NavLink to="/account/bookings">My bookings</NavLink>}</>}
+      session?<NavLink to="/account/bookings">My bookings</NavLink>:
+      <Link className="list-property-link" to="/partner/register">List your property</Link>}
     {session&&role&&<AlertLink session={session}/>}
     <NavLink to="/account" end>{session?'My account':'Sign in'}</NavLink>
   </>

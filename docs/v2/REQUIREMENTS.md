@@ -7,7 +7,7 @@ Implemented locally. Hosted rollout remains subject to the [release checklist](p
 | Account | Entry and behavior |
 |---|---|
 | Visitor | Destination search, List your property button and Sign in text link. |
-| Guest | Google sign-in defaults to guest. Marketplace, bookings, inquiries, notifications and My account remain available. |
+| Guest | Google sign-in defaults to guest. Marketplace, bookings, inquiries, notifications and My account remain available. List your property appears only to signed-out visitors. |
 | Owner | List your property preserves registration intent through Google sign-in. First successfully saved hotel draft creates owner membership and switches to the portfolio homepage. Multiple owned hotels are allowed. Owner cannot book or accept staff invitations. |
 | Invited guest | Pending invitation appears in the personal notifications inbox after verified sign-in, including invitations sent before account creation. Preview shows hotel details, designation and expiry. Accept requires acknowledgement of the personal-booking warning when applicable. |
 | Staff | Exactly one active hotel. Sign-in opens its dashboard with designation-appropriate actions. No guest booking actions. Personal active/upcoming bookings appear read-only in My account. |
