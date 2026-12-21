@@ -10,7 +10,7 @@ import '../styles/messages.css'
 
 type Access={session:Session;hotel?:string}
 type Thread={id:string;name:string;booking:string|null;sender:string;alternate:string|null;message:string;reply:string|null;resolved_at:string|null;created_at:string}
-type Alert={id:string;name:string;booking:string|null;question:string|null;kind:string;deadline:string|null;created_at:string;delivery:string}
+type Alert={id:string;name:string;booking:string|null;question:string|null;invitation?:string|null;kind:string;deadline:string|null;created_at:string;delivery:string}
 type Page={items:(Thread|Alert)[];unread:number;name:string|null;more:boolean}
 type Draft={request:string;message:string;alternate:string}
 const date=(value:string)=>new Date(value).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST'
@@ -81,6 +81,7 @@ export function Messages({session,hotel,notifications}:{session:Session;hotel?:s
     gcTime:0,retry:false,refetchInterval:30000})
   const open=useAction(access)
   function destination(item:Alert){
+    if(item.invitation)return '/account/invitation?id='+encodeURIComponent(item.invitation)
     return item.question?inbox(hotel)+'?id='+item.question:booking(item.booking!,hotel)
   }
   return <div className="team messages">
@@ -103,7 +104,7 @@ export function Messages({session,hotel,notifications}:{session:Session;hotel?:s
             {item.delivery==='failed'&&<p role="alert">Test email failed. Inbox copy retained.</p>}</div>
           {op==='history'?<Link to={destination(item)}>View details</Link>:
             <button disabled={open.isPending} onClick={()=>open.mutate({op:'open_alert',args:{id:item.id}},
-              {onSuccess:()=>navigate(destination(item))})}>Open {item.question?'inquiry':'booking'}</button>}
+              {onSuccess:()=>navigate(destination(item))})}>Open {item.invitation?'invitation':item.question?'inquiry':'booking'}</button>}
         </article>)}
       {(page>0||query.data.more)&&<nav className="team-line" aria-label="Pages">
         {page>0&&<Link to={link(page-1)}>Previous</Link>}Page {page+1}

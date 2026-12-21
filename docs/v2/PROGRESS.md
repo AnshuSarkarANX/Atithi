@@ -1,5 +1,23 @@
 # V2 progress
 
+21 December 2026 · User-reported hosted push listed six role migrations pending and failed at the first membership lifecycle statement (SQLSTATE 25P01). Corrected atomic migration passed standalone extended-protocol execution, upgrade/rollback, all 28 SQL suites twice, 13 concurrency/recovery checks, paid journey and ESLint. User to retry linked push; no hosted migration run by the assistant. See Phase 18 release checklist.
+
+Phase 18 · role-based accounts, invitations, membership lifecycle, role-specific homepages and occupancy portfolios. 18.1–18.12 complete locally: role flows, owner portfolio and staff dashboard with daily Chart.js occupancy, live capacity pies and navbar Add hotel. 28 disposable SQL suites twice, 13 concurrency/recovery groups and paid journey; 84 Node tests, lint/typecheck/build and 375/1280 browser verification passed. Linked read-only lint and conflict preflight passed. User-reported push listed six role migrations pending. [Final review](phases/18-role-accounts/REVIEW.md) and [release checklist](phases/18-role-accounts/HOW_TO_TEST.md) remain current. Local development complete; hosted verification pending.
+
+Chart polish review: rounded monotone curve rendering verified on mobile/desktop with unchanged daily values. Linked read-only actual occupancy count is zero. No hosted change; coordinated release pending.
+
+Find a Stay now shares the marketplace search styling, with the mobile filter trigger inside the search group and always-expanded desktop filters. The desktop hotel list scrolls independently of the fixed search, navigation, filters and sort controls. Chrome passed at 375×844, 919×900, 1280×900 and 1280×600. All 75 tests, lint, typecheck and build passed.
+
+Homepage search now uses joined cream fields with icons, embedded captions and a gold frame. Desktop displays a single row and screens below 928px stack four full-width controls. 375, 919 and 1280px Chrome checks, 75 tests, lint and build passed.
+
+App-wide padding reduced by 25% across all 15 stylesheets and the development page spacing utility. Toast close-button clearance retained. Responsive Chrome checks, 75 tests, lint and build passed.
+
+Desktop calendar month navigation now uses a directional 320ms Motion transition with a stable footer and reduced-motion support. Desktop Chrome, 75 tests, lint and build passed.
+
+Motion 15.0.3 and project-scoped Motion AI Kit 14.5.0 installed. Mobile calendar uses slower touch and a 680ms eased tween, including wheel bursts and reduced-motion settings. Chrome checks, 75 tests, lint and build passed. MCP connection awaits new session.
+
+Mobile date-picker scroll advances one month per touch gesture, preloads two months ahead, and uses a thin 80% transparent scrollbar. Dates and actions stay fixed. Browser, 75 tests, lint and build passed.
+
 Hotel detail tab title now matches the hotel's name. Local browser verified new-tab title and restoration when returning to search.
 
 Phase 17 meal and guest assignment revision ready for review. Compact steppers, explicit optional meals, plan presets, grouped night toggles, and child meal pricing. 75 automated tests, 23 SQL suites twice, and four responsive browser cases passed.

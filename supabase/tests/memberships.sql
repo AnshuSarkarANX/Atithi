@@ -34,19 +34,30 @@ begin
     perform public.atithi_team(boss,'invite',invite||'{"role":"owner"}');
     raise exception 'Owner elevation accepted';
   exception when sqlstate 'PT400' then null; end;
+  begin
+    perform public.atithi_team(boss,'invite',invite);
+    raise exception 'Legacy owner received staff invitation';
+  exception when sqlstate 'PT409' then null; end;
+  delete from atithi_private.role_allowlist where email=addr;
   perform public.atithi_team(boss,'invite',invite);
   begin
     perform public.atithi_team(boss,'invite',invite);
     raise exception 'Duplicate invite';
   exception when sqlstate 'PT409' then null; end;
   data := public.atithi_team(person,'read','{}');
-  if jsonb_array_length(data->'invitations')<>1 or jsonb_array_length(data->'hotels')<>1
+  if jsonb_array_length(data->'invitations')<>1 or jsonb_array_length(data->'hotels')<>0
     or public.atithi_team(stranger,'read','{}')->'invitations'<>'[]'::jsonb then raise exception 'Wrong invitations'; end if;
   decision := req || jsonb_build_object('invitation_id',data->'invitations'->0->>'id');
   begin
     perform public.atithi_team(stranger,'accept',decision);
     raise exception 'Wrong recipient';
   exception when sqlstate 'PT404' then null; end;
+  insert into atithi_private.role_allowlist values(addr,'owner');
+  begin
+    perform public.atithi_team(person,'accept',decision);
+    raise exception 'Legacy owner accepted staff invitation';
+  exception when sqlstate 'PT409' then null; end;
+  delete from atithi_private.role_allowlist where email=addr;
   update auth.users set email_confirmed_at=null where id=person;
   begin
     perform public.atithi_team(person,'accept',decision);
@@ -57,9 +68,9 @@ begin
   begin
     perform public.atithi_team(person,'accept',decision);
     raise exception 'Replayed acceptance';
-  exception when sqlstate 'PT404' then null; end;
+  exception when sqlstate 'PT409' then null; end;
   data := public.atithi_team(person,'read',req);
-  if jsonb_array_length(data->'hotels')<>2 or data ? 'members' or data ? 'pending'
+  if jsonb_array_length(data->'hotels')<>1 or data ? 'members' or data ? 'pending'
     or not (data->'hotels' @> jsonb_build_array(jsonb_build_object('id',b,'role','manager')))
     then raise exception 'Incorrect manager access'; end if;
   begin
@@ -78,7 +89,7 @@ begin
     perform public.atithi_team(person,'read',req);
     raise exception 'Revoked member retained access';
   exception when sqlstate 'PT403' then null; end;
-  if jsonb_array_length(public.atithi_team(person,'read','{}')->'hotels')<>1 then raise exception 'Other hotel lost'; end if;
+  if public.atithi_team(person,'read','{}')->'hotels'<>'[]'::jsonb then raise exception 'Revoked staff did not return to guest'; end if;
   delete from atithi_private.role_allowlist where email=addr;
   if public.atithi_team(person,'read','{}')->'hotels'<>'[]'::jsonb then raise exception 'Legacy revocation ignored'; end if;
   perform public.atithi_team(boss,'invite',invite);

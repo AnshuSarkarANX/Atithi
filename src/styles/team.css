@@ -1,17 +1,17 @@
 .team { color: #123a28; max-width: 56rem; overflow-wrap: anywhere; }
-.team section { margin: 1.5rem 0; background: #fffaf1; padding: clamp(1rem, 3vw, 2rem); border: 1px solid #c9c4b3; border-radius: .6rem; }
+.team section { margin: 1.5rem 0; background: #fffaf1; padding: clamp(0.75rem, 2.25vw, 1.5rem); border: 1px solid #c9c4b3; border-radius: .6rem; }
 .team h2 { margin: 0 0 .5rem; font: 500 1.8rem/1.15 'Spectral', serif; }
 .team p { margin: .25rem 0; color: #485e50; }
 .team [role=alert] { color: #922e21; }
 .team-line, .team-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
-.team-line { justify-content: space-between; padding-block: .75rem; }
+.team-line { justify-content: space-between; padding-block: 0.5625rem; }
 .team-line + .team-line { border-top: 1px solid #d6d5c6; }
 .team-line > *, .team-controls > * { min-width: 0; max-width: 100%; }
 .team-controls { align-items: end; }
 .team form { margin-top: 1.25rem; }
 .team form label:first-child { flex: 1 1 16rem; }
 .team label { display: grid; gap: .3rem; font-weight: 600; }
-.team select, .team input, .team button { font: inherit; min-height: 44px; margin: 0; padding: .55rem .9rem; border-radius: .4rem; }
+.team select, .team input, .team button { font: inherit; min-height: 44px; margin: 0; padding: 0.4125rem 0.675rem; border-radius: .4rem; }
 .team select, .team input, .team .secondary { border: 1px solid #738775; min-width: 0; max-width: 100%; color: #123a28; background: #fffaf1; }
 .team button { background: #123a28; color: #fffaf1; }
 .team button:disabled { opacity: .6; cursor: wait; }
@@ -22,3 +22,10 @@
   .team-controls, .team-line label, .team-controls > * { width: 100%; }
   .team form label:first-child { flex-basis: 100%; }
 }
+
+.invitation-photos { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.5rem; margin-block:.75rem; }
+.invitation-photos img { width:100%; aspect-ratio:3/2; object-fit:cover; border-radius:var(--radius); }
+.team .invitation-consent { display:flex; gap:.55rem; align-items:flex-start; margin-block:.65rem; font-weight:400; }
+.team .invitation-consent input { flex:none; width:1.15rem; min-height:1.15rem; margin-top:.2rem; accent-color:var(--primary); }
+.invitation-preview fieldset { border:1px solid var(--border); border-radius:var(--radius); margin-block:.85rem; }
+.invitation-preview .team-controls { margin-top:.75rem; }

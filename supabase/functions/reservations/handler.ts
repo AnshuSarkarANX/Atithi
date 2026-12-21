@@ -12,6 +12,7 @@ export type Selection = {
 type Repository = {
   checkout: (caller:string, selection:unknown, key:string|null, version:string|null)=>Promise<unknown>
   list: (caller: string, id: string | null) => Promise<unknown[]>
+  staffActive: (caller: string) => Promise<unknown[]>
   reserve: (caller: string, selection: Selection, key: string | null, version: string | null) => Promise<unknown>
 }
 const uuid = (v: unknown): v is string => typeof v === 'string' && /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(v)
@@ -87,6 +88,7 @@ export function reservationHandler(verify: VerifyUser, repo: Repository) {
     const caller = await requireUser(request, verify)
     const params = new URL(request.url).searchParams
     if (request.method === 'GET') {
+      if (params.size === 1 && params.get('view') === 'staff-active') return repo.staffActive(caller.id)
       const id = params.get('id')
       if (params.size && (params.size !== 1 || !uuid(id))) throw new AccessError(400, 'Invalid booking query.')
       const rows = await repo.list(caller.id, id)

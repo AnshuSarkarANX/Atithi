@@ -27,7 +27,7 @@ export function FoundationPage() {
     <h1>Atithi</h1>
     <p className="location">Tenga, Arunachal Pradesh</p>
     <Link to="/account">My account</Link>
-    <section aria-labelledby="inventory" className="mt-12 border-t border-border pt-6">
+    <section aria-labelledby="inventory" className="mt-12 border-t border-border pt-4.5">
       <h2 id="inventory">Development inventory</h2>
       <div aria-live="polite"><InventoryStatus /></div>
     </section>

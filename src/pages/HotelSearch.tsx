@@ -3,6 +3,7 @@ import {
   useRef,
   useState,
   type FormEvent,
+  type ReactNode,
 } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -49,9 +50,11 @@ function initialNumber(value: string | null, fallback: number, max: number) {
 export default function HotelSearch({
   params,
   home,
+  filterAction,
 }: {
   params: URLSearchParams;
   home: boolean;
+  filterAction?: ReactNode;
 }) {
   const navigate = useNavigate();
   const today = propertyToday();
@@ -82,7 +85,7 @@ export default function HotelSearch({
   const children = ages.length;
   const agesReady = ages.every((a) => a !== "");
   const partySummary = adults + " adult" + (adults === 1 ? "" : "s") +
-    (children ? " · " + children + " child" + (children === 1 ? "" : "ren") : "") +
+    " · " + children + " child" + (children === 1 ? "" : "ren") +
     " · " + count + " room" + (count === 1 ? "" : "s");
   const [error, setError] = useState("");
   const [recent] = useState(recentHotels);
@@ -153,7 +156,7 @@ export default function HotelSearch({
   return (
     <>
       <section
-        className={"guest-search-section" + (home ? " market-home-search" : "")}
+        className={"guest-search-section market-search" + (home ? " market-home-search" : "")}
         aria-label="Search hotels"
       >
         <form onSubmit={submit}>
@@ -166,56 +169,61 @@ export default function HotelSearch({
                     setOpen(false);
                 }}
               >
-                <label htmlFor="destination" className="sr-only">
-                  Destination
+                <label htmlFor="destination" className="home-search-field">
+                  <svg className="search-field-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 18v3m18-3v3M3 17v-6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6M3 14h18M8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 18h18"/>
+                  </svg>
+                  <span className="search-field-copy">
+                    <span className="search-field-caption">Destination</span>
+                    <input
+                      id="destination"
+                      placeholder="City, locality or hotel"
+                      type="search"
+                      required
+                      autoComplete="off"
+                      maxLength={500}
+                      title={q}
+                      role="combobox"
+                      aria-autocomplete="list"
+                      aria-expanded={open}
+                      aria-controls="destinations"
+                      aria-activedescendant={
+                        open && options[active] ? "place-" + active : undefined
+                      }
+                      value={q}
+                      onFocus={() => setOpen(true)}
+                      onClick={() => setOpen(true)}
+                      onChange={(e) => {
+                        setQ(e.target.value);
+                        setHotel(null);
+                        setOpen(true);
+                        setActive(-1);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") {
+                          setOpen(false);
+                          setActive(-1);
+                        }
+                        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                          e.preventDefault();
+                          setOpen(true);
+                          const next =
+                            e.key === "ArrowDown"
+                              ? Math.min(active + 1, options.length - 1)
+                              : Math.max(active - 1, 0);
+                          setActive(next);
+                          document
+                            .getElementById("place-" + next)
+                            ?.scrollIntoView({ block: "nearest" });
+                        }
+                        if (open && e.key === "Enter" && options[active]) {
+                          e.preventDefault();
+                          choose(options[active]);
+                        }
+                      }}
+                    />
+                  </span>
                 </label>
-                <input
-                  id="destination"
-                  placeholder="City, locality or hotel"
-                  type="search"
-                  required
-                  autoComplete="off"
-                  maxLength={500}
-                  title={q}
-                  role="combobox"
-                  aria-autocomplete="list"
-                  aria-expanded={open}
-                  aria-controls="destinations"
-                  aria-activedescendant={
-                    open && options[active] ? "place-" + active : undefined
-                  }
-                  value={q}
-                  onFocus={() => setOpen(true)}
-                  onClick={() => setOpen(true)}
-                  onChange={(e) => {
-                    setQ(e.target.value);
-                    setHotel(null);
-                    setOpen(true);
-                    setActive(-1);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") {
-                      setOpen(false);
-                      setActive(-1);
-                    }
-                    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-                      e.preventDefault();
-                      setOpen(true);
-                      const next =
-                        e.key === "ArrowDown"
-                          ? Math.min(active + 1, options.length - 1)
-                          : Math.max(active - 1, 0);
-                      setActive(next);
-                      document
-                        .getElementById("place-" + next)
-                        ?.scrollIntoView({ block: "nearest" });
-                    }
-                    if (open && e.key === "Enter" && options[active]) {
-                      e.preventDefault();
-                      choose(options[active]);
-                    }
-                  }}
-                />
                 {open && (
                   <div
                     className="places"
@@ -268,12 +276,19 @@ export default function HotelSearch({
                 aria-controls="party-fields"
                 onClick={() => setExpanded(!expanded)}
               >
-                <span className="party-summary min-w-0 truncate">{partySummary}</span>
+                <svg className="search-field-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                </svg>
+                <span className="search-field-copy">
+                  <span className="search-field-caption">Guests &amp; rooms</span>
+                  <span className="party-summary">{partySummary}</span>
+                </span>
               </button>
             </div>
             <button type="submit" disabled={!agesReady}>
               Search
             </button>
+            {filterAction}
           </div>
           {expanded && (
             <dialog

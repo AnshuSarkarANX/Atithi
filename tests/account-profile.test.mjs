@@ -19,15 +19,27 @@ test('missing, malformed and Auth-rejected sessions cannot read a profile', asyn
   assert.equal(reads, 0)
 })
 
-test('profile is scoped to the verified caller and only returns identity and role', async () => {
+const guest = { user_id: ownId, role: 'guest', assigned_hotel_id: null, designation: null, legacy_owner: false }
+const owner = { ...guest, role: 'owner', legacy_owner: true }
+const staff = { ...guest, role: 'staff', assigned_hotel_id: otherId, designation: 'manager' }
+
+test('profile is scoped to the caller and projects only approved account fields', async () => {
   for (const query of ['', '?user_id=' + ownId]) {
     const response = await handleProfile(request('Bearer valid', query), verify, async id => {
       assert.equal(id, ownId)
-      return { user_id: id, role: 'guest', private: 'hidden' }
+      return { ...guest, private: 'hidden' }
     })
     assert.equal(response.status, 200)
     assert.equal(response.headers.get('cache-control'), 'no-store')
-    assert.deepEqual(await response.json(), { user_id: ownId, role: 'guest' })
+    assert.deepEqual(await response.json(), guest)
+  }
+})
+
+test('canonical owner and staff responses carry only compatible access details', async () => {
+  for (const profile of [owner, { ...owner, legacy_owner: false }, staff, { ...staff, designation: 'receptionist' }]) {
+    const response = await handleProfile(request('Bearer valid'), verify, async () => ({ ...profile, memberships: ['private'] }))
+    assert.equal(response.status, 200)
+    assert.deepEqual(await response.json(), profile)
   }
 })
 
@@ -45,9 +57,20 @@ test('another guest and ambiguous profile requests are denied before lookup', as
 test('dependency errors and mismatched lookup results fail closed', async () => {
   const failed = async () => { throw new Error('internal') }
   for (const [verifyUser, read] of [
-    [failed, failed], [verify, failed], [verify, async () => ({ user_id: otherId, role: 'owner' })],
+    [failed, failed], [verify, failed], [verify, async () => ({ ...owner, user_id: otherId })],
   ]) {
     const response = await handleProfile(request('Bearer valid'), verifyUser, read)
+    assert.equal(response.status, 503)
+    assert.deepEqual(await response.json(), { error: 'Account is unavailable.' })
+  }
+})
+
+test('inconsistent role, assignment, and authorization fields fail closed', async () => {
+  for (const profile of [null, { ...guest, role: 'admin' }, { ...guest, legacy_owner: true },
+    { ...owner, assigned_hotel_id: otherId }, { ...staff, assigned_hotel_id: null },
+    { ...staff, assigned_hotel_id: 'bad' }, { ...staff, designation: 'owner' },
+    { ...staff, legacy_owner: true }, { user_id: ownId, role: 'guest' }]) {
+    const response = await handleProfile(request('Bearer valid'), verify, async () => profile)
     assert.equal(response.status, 503)
     assert.deepEqual(await response.json(), { error: 'Account is unavailable.' })
   }

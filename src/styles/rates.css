@@ -1,4 +1,4 @@
-.rates .stay-result { background: #e4eddf; padding: .6rem 1rem; margin-top: 1.25rem; border-radius: .45rem; }
+.rates .stay-result { background: #e4eddf; padding: 0.45rem 0.75rem; margin-top: 1.25rem; border-radius: .45rem; }
 .rates .stay-result .team-line:first-child strong { font: 600 1.4rem/1.2 'Spectral',serif; }
 .rates .stay-result .team-line + .team-line { border-color: #bbcbb8; }
 .rates #match .stock-fields:first-child { margin-top: 0; }

@@ -20,6 +20,8 @@ begin
   if atithi_private.group_price(jsonb_set(room,'{policy,max_children}','1'),group_details) is not null then raise exception 'child limit ignored'; end if;
   if atithi_private.group_price(jsonb_set(room,'{policy,max_adults}','1'),group_details) is not null then raise exception 'adult limit ignored'; end if;
   insert into auth.users(id,email,email_confirmed_at) values(guest,guest::text||'@example.invalid',now());
+  insert into auth.identities(user_id,provider_id,provider,identity_data)
+    select id,id::text,'google',jsonb_build_object('email',email,'email_verified',true) from auth.users where id=guest;
   insert into atithi_private.properties(id,slug,name,locality,state,status)
     values(hotel,'child-policy-fixture','Child policy fixture','Tenga','Arunachal Pradesh','published');
   insert into atithi_private.inventory_settings(property_id,hold_minutes) values(hotel,30);

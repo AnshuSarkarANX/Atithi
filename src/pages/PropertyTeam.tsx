@@ -7,6 +7,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { changeTeam, readTeam, type Access, type TeamAction, type TeamRole, type Period } from '@/api/team'
 import '../styles/team.css'
+import { useAccountAccess } from '@/lib/useAccountAccess'
 import { Dashboard, MyHotels } from './HotelWorkspace'
 
 const roles = { owner: 'Owner', manager: 'Manager', receptionist: 'Receptionist' }
@@ -25,6 +26,7 @@ function RoleOptions() {
 
 export default function PropertyTeam({ session, propertyId, dashboard }: { session: Session; propertyId?: string; dashboard:boolean }) {
   const navigate = useNavigate()
+  const {role}=useAccountAccess()
   const cache = useQueryClient()
   const [email, setEmail] = useState('')
   const [removing, setRemoving] = useState<string>()
@@ -48,7 +50,7 @@ export default function PropertyTeam({ session, propertyId, dashboard }: { sessi
   })
   const data = query.data
   const hotel = data?.hotels.find(item => item.id === propertyId)
-  const back = propertyId && <Link to="/partner">All my hotels</Link>
+  const back = propertyId && role==='owner' && <Link to="/partner">All my hotels</Link>
   if (query.isPending) return <p role="status">Checking hotel access…</p>
   if (!data || data.denied || (propertyId && !hotel)) return <div className="team">
     {back}<p role="alert">{query.error?.message ?? data?.denied ?? 'You no longer have access to this hotel.'}</p>
@@ -63,18 +65,10 @@ export default function PropertyTeam({ session, propertyId, dashboard }: { sessi
     {data.as_of && <p>Updated {new Date(data.as_of).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})} IST</p>}
     {dashboard&&hotel&&hotel.status!=='draft'&&<nav className="team-line" aria-label="Hotel inbox">
       <Link to={'/partner/'+hotel.id+'/inquiries'}>Guest inquiries</Link>
-      <AlertLink session={session} hotel={hotel.id}/>
+      {role==='owner'&&<AlertLink session={session} hotel={hotel.id}/>}
     </nav>}
     {dashboard && hotel ? <><Dashboard hotel={hotel} hotels={data.hotels} range={range} onChange={setRange} loading={query.isPlaceholderData}/>
       {hotel.status!=='draft'&&hotel.role!=='receptionist'&&<PaymentLedger session={session} hotel={hotel.id}/>}</> : !hotel ? <>
-      {data.invitations.length > 0 && <section><h2>Invitations</h2>
-        {data.invitations.map(invite => <div className="team-line" key={invite.id}>
-          <div><strong>{invite.name}</strong><p>{roles[invite.role]} · Expires {expires(invite.expires_at)}</p></div>
-          <div className="team-controls">{(['accept','decline'] as const).map(action =>
-            <button key={action} disabled={busy} className={action === 'decline' ? 'secondary' : ''}
-              onClick={() => submit({ action, property_id: invite.property_id, invitation_id: invite.id })}>
-              {action === 'accept' ? 'Accept' : 'Decline'}</button>)}</div>
-        </div>)}</section>}
       <MyHotels hotels={data.hotels}/>
     </> : <>
       <section><div className="team-line"><div><h2>{hotel.name}</h2><p>{hotel.locality} · {roles[hotel.role]}</p></div>
@@ -86,7 +80,7 @@ export default function PropertyTeam({ session, propertyId, dashboard }: { sessi
       </section>
       {hotel.role === 'owner' && <>
         <section><h2>Invite a team member</h2>
-          <p>Invitations appear in My hotels for seven days. Ask the recipient to sign in with this Google account.</p>
+          <p>Invitations appear in the recipient’s Notifications for seven days. Ask the recipient to sign in with this Google account.</p>
           <form className="team-controls" onSubmit={event => {
             event.preventDefault()
             const role = new FormData(event.currentTarget).get('role') as TeamRole
@@ -94,7 +88,7 @@ export default function PropertyTeam({ session, propertyId, dashboard }: { sessi
           }}>
             <label>Google account email<input type="email" autoComplete="off" required maxLength={254}
               value={email} onChange={event => setEmail(event.target.value)} disabled={busy} /></label>
-            <label>Role<select name="role" disabled={busy}><RoleOptions /></select></label>
+            <label>Designation<select name="role" disabled={busy}><RoleOptions /></select></label>
             <button disabled={busy}>Create invitation</button>
           </form>
         </section>

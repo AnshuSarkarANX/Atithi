@@ -22,6 +22,8 @@ begin
   end loop;
   insert into auth.users(id,email,email_confirmed_at) values(guest,guest::text||'@example.invalid',now()),
     (other_guest,other_guest::text||'@example.invalid',null);
+  insert into auth.identities(user_id,provider_id,provider,identity_data)
+    select id,id::text,'google',jsonb_build_object('email',email,'email_verified',true) from auth.users where id=guest;
   insert into atithi_private.properties(id,slug,name,locality,state,status)
     values(hotel,'checkout-lodge','Checkout Lodge','Tenga','Arunachal Pradesh','published');
   insert into atithi_private.inventory_settings(property_id,hold_minutes) values(hotel,30);
@@ -60,6 +62,9 @@ begin
     perform public.atithi_checkout(guest,stay||'{"name":"Changed"}',key,reviewed->>'version');
     raise exception 'Different replay';
   exception when sqlstate 'PT409' then null; end;
+  update auth.users set email_confirmed_at=now() where id=other_guest;
+  insert into auth.identities(user_id,provider_id,provider,identity_data)
+    select id,id::text,'google',jsonb_build_object('email',email,'email_verified',true) from auth.users where id=other_guest;
   if public.atithi_guest_stays(other_guest,(held->>'id')::uuid)<>'[]' then raise exception 'Guest leak'; end if;
   result := public.atithi_guest_stays(guest,null)->0;
   if result->'stay'<>reviewed->'quote' or result->>'status'<>'held' or result::text like '%"unit"%'

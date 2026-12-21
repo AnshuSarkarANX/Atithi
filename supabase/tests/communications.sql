@@ -29,7 +29,7 @@ begin
   exception when sqlstate 'PT403' then null; end;
   insert into auth.identities(user_id,provider_id,provider,identity_data)
     select id,id::text,'google',jsonb_build_object('sub',id,'email',id::text||'@example.invalid','email_verified',true)
-    from unnest(array[guest,owner_id]) id;
+    from unnest(array[guest,other_guest,owner_id]) id;
   target := public.atithi_communication(guest,'create',body);
   if target <> public.atithi_communication(guest,'create',body) then raise exception 'Retry duplicated inquiry'; end if;
   begin

@@ -6,6 +6,13 @@ colors:
   paper: "#f8f3e8"
   cream: "#fffaf1"
   gold: "#e4ad60"
+  occupancyGreen: "#21644b"
+  occupancyYellow: "#a47a13"
+  occupancyYellowBorder: "#b58d17"
+  occupancyRed: "#aa3c35"
+  occupancyNeutral: "#a4aaa1"
+  chartGrid: "#c6cec1"
+  chartTrack: "#e8e4d8"
 typography:
   display:
     fontFamily: "Spectral, Georgia, serif"
@@ -22,13 +29,13 @@ rounded:
   panel: "9px"
 spacing:
   row: "16px"
-  panel: "26px"
+  panel: "19.5px"
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "#ffffff"
     rounded: "{rounded.control}"
-    padding: "10px 14px"
+    padding: "7.5px 10.5px"
   button-secondary:
     backgroundColor: "{colors.cream}"
     textColor: "{colors.primary}"
@@ -63,7 +70,7 @@ Inside the hotel workspace, the same colours frame compact lists and room schedu
 
 ## Colors
 
-Forest green carries primary actions, navigation and body text. Warm paper frames lighter cream panels. Reserve gold for the short hand-drawn underline on the guest welcome.
+Forest green carries primary actions, navigation and body text. Warm paper frames lighter cream panels. Gold accents the guest welcome underline and the joined marketplace search frames. Hotel and portfolio occupancy uses green at 70% or more, yellow from 40% to below 70%, red below 40%, and neutral for unavailable capacity. History lines use current occupancy color and rounded monotone cubic interpolation; exact daily values appear on inspection. Missing history remains blank. Live capacity uses pie charts with readable counts.
 
 **The Contrast Rule.** Place guest search fields on an opaque surface, even over artwork.
 
@@ -86,7 +93,7 @@ Give inputs and buttons matching small radii. Use slightly broader corners on ph
 ## Components
 
 - Primary buttons lighten on hover. Secondary actions use a fine outline. Keep the keyboard focus outline offset from the edge.
-- Search groups use visible labels above full-width fields. Hotel listings pair a landscape crop with a guest split and a stay total.
+- Marketplace search uses joined cream fields with visible labels inside, one horizontal row on desktop and stacked fields on narrower screens. Mobile results group Search and Filters together. On desktop, results scroll beside an open filter panel. Hotel listings pair a landscape crop with a guest split and a stay total.
 - Navigation uses the Atithi wordmark. Keep the selected hotel visible inside the workspace and highlight its current section in a lighter green.
 
 ## Do's and Don'ts

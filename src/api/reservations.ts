@@ -41,3 +41,8 @@ async function reservationRequest<T>(token: string, path: string, body?: Record<
   if (error || !data) throw new Error('Unable to reach reservations. Please try again.')
   return data
 }
+
+export type ActiveStay = Pick<Booking,'id'|'hotel'|'check_in'|'check_out'|'status'|'guests'>
+export function staffActiveStays(token:string) {
+  return reservationRequest<ActiveStay[]>(token,'reservations?view=staff-active')
+}

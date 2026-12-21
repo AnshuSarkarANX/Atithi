@@ -3,7 +3,7 @@
 .registration .team-line > span { text-transform: none; }
 .registration section > label, .registration-fields { margin-block: 1rem; }
 .registration-fields { display: grid; gap: 1rem; }
-.registration textarea { padding: .65rem .9rem; background: #fffaf1; border: 1px solid #738775; border-radius: .4rem; resize: vertical; }
+.registration textarea { padding: 0.4875rem 0.675rem; background: #fffaf1; border: 1px solid #738775; border-radius: .4rem; resize: vertical; }
 .registration :is(input, textarea, select) { font-weight: 400; width: 100%; }
 .registration :is(input,textarea)::placeholder { color: #596b61; }
 .registration input::file-selector-button { cursor: pointer; color: #123a28; text-decoration: underline; margin-right: .6rem; }

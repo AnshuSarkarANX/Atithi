@@ -71,7 +71,7 @@ begin
   if (select status from atithi_private.reservations where id=(stay->>'id')::uuid)<>'no_show' then raise exception 'No show'; end if;
   perform public.atithi_front_desk(staff,hotel,'create',details||jsonb_build_object('request',gen_random_uuid(),'source','walk_in'));
   if public.atithi_front_desk(staff,hotel,'read','{}')->>'present'<>'4' then raise exception 'Walk-in count'; end if;
-  delete from atithi_private.property_memberships where user_id=staff;
+  update atithi_private.property_memberships set status='removed',removed_at=clock_timestamp() where user_id=staff and status='active';
   begin
     perform public.atithi_front_desk(staff,hotel,'read','{}');
     raise exception 'Revoked access';

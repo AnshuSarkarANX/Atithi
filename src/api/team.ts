@@ -12,13 +12,14 @@ export type Report={
   parties:{kind:'present'|'tomorrow'|'arrivals'|'departures'|'held'|'pending';day:string;guest:string;ref:string;legacy:boolean;guests:number;rooms:string[]}[]
   balances:{ref:string;guest:string;amount:string}[]
 }
+export type OccupancyDay = { day:string; used:number; capacity:number; observed?:boolean; partial?:boolean }
 export type Access = {
   denied?: string
   as_of: string
   hotels: { id: string; name: string; locality: string | null; role: Role
     status: 'draft' | 'published' | 'paused'; platform_paused: boolean; location:string; photo?:string
-    rooms:number; completed:string[]; missing:string[] | null
-    activity: {occupied?:number;present?:number;arrivals:number;tomorrow:number;departures:number;pending:number;reserved:number
+    rooms:number; completed:string[]; missing:string[] | null; daily?:OccupancyDay[]|null
+    activity: {occupied?:number;present?:number;upcoming?:number;guest_capacity?:number;arrivals:number;tomorrow:number;departures:number;pending:number;reserved:number
       occupancy?:number|null;operational?:number;vacant?:number;report?:Report} }[]
   invitations: (Invitation & { property_id: string; name: string })[]
   members?: { id: string; email: string; role: Role }[]
@@ -53,4 +54,24 @@ export async function readTeam(token: string, property: string | undefined, sign
 export async function changeTeam(token: string, action: TeamAction) {
   const result = await request(token, '', action)
   if (result.ok !== true) throw new Error('Check the latest hotel access before retrying.')
+}
+
+export type InvitationPreview = {
+  id:string; property_id:string; name:string; role:TeamRole; expires_at:string
+  description:string|null; kind:string|null; location:string; address:string|null; phone:string|null
+  facilities:string[]; photos:string[]; has_active_bookings:boolean
+}
+export async function readInvitation(token:string,id:string,signal:AbortSignal):Promise<InvitationPreview> {
+  const data=await request(token,'?'+new URLSearchParams({invitation_id:id}),undefined,signal)
+  if(data.denied||data.id!==id||!Array.isArray(data.photos))throw new Error(data.denied||'Invitation unavailable.')
+  return data
+}
+
+export type Portfolio = {hotels:Access['hotels'];as_of:string;portfolio:{
+  present:number;upcoming:number;occupied:number;operational:number;daily:OccupancyDay[]
+}}
+export async function readPortfolio(token:string,signal:AbortSignal):Promise<Portfolio> {
+  const data=await request(token,'?portfolio=1',undefined,signal)
+  if(data.denied||!Array.isArray(data.hotels)||!Array.isArray(data.portfolio?.daily))throw new Error(data.denied||'Portfolio unavailable.')
+  return data
 }

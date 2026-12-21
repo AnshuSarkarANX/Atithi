@@ -1,5 +1,9 @@
 # Atithi
 
+Role-account Phase 18 complete locally, including owner/staff daily occupancy dashboards. See the [Phase 18 release checklist](docs/v2/phases/18-role-accounts/HOW_TO_TEST.md) for the remaining deployment checks.
+
+Frontend animation uses Motion. `npm ci` installs the runtime library. The project includes the free Motion AI Kit skills in `.agents/skills/` and the Motion MCP configuration in `.codex/config.toml`. Open a new Codex session and enable the project MCP server if prompted. See [Motion AI Kit setup](https://motion.dev/docs/ai-kit-install).
+
 Meal selection revision requires migration `20261220000100_meal_policies.sql` after child room policies. Redeploy hotel-selection and property-inventory along with the updated Edge handlers. Configure hotel-level child meal pricing in Rooms and meals.
 
 Hotel page revision uses Yet Another React Lightbox with the existing signed photo URLs. Run npm install to install dependencies from the lockfile. Redeploy hotel-selection, marketplace, reservations and property-rates with shared guest-assignment validation when releasing these frontend changes.

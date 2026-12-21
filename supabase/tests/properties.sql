@@ -91,17 +91,23 @@ begin
   begin
     perform public.atithi_reserve(operator_id,jsonb_build_object(
       'room_id',unit,'check_in',today,'check_out',today+1,'guests',1,'meals','{}'::jsonb));
-    raise exception 'Foreign quote accepted';
-  exception when sqlstate 'PT409' then null; end;
+    raise exception 'Owner quote accepted';
+  exception when sqlstate 'PT403' then null; end;
+  begin
+    perform public.atithi_my_bookings(operator_id);
+    raise exception 'Owner booking history available';
+  exception when sqlstate 'PT403' then null; end;
+  begin
+    perform public.atithi_communication(operator_id,'mine','{}');
+    raise exception 'Owner guest inquiries available';
+  exception when sqlstate 'PT403' then null; end;
 
   result := public.atithi_owner_inventory(operator_id);
   if result::text like '%'||other::text||'%' then raise exception 'Foreign inventory returned'; end if;
   result := public.atithi_availability(today,today+1,1);
   if result::text like '%'||unit::text||'%' or result::text like '%'||meal::text||'%'
     or public.atithi_foundation_status() <> before_counts
-    or public.atithi_my_bookings(operator_id) <> '[]'::jsonb
     or public.atithi_communication(operator_id,'owner_inquiries','{}')::text like '%'||inquiry::text||'%'
-    or public.atithi_communication(operator_id,'mine','{}') <> '[]'::jsonb
     or public.atithi_notification_page(operator_id,false,0) <> '[]'::jsonb
     or public.atithi_unread_notifications(operator_id) <> '{"unread_count":0}'::jsonb
     then raise exception 'Cross-property read'; end if;

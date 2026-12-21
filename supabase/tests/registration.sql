@@ -83,8 +83,8 @@ begin
   if public.atithi_availability(day,day+1,1)->'rooms'<>'[]' then raise exception 'Paused inventory visible'; end if;
   begin
     perform public.atithi_reserve(person,'{}');
-    raise exception 'Paused quote allowed';
-  exception when sqlstate 'PT409' then null; end;
+    raise exception 'Owner quote allowed';
+  exception when sqlstate 'PT403' then null; end;
 end;
 $$;
 rollback;

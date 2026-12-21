@@ -30,8 +30,10 @@ begin
   if not exists (select 1 from cron.job where jobname='atithi-expire-holds' and active) then
     raise exception 'Automatic cleanup is not scheduled';
   end if;
-  insert into auth.users(id,email) values (guest,guest::text||'@example.invalid'),
-    (other_guest,other_guest::text||'@example.invalid');
+  insert into auth.users(id,email,email_confirmed_at) values (guest,guest::text||'@example.invalid',now()),
+    (other_guest,other_guest::text||'@example.invalid',now());
+  insert into auth.identities(user_id,provider_id,provider,identity_data)
+    select id,id::text,'google',jsonb_build_object('email',email,'email_verified',true) from auth.users where id in (guest,other_guest);
   insert into atithi_private.room_categories(id,name) values(category,category::text);
   insert into public.rooms(id,code,name,capacity,nightly_rate_inr,category_id) values(room,room::text,'Test twin',2,101.05,category);
   insert into atithi_private.room_categories(id,name,advance_booking_enabled,advance_percent)

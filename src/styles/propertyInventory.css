@@ -1,19 +1,19 @@
-.stock nav { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; padding: .6rem 0; }
+.stock nav { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; padding: 0.45rem 0; }
 .stock section { scroll-margin-top: 6rem; }
-.stock .stock-item { border-top: 1px solid #d6d5c6; padding-block: .6rem; }
+.stock .stock-item { border-top: 1px solid #d6d5c6; padding-block: 0.45rem; }
 .stock .stock-item .team-line > div { flex: 1 1 12rem; }
-.stock .stock-form { margin: .6rem 0 1rem; padding: 1rem; background: #f3eddf; border-radius: .45rem; }
+.stock .stock-form { margin: .6rem 0 1rem; padding: 0.75rem; background: #f3eddf; border-radius: .45rem; }
 .stock fieldset { min-width: 0; margin: 0; padding: 0; border: none; }
 .stock legend { font: 600 1.3rem 'Spectral',serif; }
 .stock-fields { display: grid; gap: 1rem; margin-block: 1rem 1.4rem; align-items: end; }
 .stock label, .stock-fields > * { min-width: 0; }
 .stock :is(input,select,textarea) { width: 100%; font-weight: 400; }
-.stock textarea { padding: .6rem .9rem; background: #fffaf1; border: 1px solid #738775; border-radius: .4rem; resize: vertical; }
+.stock textarea { padding: 0.45rem 0.675rem; background: #fffaf1; border: 1px solid #738775; border-radius: .4rem; resize: vertical; }
 .stock :is(input,textarea)::placeholder { color: #526558; }
 .stock .stock-active { display: flex; align-items: center; gap: .6rem; min-height: 44px; }
 .stock .stock-active input { width: 1.25rem; min-height: 1.25rem; accent-color: #123a28; }
 .stock button:disabled { cursor: not-allowed; }
-.stock-gallery summary { cursor: pointer; text-decoration: underline; text-underline-offset: .2em; padding: .55rem 0; }
+.stock-gallery summary { cursor: pointer; text-decoration: underline; text-underline-offset: .2em; padding: 0.4125rem 0; }
 .stock-gallery input::file-selector-button { color: #123a28; text-decoration: underline; cursor: pointer; margin-right: .6rem; }
 .stock-photos { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(13rem,100%),1fr)); gap: 1rem; }
 .stock-photos img { width: 100%; max-height: 16rem; aspect-ratio: 4/3; object-fit: cover; border-radius: .4rem; margin-bottom: .5rem; }

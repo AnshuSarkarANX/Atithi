@@ -77,7 +77,7 @@ function Editor({ initial, session }: { initial: Listing; session: Session }) {
       data.set('revision',String(saved.revision))
       return registration(token,id,data)
     },
-    onSuccess: (saved,{action,next}) => {
+    onSuccess: async (saved,{action,next}) => {
       setRecord(saved)
       setDetails(saved.details ?? {})
       if (file) {
@@ -88,6 +88,7 @@ function Editor({ initial, session }: { initial: Listing; session: Session }) {
       void cache.invalidateQueries({queryKey:['property-team',session.user.id]})
       void cache.invalidateQueries({queryKey:['availability']})
       toast.success(action === 'save' ? 'Listing saved.' : action === 'pause' ? 'Listing paused.' : 'Hotel published.')
+      if (!initial.property_id) await cache.invalidateQueries({queryKey:['account-profile',session.user.id]})
       if (section) navigate('/partner/'+id+'/dashboard',{replace:true})
       else if (!initial.property_id) navigate('/partner/' + id + '/registration?step=' + (next ?? 4), {replace:true})
       else move(next ?? 4)

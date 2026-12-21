@@ -2,16 +2,18 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readdirSync, readFileSync, mkdtempSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import process from 'node:process'
 
 const { default: EmbeddedPostgres } = await import(pathToFileURL(resolve(process.argv[2],
   'node_modules/embedded-postgres/dist/index.js')).href)
+const databaseDir = mkdtempSync(join(resolve(tmpdir()), 'atithi-property-'))
 const pg = new EmbeddedPostgres({
-  databaseDir: mkdtempSync(join(tmpdir(), 'atithi-property-')), port: Number(process.argv[3] ?? 55472),
-  user: 'postgres', password: randomUUID(), persistent: false,
+  databaseDir, port: Number(process.argv[3] ?? 55472),
+  user: 'postgres', password: randomUUID(), persistent: true,
   postgresFlags: ['-c', 'listen_addresses=127.0.0.1'], onLog: () => {},
 })
 const sql = file => readFileSync('supabase/' + file, 'utf8')
@@ -30,6 +32,12 @@ const registrationMigration = sql('migrations/20261217000300_registration.sql') 
   '\n' + sql('migrations/20261218000100_operations.sql') +
   '\n' + sql('migrations/20261218000200_child_policies.sql') +
   '\n' + sql('migrations/20261220000100_meal_policies.sql')
+const lifecycleMigration = sql('migrations/20261221000100_membership_lifecycle.sql')
+const accountRoleMigration = sql('migrations/20261221000200_canonical_account_roles.sql')
+const roleTransitionMigration = sql('migrations/20261221000300_atomic_account_transitions.sql')
+const guestRoleMigration = sql('migrations/20261221000400_guest_role_guards.sql')
+const inviteNotificationMigration = sql('migrations/20261221000500_staff_invitation_notifications.sql')
+const portfolioMigration = sql('migrations/20261221000600_portfolio_occupancy.sql')
 const tables = ['public.rooms','public.meal_options','public.bookings','atithi_private.inventory_settings',
   'atithi_private.room_categories','atithi_private.inquiries','atithi_private.notifications',
   'atithi_private.profiles','atithi_private.role_allowlist']
@@ -108,12 +116,65 @@ try {
   await query(membershipMigration)
   await query(registrationMigration)
   assert.deepEqual(await snapshot(), before)
+  // Rehearse a genuine V2 upgrade before applying the lifecycle migration to the original fixture.
+  await query('savepoint lifecycle_rehearsal')
+  const lifecycleOwner = randomUUID(), lifecycleStaff = randomUUID()
+  const lifeA = randomUUID(), lifeB = randomUUID()
+  for (const id of [lifecycleOwner,lifecycleStaff]) {
+    await client.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())',[id,id+'@example.invalid'])
+    await client.query(`insert into auth.identities(user_id,provider_id,provider,identity_data)
+      select id,id::text,'google',jsonb_build_object('email',email,'email_verified',true) from auth.users where id=$1`,[id])
+  }
+  for (const hotel of [lifeA,lifeB]) {
+    await client.query('insert into atithi_private.properties(id,slug,name) values($1,$2,$2)',[hotel,hotel])
+    await client.query("insert into atithi_private.property_memberships(property_id,user_id,role) values($1,$2,'owner')",[hotel,lifecycleOwner])
+  }
+  await client.query("insert into atithi_private.property_memberships(property_id,user_id,role) values($1,$2,'manager')",[lifeA,lifecycleStaff])
+  await client.query(`insert into atithi_private.team_events(property_id,actor_id,action,member_id,new_role,created_at)
+    values($1,$2,'accept',$2,'manager',timestamptz '2026-01-01 12:00:00+00')`,[lifeA,lifecycleStaff])
+  await query('savepoint lifecycle_conflict')
+  await client.query("insert into atithi_private.property_memberships(property_id,user_id,role) values($1,$2,'receptionist')",[lifeB,lifecycleStaff])
+  await assert.rejects(query(lifecycleMigration),{code:'PT409'})
+  await query('rollback to lifecycle_conflict')
+  await query('savepoint lifecycle_mixed')
+  await client.query("insert into atithi_private.property_memberships(property_id,user_id,role) values($1,$2,'owner')",[lifeB,lifecycleStaff])
+  await assert.rejects(query(lifecycleMigration),{code:'PT409'})
+  await query('rollback to lifecycle_mixed')
+  await query('savepoint lifecycle_email_conflict')
+  const duplicateIdentity = randomUUID()
+  await client.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())',[duplicateIdentity,lifecycleStaff+'@example.invalid'])
+  await client.query(`insert into auth.identities(user_id,provider_id,provider,identity_data)
+    select id,id::text,'google',jsonb_build_object('email',email,'email_verified',true) from auth.users where id=$1`,[duplicateIdentity])
+  await assert.rejects(query(lifecycleMigration),{code:'PT409'})
+  await query('rollback to lifecycle_email_conflict')
+  const oldMemberships = (await query('select property_id,user_id,role from atithi_private.property_memberships order by property_id,user_id')).rows
+  await query(lifecycleMigration)
+  assert.deepEqual((await query('select property_id,user_id,role from atithi_private.property_memberships order by property_id,user_id')).rows,oldMemberships)
+  const joined = (await client.query('select joined_at,joined_at_estimated,status,removed_at,id from atithi_private.property_memberships where property_id=$1 and user_id=$2',[lifeA,lifecycleStaff])).rows[0]
+  assert.equal(joined.joined_at.toISOString(),'2026-01-01T12:00:00.000Z')
+  assert.equal(joined.joined_at_estimated,false)
+  assert.equal(joined.status,'active')
+  assert.equal(joined.removed_at,null)
+  assert.ok(joined.id)
+  assert.equal((await client.query('select count(*)::int as count from atithi_private.property_memberships where user_id=$1 and joined_at_estimated',[lifecycleOwner])).rows[0].count,2)
+  await query('rollback to lifecycle_rehearsal')
+  await query(lifecycleMigration)
+  await query(accountRoleMigration)
+  await query(roleTransitionMigration)
+  await query(guestRoleMigration)
+  await query(inviteNotificationMigration)
+  await query(portfolioMigration)
+  assert.deepEqual(await snapshot(),before)
+  process.stdout.write('Membership lifecycle conflicts, backfill and preservation passed\n')
   process.stdout.write('Upgrade and rollback passed. Original rows ' +
     JSON.stringify(Object.fromEntries(Object.entries(before).map(([k,v]) => [k,v.length]))) + '\n')
   await checkSuites(true)
   await query('rollback')
   process.stdout.write('Clean replay with seed applied twice\n')
   await query('begin;\n' + migration + '\n' + membershipMigration + '\n' + registrationMigration + '\ncommit;')
+  await client.query({text:lifecycleMigration, queryMode:'extended'})
+  process.stdout.write('Membership lifecycle standalone extended-protocol migration passed\n')
+  await query('begin;\n' + accountRoleMigration + '\n' + roleTransitionMigration + '\n' + guestRoleMigration + '\n' + inviteNotificationMigration + '\n' + portfolioMigration + '\ncommit;')
   await query(sql('seed.sql'))
   const seeded = await snapshot()
   await query(sql('seed.sql'))
@@ -133,6 +194,66 @@ try {
   const other = pg.getPgClient()
   await other.connect()
   try {
+    const candidate = randomUUID()
+    const legacy = (await query('select atithi_private.legacy_property() as id')).rows[0].id
+    await client.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())',[candidate,candidate+'@example.invalid'])
+    const assignment = 'insert into atithi_private.property_memberships(property_id,user_id,role) values($1,$2,\'manager\')'
+    const staffRace=await Promise.allSettled([client.query(assignment,[hotel,candidate]),other.query(assignment,[legacy,candidate])])
+    assert.equal(staffRace.filter(r=>r.status==='fulfilled').length,1)
+    assert.equal(staffRace.find(r=>r.status==='rejected').reason.code,'23505')
+    await client.query("update atithi_private.property_memberships set status='removed',removed_at=clock_timestamp() where user_id=$1 and status='active'",[candidate])
+    process.stdout.write('Concurrent staff assignment constraint passed\n')
+    // Real team and registration RPCs must share the account lock, even across hotels.
+    const secondHotel = randomUUID()
+    const registration = 'select public.atithi_registration($1,$2,$3) result'
+    const team = 'select public.atithi_team($1,$2,$3) result'
+    await client.query(registration,[owner,'create',{property_id:secondHotel,details:{name:'Second fixture'}}])
+    for (const mode of ['two accepts','create versus accept','owner draft first']) {
+      const person = randomUUID(), draft = randomUUID()
+      await client.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())',[person,person+'@example.invalid'])
+      await client.query(`insert into auth.identities(user_id,provider_id,provider,identity_data)
+        select id,id::text,'google',jsonb_build_object('email',email,'email_verified',true) from auth.users where id=$1`,[person])
+      const invites = []
+      for (const property_id of [hotel,secondHotel]) {
+        await client.query(team,[owner,'invite',{property_id,email:person+'@example.invalid',role:'manager'}])
+        const {rows} = await client.query('select id from atithi_private.property_invitations where property_id=$1 and email=$2',[property_id,person+'@example.invalid'])
+        invites.push({property_id,invitation_id:rows[0].id})
+      }
+      const createDraft = connection => connection.query(registration,
+        [person,'create',{property_id:draft,details:{name:'Contested draft'}}])
+      let outcomes
+      if (mode==='owner draft first') {
+        await client.query('begin')
+        try {
+          const created = await createDraft(client)
+          const waiting = Promise.allSettled([other.query(team,[person,'accept',invites[0]])])
+          await client.query('commit')
+          outcomes = [...await waiting,{status:'fulfilled',value:created}]
+        } catch (error) {
+          await client.query('rollback')
+          throw error
+        }
+        assert.equal(outcomes[0].status,'rejected')
+      } else {
+        outcomes = await Promise.allSettled([
+          client.query(team,[person,'accept',invites[0]]),
+          mode==='two accepts' ? other.query(team,[person,'accept',invites[1]]) : createDraft(other)
+        ])
+      }
+      assert.equal(outcomes.filter(r=>r.status==='fulfilled').length,1)
+      const failed=outcomes.find(r=>r.status==='rejected')
+      assert.ok(['PT403','PT409'].includes(failed.reason.code),failed.reason.message)
+      const {rows:[profile]}=await client.query('select role,assigned_hotel_id from public.atithi_marketplace_account_profile($1)',[person])
+      const {rows:[count]}=await client.query('select count(*)::int n from atithi_private.active_memberships where user_id=$1',[person])
+      assert.equal(count.n,1)
+      assert.equal(profile.role,outcomes[0].status==='fulfilled'||mode==='two accepts'?'staff':'owner')
+      const {rowCount}=await client.query('select id from atithi_private.properties where id=$1',[draft])
+      assert.equal(rowCount,profile.role==='owner'?1:0)
+      const {rows:[pending]}=await client.query('select count(*)::int n from atithi_private.property_invitations where email=$1',[person+'@example.invalid'])
+      assert.equal(pending.n,profile.role==='owner'?2:1)
+      process.stdout.write('Atomic account '+mode+' passed\n')
+    }
+
     const results = await Promise.allSettled([client,other].map(connection =>
       connection.query("select public.atithi_registration($1,'complete',$2)",
         [owner,{property_id:hotel,revision:1,details:{facilities:['Parking']}}])))
@@ -163,14 +284,18 @@ try {
     process.stdout.write('Concurrent maintenance and reservation passed\n')
     await client.query(`update atithi_private.properties set registration=registration||
       '{"policies":{"confirmation":"approval"}}' where id=$1`,[hotel])
-    const second = randomUUID()
-    await client.query("insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())",[second,second+'@example.invalid'])
+    const first = randomUUID(), second = randomUUID()
+    for (const person of [first,second]) {
+      await client.query("insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())",[person,person+'@example.invalid'])
+      await client.query(`insert into auth.identities(user_id,provider_id,provider,identity_data)
+        select id,id::text,'google',jsonb_build_object('email',email,'email_verified',true) from auth.users where id=$1`,[person])
+    }
     const stay = (await client.query(`select jsonb_build_object('slug',slug,'check_in',current_date+15,
       'check_out',current_date+17,'guests',2,'name','Fixture','phone','9999999999','requests','') as payload
       from atithi_private.properties where id=$1`,[hotel])).rows[0].payload
     stay.choices = Array(2).fill({type:type.id,adults:1,children:[],plan:{},servings:{}})
     const checkout = 'select public.atithi_checkout($1,$2,$3,$4) as result'
-    const requests = await Promise.all([owner,second].map(async guest=>{
+    const requests = await Promise.all([first,second].map(async guest=>{
       const quote = (await client.query(checkout,[guest,stay,null,null])).rows[0].result
       return [guest,stay,randomUUID(),quote.version]
     }))
@@ -227,7 +352,7 @@ try {
     const messages='select public.atithi_messages($1,$2,$3) as result'
     const slug=(await client.query('select slug from atithi_private.properties where id=$1',[hotel])).rows[0].slug
     const question={slug,message:'Breakfast?',request:randomUUID(),alternate:null}
-    const inquiries=await Promise.all([client,other].map(conn=>conn.query(messages,[owner,'ask',question])))
+    const inquiries=await Promise.all([client,other].map(conn=>conn.query(messages,[first,'ask',question])))
     const thread=inquiries[0].rows[0].result.id
     assert.equal(inquiries[1].rows[0].result.id,thread)
     const replies=await Promise.allSettled([client,other].map((conn,i)=>conn.query(messages,
@@ -253,4 +378,9 @@ try {
 } finally {
   await client.end()
   await pg.stop()
+  // Windows may briefly retain handles to the stopped disposable cluster.
+  // Only remove the exact directory created above, with bounded retries.
+  assert.equal(dirname(resolve(databaseDir)), resolve(tmpdir()))
+  assert.ok(basename(databaseDir).startsWith('atithi-property-'))
+  await rm(databaseDir, { recursive: true, force: true, maxRetries: 12, retryDelay: 250 })
 }

@@ -1,5 +1,22 @@
 # Marketplace requirements
 
+## Exclusive marketplace accounts (Phase 18)
+
+Implemented locally. Hosted rollout remains subject to the [release checklist](phases/18-role-accounts/HOW_TO_TEST.md). These requirements supersede the earlier mixed-role behavior upon coordinated release.
+
+| Account | Entry and behavior |
+|---|---|
+| Visitor | Destination search, List your property button and Sign in text link. |
+| Guest | Google sign-in defaults to guest. Marketplace, bookings, inquiries, notifications and My account remain available. |
+| Owner | List your property preserves registration intent through Google sign-in. First successfully saved hotel draft creates owner membership and switches to the portfolio homepage. Multiple owned hotels are allowed. Owner cannot book or accept staff invitations. |
+| Invited guest | Pending invitation appears in the personal notifications inbox after verified sign-in, including invitations sent before account creation. Preview shows hotel details, designation and expiry. Accept requires acknowledgement of the personal-booking warning when applicable. |
+| Staff | Exactly one active hotel. Sign-in opens its dashboard with designation-appropriate actions. No guest booking actions. Personal active/upcoming bookings appear read-only in My account. |
+| Removed staff | Revocation retains membership history, immediately restores guest role and denies subsequent protected hotel requests. Personal bookings and hotel booking records remain intact. |
+
+Membership is derived server-side from verified Auth identity and active property memberships. Verified normalized Google email matches invitations. Manager and Receptionist retain existing permissions. Cross-role transitions serialize by account before hotel locking. Staff cannot register hotels or accept additional invitations. Legacy owner and platform authority remain separate. Invitation acceptance rechecks recipient, owner authority, expiry, current account role and booking acknowledgement. Failed acceptance retains the invitation, and provider reconciliation continues independently for previously initiated payments. Active staff bookings cover nonexpired holds, approval-pending, confirmed, checked-in and relevant partially completed stays; terminal past stays are excluded.
+
+Owner homepage shows hotel previews, current guests, upcoming confirmed reservation counts and weighted daily occupancy across owned hotels. The owner navbar contains Add hotel. The assigned staff dashboard includes room and guest-capacity pies. Daily Chart.js line charts offer 6-month/year ranges and three-month hotel previews; historical occupancy represents actual recorded completed room-nights divided by operational capacity, with unavailable history left blank and historical capacity estimated when activation history is missing. Current occupancy determines the entire line and border color: green at 70% or higher, yellow from 40% to below 70%, red below 40%, neutral when unavailable. Upcoming count uses distinct confirmed arrivals still outstanding, including today. Individual hotel pending approval is separate. The final curves use monotone interpolation through actual daily values. See [database design](DATABASE.md) and [final review](phases/18-role-accounts/REVIEW.md).
+
 Show Sign out only on My account for every role. Use one personal Notifications inbox. Redirect legacy notification links to current alerts and history. Keep hotel alerts scoped to the selected hotel.
 
 Atithi connects travellers with independently operated hotels in India. Every hotel has isolated inventory, operational records and permissions. One Google account can book as a guest and belong to multiple hotels with different roles.

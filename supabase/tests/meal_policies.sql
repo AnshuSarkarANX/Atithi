@@ -15,7 +15,7 @@ declare
 begin
   insert into auth.users(id,email,email_confirmed_at) select id,id::text||'@example.invalid',now() from unnest(array[owner,guest]) id;
   insert into auth.identities(user_id,provider_id,provider,identity_data)
-    select id,id::text,'google',jsonb_build_object('email',email,'email_verified',true) from auth.users where id=owner;
+    select id,id::text,'google',jsonb_build_object('email',email,'email_verified',true) from auth.users where id in (owner,guest);
   perform public.atithi_registration(owner,'create',jsonb_build_object('property_id',hotel,'details','{"name":"Meal fixture","state":"Assam","locality":"Tenga"}'::jsonb));
   update atithi_private.properties set status='published' where id=hotel;
   data:=public.atithi_property_inventory(owner,hotel,'{"kind":"type","name":"Family","beds":"Four beds","capacity":"4","rate":"500","advance":"25"}');

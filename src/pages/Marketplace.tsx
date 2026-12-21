@@ -48,8 +48,9 @@ function HotelCard({hotel,nights}:{hotel:Result;nights:number}) {
 
 function SearchResults({params}:{params:URLSearchParams}) {
   const [,setParams]=useSearchParams()
+  const hasDestination=params.has('q')
   const query=useQuery({queryKey:['marketplace',params.toString()],queryFn:({signal})=>searchHotels(params,signal),
-    retry:false,refetchInterval:300000})
+    enabled:hasDestination,retry:false,refetchInterval:300000})
   const data=query.data
   const nights=(Date.parse(params.get('check_out')??'')-Date.parse(params.get('check_in')??''))/86400000
   function update(next:URLSearchParams,page=1) {
@@ -66,19 +67,30 @@ function SearchResults({params}:{params:URLSearchParams}) {
     update(next)
   }
   const drawer=useRef<HTMLDialogElement>(null)
+  const filterButton=useRef<HTMLButtonElement>(null)
   const [drawerOpen,setDrawerOpen]=useState(false)
   useLayoutEffect(()=>{
     if(!drawerOpen)return
     const dialog=drawer.current!
+    const trigger=filterButton.current
     dialog.showModal()
     const overflow=document.body.style.overflow
     document.body.style.overflow='hidden'
-    return ()=>{dialog.close();document.body.style.overflow=overflow}
+    const desktop=window.matchMedia('(min-width: 58rem)')
+    const onResize=()=>{if(desktop.matches)setDrawerOpen(false)}
+    desktop.addEventListener('change',onResize)
+    return ()=>{
+      desktop.removeEventListener('change',onResize)
+      dialog.close()
+      document.body.style.overflow=overflow
+      if(!desktop.matches&&trigger?.isConnected)trigger.focus({preventScroll:true})
+    }
   },[drawerOpen])
   const current=params.get('kind')
   const kinds=new Set([...(data?.kinds??[]),...(current?[current]:[])])
   const active=filterKeys.filter(k=>params.has(k)).length
   const fields=<form key={params.toString()} onSubmit={apply}>
+      <div className="filter-options">
         <fieldset><legend>Full stay price (₹)</legend><div className="price-filter">
           <label>Min<input name="min" type="number" min="0" step=".01" defaultValue={params.get('min')??''}/></label>
           <label>Max<input name="max" type="number" min="0" step=".01" defaultValue={params.get('max')??''}/></label>
@@ -87,35 +99,44 @@ function SearchResults({params}:{params:URLSearchParams}) {
           {[...kinds].map(k=><option key={k}>{k}</option>)}</select></label>
         {Object.entries(filters).map(([key,label])=><label className="check" key={key}>
           <input type="checkbox" name={key} value="1" defaultChecked={params.has(key)}/>{label}</label>)}
+      </div>
         <footer className="filter-actions"><button>Apply filters</button> <button type="button" className="reset" onClick={()=>apply()}>Clear</button></footer>
       </form>
-  return <div className="market-results">
-    <aside className="desktop-filters"><details open><summary>Filters{active?" ("+active+")":""}</summary>{fields}</details></aside>
-    <button className="mobile-filters" onClick={()=>setDrawerOpen(true)}>Filters{active?" ("+active+")":""}</button>
-    {drawerOpen&&<dialog className="filter-drawer" ref={drawer} aria-labelledby="filter-heading" onCancel={()=>setDrawerOpen(false)} onClick={e=>{if(e.target===e.currentTarget)setDrawerOpen(false)}}><div className="filter-content"><header><h2 id="filter-heading">Filters</h2><button type="button" aria-label="Close filters" onClick={()=>setDrawerOpen(false)}>Close</button></header>{fields}</div></dialog>}
-    <section aria-label="Search results">
-      <div className="result-line">
-        <h2>Available stays</h2>
-        <label>Sort by<select value={params.get('sort')??'relevance'} onChange={e=>{
-          const next=new URLSearchParams(params)
-          next.set('sort',e.target.value)
-          update(next)
-        }}><option value="relevance">Relevance</option><option value="low">Lowest price</option><option value="high">Highest price</option></select></label>
-      </div>
-      {query.isPending&&<p role="status">Checking rooms for every night…</p>}
-      {query.isError&&<p role="alert">{query.error.message} <button onClick={()=>void query.refetch()}>Retry</button></p>}
-      {data&&<>
-        <p role="status">{data.total||data.alternatives.length?(data.total+data.alternatives.length)+' '+(data.total+data.alternatives.length===1?'property':'properties')+' available for your stay':
-          'No exact matches available'}</p>
-        {[...data.hotels,...data.alternatives].map(h=><HotelCard key={h.slug} hotel={h} nights={nights}/>)}
-        {data.pages>1&&<nav aria-label="Result pages" className="result-line">
-          <button disabled={data.page===1} onClick={()=>update(new URLSearchParams(params),data.page-1)}>Previous</button>
-          <span>Page {data.page} of {data.pages}</span>
-          <button disabled={data.page===data.pages} onClick={()=>update(new URLSearchParams(params),data.page+1)}>Next</button>
-        </nav>}
-      </>}
-    </section>
-  </div>
+  const mobileFilter=hasDestination?<button ref={filterButton} className="mobile-filters" type="button" aria-haspopup="dialog"
+    aria-expanded={drawerOpen} aria-controls={drawerOpen?'mobile-filter-dialog':undefined} onClick={()=>setDrawerOpen(true)}>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#fffaf1"/><circle cx="16" cy="12" r="2" fill="#fffaf1"/><circle cx="10" cy="18" r="2" fill="#fffaf1"/></svg>
+    Filters{active?" ("+active+")":""}</button>:undefined
+  return <>
+    <HotelSearch params={params} home={false} filterAction={mobileFilter}/>
+    {hasDestination&&<div className="market-results">
+      <aside className="desktop-filters" aria-label="Filters"><h2 className="desktop-filter-heading">Filters{active?" ("+active+")":""}</h2>{fields}</aside>
+      {drawerOpen&&<dialog id="mobile-filter-dialog" className="filter-drawer" ref={drawer} aria-labelledby="filter-heading" onCancel={()=>setDrawerOpen(false)} onClick={e=>{if(e.target===e.currentTarget)setDrawerOpen(false)}}><div className="filter-content"><header><h2 id="filter-heading">Filters</h2><button type="button" aria-label="Close filters" onClick={()=>setDrawerOpen(false)}>Close</button></header>{fields}</div></dialog>}
+      <section className="market-results-panel" aria-label="Search results">
+        <div className="result-line">
+          <h2>Available stays</h2>
+          <label>Sort by<select value={params.get('sort')??'relevance'} onChange={e=>{
+            const next=new URLSearchParams(params)
+            next.set('sort',e.target.value)
+            update(next)
+          }}><option value="relevance">Relevance</option><option value="low">Lowest price</option><option value="high">Highest price</option></select></label>
+        </div>
+        {query.isPending&&<p role="status">Checking rooms for every night…</p>}
+        {query.isError&&<p role="alert">{query.error.message} <button onClick={()=>void query.refetch()}>Retry</button></p>}
+        {data&&<p role="status" className="market-result-count">{data.total||data.alternatives.length?(data.total+data.alternatives.length)+' '+(data.total+data.alternatives.length===1?'property':'properties')+' available for your stay':
+            'No exact matches available'}</p>}
+        <div className="market-hotel-list" role="region" aria-label="Hotels" tabIndex={0}>
+        {data&&<>
+          {[...data.hotels,...data.alternatives].map(h=><HotelCard key={h.slug} hotel={h} nights={nights}/>)}
+          {data.pages>1&&<nav aria-label="Result pages" className="result-line">
+            <button disabled={data.page===1} onClick={()=>update(new URLSearchParams(params),data.page-1)}>Previous</button>
+            <span>Page {data.page} of {data.pages}</span>
+            <button disabled={data.page===data.pages} onClick={()=>update(new URLSearchParams(params),data.page+1)}>Next</button>
+          </nav>}
+        </>}
+        </div>
+      </section>
+  </div>}
+  </>
 }
 
 export default function Marketplace({results=false}:{results?:boolean}) {
@@ -125,23 +146,21 @@ export default function Marketplace({results=false}:{results?:boolean}) {
   const secondary=address.filter(part=>part.toLowerCase()!=='india').join(', ')
   const {session}=useAccountAccess()
   const {headerRef,menuOpen,setMenuOpen}=useMobileMenu()
-  return <div className={'guest-site marketplace'+(results?'':' guest-site-home')}>
+  return <div className={'guest-site marketplace'+(results?' marketplace-results':' guest-site-home')}>
     <header className="guest-nav" ref={headerRef}>
       <Link className="guest-brand" to="/">Atithi</Link>
       <button className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="guest-navigation" onClick={()=>setMenuOpen(!menuOpen)}>
         <span className="menu-icon" aria-hidden="true"/><span className="menu-toggle-label">Menu</span></button>
       <nav id="guest-navigation" className={menuOpen?'navigation-open':''} aria-label="Guest navigation" onClick={()=>setMenuOpen(false)}>
-        <Link to="/partner/register">List your property</Link>
+        <Link className="list-property-link" to="/partner/register">List your property</Link>
         {session&&<Link to="/account/bookings">My bookings</Link>}
-        {session&&<Link to="/partner">My hotels</Link>}
         {session&&<AlertLink session={session}/>}
         <Link to="/account">{session?'My account':'Sign in'}</Link>
       </nav>
     </header>
     <main className="guest-main">
       {results?<div className="search-title"><div className="destination-title min-w-0"><h1 className="truncate" title={place}>{place}</h1>{secondary&&<small className="truncate" title={secondary}>{secondary}</small>}</div><Link to="/">Change destination</Link></div>:<div className="guest-hero"><h1>Where in<br/><em>India?</em></h1></div>}
-      <HotelSearch key={'form-'+params.toString()} params={params} home={!results}/>
-      {results&&params.has('q')&&<SearchResults key={'results-'+params.toString()} params={params}/>}
+      {results?<SearchResults key={'results-'+params.toString()} params={params}/>:<HotelSearch key={'form-'+params.toString()} params={params} home/>}
     </main>
   </div>
 }

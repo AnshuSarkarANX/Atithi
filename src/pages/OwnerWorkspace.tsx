@@ -2,7 +2,6 @@ import type { Session } from '@supabase/supabase-js'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { ownerInventory } from '@/api/inventory'
-import { AlertLink } from './Messages'
 
 const icons = {
   dashboard: 'M3 10 12 3l9 7v10h-6v-6H9v6H3z',
@@ -17,7 +16,7 @@ function Icon({ name }: { name: keyof typeof icons }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={icons[name]} /></svg>
 }
 
-export function OwnerNavigation({ view, section, session, open, onNavigate }: {
+export function OwnerNavigation({ view, section, open, onNavigate }: {
   view: string; section: string | null; session: Session; open: boolean; onNavigate: () => void
 }) {
   const link = (label: string, to: string, icon: keyof typeof icons, active: boolean) =>
@@ -29,9 +28,6 @@ export function OwnerNavigation({ view, section, session, open, onNavigate }: {
     <div className="owner-nav-group">
       {link('My hotels', '/partner', 'categories', false)}
       {link('My account', '/account', 'dashboard', view === 'account')}
-      <div className="owner-nav-item">
-        <Icon name="notifications" /><AlertLink session={session} />
-      </div>
       {link('Inquiries', '/account/owner-inquiries', 'inquiries', view === 'owner_inquiries')}
     </div>
     <div className="owner-nav-group">
@@ -40,7 +36,6 @@ export function OwnerNavigation({ view, section, session, open, onNavigate }: {
       {link('Meals', '/account/inventory?section=meals', 'meals', view === 'inventory' && section === 'meals')}
       {link('Categories', '/account/inventory?section=categories', 'categories', view === 'inventory' && section === 'categories')}
     </div>
-    <Link className="owner-property-link" to="/property" onClick={onNavigate}>Browse property <span aria-hidden="true">↗</span></Link>
   </nav>
 }
 

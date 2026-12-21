@@ -1,0 +1,70 @@
+# 18.1 · Authorization and route audit
+
+Scope: current repository migrations/handlers and React routes, not hosted deployment state. Static findings verified against source. No application changes in this step. All future checks use verified Auth UUID and database-derived exclusive marketplace role; property access remains separate and per hotel.
+
+## Identity, membership and role transitions
+
+| Current mechanism | Current behavior | Required change and step |
+|---|---|---|
+| `account-profile/index.ts` → `public.atithi_account_profile` (20261210000200) | V1 profiles default guest; roles from verified Google email allow-list. V2 owner or manager may still have guest profile. | New canonical V2 role resolver, preserve legacy-specific authority (18.3). |
+| `verifyUser` (`_shared/database.ts`) | Verifies bearer via Auth `getUser` then `atithi_access_enabled` suspension RPC. No account role/membership in result. | Keep identity and suspension gate; assert role in relevant database transactions, do not rely on JWT role (18.3–18.5). |
+| `property_memberships` (20261217000100) | PK `(property_id,user_id)`, role owner/manager/receptionist; no status/date history. No global staff limit or mixed-role constraint. | Extend with active/removed history, timestamps, single active staff index, account-wide transition serialization (18.2, 18.4). |
+| `verified_accounts`, `legacy_owners`, `active_memberships` (20261217000200) | Verified Google identity checked every view read. Legacy owners dynamically authorized from allow-list; raw stale legacy owner rows excluded. Other memberships simply counted across hotels. | Preserve dynamic legacy authority and verified identity. Exclude removed membership and prevent cross-role conflicts. Resolve preflight blockers before applying constraints (18.2–18.3). |
+| `atithi_private.atithi_team` (20261217000200; moved private in 20261217000400; public wrapper latest 20261217001300) | Invite locks selected hotel, validates owner and recipient email; accept only checks membership at that hotel, allowing another hotel and mixed roles. Revoke hard-deletes row. Team events record action. | Lock account across hotels, reject owner or already-active staff acceptance, append/revoke membership history, role change atomic. Update underlying private function and compatible public wrapper (18.4). |
+| `atithi_private.atithi_registration` (20261217000300, private since 20261217000400) | Verified guest or staff can create first draft and adds owner membership immediately. Further actions require owner membership. | Serialize first draft create against invite acceptance; block staff create; role derives owner once creation commits (18.4). |
+| `property_invitations`, `team_events` | Seven-day expiration, unique `(property_id,email)`, pending rows deleted on accept/decline/cancel. Read via property-team, no first-login notification. | Reuse invite source and audit events, notification projection keyed by invitation ID, read-only scoped preview, acknowledgement (18.6). |
+
+## Protected Edge API matrix
+
+All rows below use shared bearer verification + suspension check except explicitly public or service-authenticated operations. Inspect and test effective current RPCs after forward migrations, including private implementation and public wrappers.
+
+| Edge Function | Current database authorization / gap | Phase 18 gate |
+|---|---|---|
+| `account-profile` GET | Same caller only; legacy allow-list role only. | 18.3 canonical verified role with assigned hotel/designation; no client role input. |
+| `property-team` GET/POST | Verified account, owner-only manage, membership-scoped hotel read, invitation recipient/inviter checks. Existing public latest metrics wrapper reads underlying private team. | 18.4 exclusive accept/remove/create; 18.6 invitation preview; 18.9 scoped portfolio addition. |
+| `property-registration` GET/POST | Verified account creates any new draft; owner membership for existing hotel; revision/state checks. | 18.4 guest/owner create only, staff denied; maintain registration milestones, signed storage access. |
+| `property-inventory` | Latest `public.atithi_property_inventory` (20261220000100) owner/manager for selected hotel, including photos/meal policies. | Existing scope via revised active view; no global owner grant; receptionist denied. |
+| `property-rates` | `public.atithi_property_rates` (20261217000900) owner/manager selected hotel; public availability separate. | Preserve selected property, designation and state checks. |
+| `front-desk` | `atithi_front_desk` and `atithi_calendar` require active membership owner/manager/receptionist and published/paused; desk settlement exception manager/owner. | Preserve operational bookings for guest customers created by authorized staff; revoked or unrelated staff denied, role-specific operations unchanged. |
+| `operations` | `atithi_operations` verifies account, selected hotel owner/manager for report/export; separate platform allow-list for platform actions. | Maintain independently scoped platform privilege; no implicit admin authority from hotel role. |
+| `owner-inventory` | `atithi_owner_inventory` checks old global profile owner and targets legacy hotel. | 18.3 isolate to legacy owner permission; other marketplace owners denied. |
+| `reservations` | GET `atithi_guest_stays` combines legacy `atithi_my_bookings` and V2 reservations scoped by caller; POST `atithi_reserve` and `atithi_checkout` quote/hold check identity, not exclusive role. | 18.5 restrict guest booking endpoints; explicit read-only staff active-booking projection. Map new PT403 at both GET/legacy POST boundaries; preserve existing hold retry semantics and booking records. |
+| `payments` | `atithi_payments` op ledger/approve/decline/hotel_cancel checks property owner/manager. Personal order/lookup/preview/cancel only checks guest_id; public handler also uses server-authenticated provider verification and worker/webhook paths. | 18.5 restrict personal actions by canonical role, leave signed provider callbacks and worker service ops independent and existing order reconciliation working. Prevent new order from stale UI. |
+| `communications` | Legacy RPCs use old owner profile for hotel management; guest inquiry create verified email, owner replies. `atithi_messages` uses verified identity, selected hotel membership, recipient audience; personal ask/questions/alerts are self-scoped but not exclusive-role restricted. | 18.3 isolate legacy owner operations; 18.5 gate new personal inquiries/booking-sensitive personal views; 18.6 invitations in personal inbox, unread count and preview recipient authorization. Hotel inbox permissions remain scoped. |
+
+Public APIs: `marketplace`, `hotel-selection` (including estimate POST), `availability`, `foundation-status`. They return availability or public listing data without account verification. Keep visitor search public and do not rely on preventing anonymous reads for role security. Restrict authenticated creation/orders at protected endpoints. Service operations: payment signed webhook, worker secret, provider bind/capture/refund/check/settle, failed-payment RPC and scheduled hold expiry/alert delivery. Preserve independent service authorization and existing reconciliation semantics; do not trigger them during audit. All service-role RPC grants and private schema/table access should remain closed to anon/authenticated directly.
+
+## Effective legacy profile consumers
+
+Source search found four current public legacy RPCs depending on `public.atithi_account_profile(...).role='owner'`, all redefined in 20261217000100_property_foundation.sql:
+
+- `atithi_owner_inventory` authorizes access and edits to legacy property. Refactor permission check to explicit verified legacy owner authority; keep property predicates.
+- `atithi_communication` uses `is_owner` for owner inquiries, reply, resolve, owner-only notification read/visibility. Its create branch sends owner alerts via legacy allow-list and profile owner predicate. Both caller and recipient checks must use legacy-specific authority.
+- `atithi_unread_notifications` and `atithi_notification_page` gate legacy `inquiry_received` visibility by legacy owner role. Retain recipient/property checks.
+
+Historical definitions in 20261210000300, 20261210000400, 20261210000900, 20261210001000, 20261211000300, 20261211000400, 20261211000500 and 20261211000600 are replaced by property foundation; do not edit historical migrations. Foundation migration's initial membership import also uses old profile and should remain unchanged on clean/upgrade replay. `account-profile/index.ts` is the actual client-facing consumer. No other direct calls found in current source search. In 18.3 add canonical resolver separately and switch Edge profile, or replace legacy calls atomically before changing existing RPC meaning. Cross-hotel regression must explicitly try new owner at hotel B against all four older RPCs, including read and write; V2 hotel B owner must never gain Moi Achhin authority from global marketplace role.
+
+## Frontend route matrix (current → intended)
+
+| Route(s) in `src/main.tsx` | Current | Intended / implementation step |
+|---|---|---|
+| `/`, `/search`, `/hotels/:slug` | Marketplace/root uses session only; guest layout shown to all roles. HotelPage independently renders public detail/selection. | 18.7 root waits for canonical role; guest/visitor public screens only. Owner/staff authenticated direct routes redirect to role home. 18.10/11 build owner portfolio and staff assigned hotel homepage. |
+| `/moi-achhin`, `/rooms`, `/property` | Legacy guest routes always mounted. | 18.7 guard signed-in owner/staff from guest booking surfaces; keep visitor/guest legacy compatibility. |
+| `/account` | Google callback consumes return intent on session before role resolution; legacy owner uses OwnerDashboard/Navigation, guest/staff share account view. | 18.7 wait for verified profile then validate intended path against role; safe default `/` and role-specific account navigation. 18.8 active staff booking read-only card. |
+| `/partner`, `/partner/register`, `/partner/:propertyId/registration` | Any authenticated user sees My hotels or create registration. Server guards existing listing, create allows any verified identity. | 18.4 server exclusivity; 18.7 guest onboarding exception, owner multi-hotel, staff assigned home/no registration. |
+| `/partner/:propertyId/dashboard`, `/team`, `/inventory`, `/rates`, `/calendar`, `/front-desk`, `/reports`, `/inquiries`, `/notifications` | Account views generally render for any session and server decides selected-hotel privilege. | 18.7 allow only role/assigned hotel/appropriate designation, still enforce server. Owner can manage own team, managers/receptionists no owner privilege. 18.11 staff no switcher. |
+| `/account/bookings`, `/checkout` | Session alone permits rendering both; direct navigation bypasses legacy guest guard. | 18.5 server enforcement; 18.7 owner/staff redirected, visitor sign-in intent retained; staff active stays only in account. |
+| `/reserve`, `/inquiry`, `/account/inquiries` | Guard uses legacy profile. V2 property owner currently may appear as guest. | 18.7 canonical guest guard plus 18.5 server-side operations. |
+| `/ask`, `/account/messages`, `/account/alerts`, legacy `/account/notifications[/history]` | Personal messages view, aliases to new alerts. Staff/owner guest-type question/alert access possible via self-scoped endpoint. | 18.5 role-sensitive guest actions; 18.6/8 invitation notification and preview; role-specific personal and hotel notification navigation. Keep aliases. |
+| `/account/inventory`, `/account/owner-inquiries` | Legacy UI uses V1 profile owner, legacy API targets Moi Achhin. | 18.3 explicit legacy authority; 18.7 route guards and links exposed only with corresponding authority. |
+| `/admin`, `/development`, unmatched route | Platform permissions independently checked, development public aggregate status and fallback. | Preserve separate platform authorization and fallback; never infer platform privilege from owner/staff. |
+
+`useAccountAccess` currently subscribed separately by pages, profile query `gcTime:0` and no role-change cache invalidation, sign-out cleanup list incomplete for future keys. 18.7 should centralize provider, refresh on navigation/refocus and role-sensitive denial, clear all relevant scoped cache/storage on account or role transition, and prevent stale loading/error content from exposing guest or staff views. Role selection must follow server state, not local storage or caller-supplied route parameters.
+
+## Metrics and migration notes
+
+`hotel_metrics` (20261217001300) already computes live occupancy, people, arrivals, tomorrow, pending, forecast and room-day arrays. `hotel_report` (20261218000100) separates actual historical guest stays and current/future allocations; historical capacity uses active rooms and maintenance blocks. It includes financial/detail payload inappropriate for portfolio. 18.9 should aggregate only room-night denominators/numerators and reservation count for caller's owned hotels; staff receives only assigned property. Use IST, existing statuses and separate booking/person/room counts. Validate legacy compatibility explicitly because historical V1 booking rows lack equivalent physical arrival data. Do not fabricate historic occupancy.
+
+## Read-only conflict preflight
+
+[PREFLIGHT.sql](PREFLIGHT.sql) returns counts only, including duplicate verified emails, mixed owner/staff, multiple active staff hotels, stale legacy membership snapshots, unverified membership, conflicting legacy staff entitlement and pending invitation blockers. It uses existing Phase 03 views and tables and wraps all queries in one read-only transaction. Run on a disposable full migration or specifically authorized target; review blockers before applying constraints. Do not copy real account IDs or emails into docs. Invite counts are informational; acceptance still revalidates all conditions. No hosted query performed by 18.1.

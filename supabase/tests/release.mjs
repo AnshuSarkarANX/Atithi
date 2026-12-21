@@ -22,6 +22,8 @@ declare
   reviewed jsonb;
 begin
   insert into auth.users(id,email,email_confirmed_at) values(guest,guest::text||'@example.invalid',now());
+  insert into auth.identities(user_id,provider_id,provider,identity_data)
+    select id,id::text,'google',jsonb_build_object('email',email,'email_verified',true) from auth.users where id=guest;
   insert into atithi_private.properties(id,slug,name,locality,state,status)
     values(hotel,'journey-lodge','Journey Lodge','Tenga','Arunachal Pradesh','published');
   insert into atithi_private.inventory_settings(property_id,hold_minutes) values(hotel,30);

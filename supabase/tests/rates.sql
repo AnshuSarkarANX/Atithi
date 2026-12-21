@@ -3,6 +3,7 @@ do $$
 declare
   manager uuid := gen_random_uuid();
   guest uuid := gen_random_uuid();
+  receptionist uuid := gen_random_uuid();
   hotel uuid := atithi_private.legacy_property();
   category uuid := gen_random_uuid();
   a uuid := gen_random_uuid();
@@ -20,17 +21,17 @@ declare
 begin
   if has_function_privilege('authenticated','public.atithi_property_rates(uuid,uuid,text,jsonb)','execute') then
     raise exception 'Browser RPC access'; end if;
-  insert into auth.users(id,email,email_confirmed_at) select id,id::text||'@example.invalid',now() from unnest(array[manager,guest]) id;
+  insert into auth.users(id,email,email_confirmed_at) select id,id::text||'@example.invalid',now() from unnest(array[manager,guest,receptionist]) id;
   insert into auth.identities(user_id,provider_id,provider,identity_data)
-    select id,id::text,'google',jsonb_build_object('email',email,'email_verified',true) from auth.users where id in (manager,guest);
-  insert into atithi_private.property_memberships values(hotel,manager,'manager'),(hotel,guest,'receptionist');
+    select id,id::text,'google',jsonb_build_object('email',email,'email_verified',true) from auth.users where id in (manager,guest,receptionist);
+  insert into atithi_private.property_memberships values(hotel,manager,'manager'),(hotel,receptionist,'receptionist');
   insert into atithi_private.room_categories(id,name,advance_booking_enabled,advance_percent) values(category,category::text,true,25);
   insert into public.rooms(id,code,name,capacity,nightly_rate_inr,category_id)
     values(a,a::text,'Triple',3,1000,category),(b,b::text,'Triple',3,1000,category);
   select room_type_id into typ from public.rooms where id=a;
   update atithi_private.inventory_settings set hold_minutes=30 where property_id=hotel;
   begin
-    perform public.atithi_property_rates(guest,hotel,'read','{}');
+    perform public.atithi_property_rates(receptionist,hotel,'read','{}');
     raise exception 'Receptionist allowed';
   exception when sqlstate 'PT403' then null; end;
   begin

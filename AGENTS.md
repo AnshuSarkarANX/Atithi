@@ -4,6 +4,8 @@ Use the caveman skill (full) for all replies and progress updates unless the use
 
 Use the impeccable skill for every UI or UX change, including layout, styling, navigation, interaction flows, accessibility, responsive behavior and user-facing copy. Preserve Atithi’s existing design unless the user requests a redesign.
 
+Use the Motion AI Kit's `motion-animate` and `motion-docs` skills for animation and gesture work alongside impeccable. Consult the project's `motion` MCP server for current guidance. Use `motion/react` for React component animations and `motion` for imperative value animations. Respect `prefers-reduced-motion`, cancel animations on interruption and unmount, and keep motion localized to the interaction.
+
 Read docs/REQUIREMENTS.md and docs/PROGRESS.md before changing the project. Implement only the approved phase. Every phase ends with a review and explicit approval before the next starts.
 
 ## Marketplace V2

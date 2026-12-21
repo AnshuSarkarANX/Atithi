@@ -1,5 +1,23 @@
 # Session handover · 18 December 2026
 
+21 December 2026 · User-reported hosted push listed six role migrations pending and failed at the first membership lifecycle statement (SQLSTATE 25P01). Corrected atomic migration passed standalone extended-protocol execution, upgrade/rollback, all 28 SQL suites twice, 13 concurrency/recovery checks, paid journey and ESLint. User to retry linked push; no hosted migration run by the assistant. See Phase 18 release checklist.
+
+Exclusive accounts and owner/staff homepages Phase 18: All Phase 18 steps complete locally. Owner portfolio and staff hotel dashboards use Chart.js daily occupancy (6 months/year), current band color and live guest/room capacity pies. 28 SQL suites twice, 84 Node tests, existing concurrency, paid journey, lint/typecheck/build and 375/1280 simulated browser checks passed. Linked read-only preflight found zero role conflicts and existing lint warnings. The subsequent user-reported push listed six pending role migrations. [Final review](phases/18-role-accounts/REVIEW.md) and [release checklist](phases/18-role-accounts/HOW_TO_TEST.md) preserve verification and deployment instructions. Production React Router audit advisories remain.
+
+Chart polish review: rounded monotone curve rendering verified on mobile/desktop with unchanged daily values. Linked read-only actual occupancy count is zero. No hosted change; coordinated release pending.
+
+Find a Stay layout updated to joined controls with mobile Filters inside the search box, always-open desktop filters and an independently scrollable hotel list. Short desktop viewports keep filter heading and actions visible with independently scrolling options. Local mobile, tablet and desktop browser tests and frontend checks passed. Review pending.
+
+Homepage search layout revised into a joined responsive form with Atithi colors. Destination, date and occupancy picker interactions verified at 375, 919 and 1280px. Results search retained. Review pending.
+
+App-wide padding reduction applied to all 15 stylesheets and development Tailwind utility. Design padding values updated. Toast close-button clearance and control minimum sizes retained. Local desktop and mobile checks passed. Review pending.
+
+Desktop calendar month switching now has a 320ms directional Motion transition and stable six-week grid. Rapid navigation and keyboard focus verified. Reduced-motion swaps immediately. Review pending.
+
+Motion 15.0.3 and the free Motion AI Kit 14.5.0 installed for project Codex. Nine skill entries in `.agents/skills` and MCP configuration in `.codex/config.toml` verified. Server discovery requires a new session. Calendar scroll animation tuned to 45% touch movement and 680ms tween, including wheel bursts. Reduced motion settles immediately. Local verification passed. Review pending.
+
+Mobile calendar now advances one month per swipe and preloads two consecutive months ahead. Thin scrollbar uses 20% opacity. Header and date/action summary stay fixed. Desktop navigation preserved. Local verification passed. Review pending.
+
 Hotel detail tabs now use the loaded hotel's name as the document title.
 
 Phase 17 meal and guest assignment revision ready for review. Apply 20261220000100_meal_policies.sql after 20261218000200_child_policies.sql if pending, then redeploy hotel-selection and property-inventory with the current Edge bundle. Hotel owner can configure meal age bands in Rooms and meals. Unconfigured hotels retain standard per-serving rates. Local migration and selection checks passed. User acceptance and hosted deployment pending.
@@ -28,6 +46,6 @@ Paid five-guest journey passed on disposable SQL with simulated Razorpay interru
 
 69 Node tests, lint, typecheck and build passed. Bundle size warning remains. Disposable PostgreSQL passed 21 SQL suites twice and eleven concurrency checks. Chrome passed 390 and 1280 px with simulated Auth, local handlers and SQL. Linked db:lint passed with warnings on Phase 11. Default db:test still expects three missing V1 rooms. Five baseline suites passed with temporary fixtures and rollback.
 
-Hosted project remains at Phase 11. No hosted changes authorized. For future authorized deployment apply migrations 12 through 16 in sequence, deploy operations, then redeploy all authenticated functions using the shared access check. See [database guide](DATABASE.md#phase-16-reports-and-platform-operations). No platform operator seeded. Provision verified UUID separately in dedicated development. Validate account suspension across all protected endpoints. V2 reports exclude legacy financial records and approximate historical inventory using current activation.
+Historical Phase 16 handover described hosted Phase 11. Latest read-only verification supersedes this: schema through child policies 20261218000200, with seven pending migrations. Follow Phase 18 release checklist for coordinated deployment. See [database guide](DATABASE.md#phase-16-reports-and-platform-operations). No platform operator seeded. Provision verified UUID separately in dedicated development. Validate account suspension across all protected endpoints. V2 reports exclude legacy financial records and approximate historical inventory using current activation.
 
 Remaining integration checks include Google sign-in and return paths, Storage, scheduled expiry and synthetic mail, payment worker scheduling, signed Razorpay Test Mode capture and payment.failed delivery, and deferred refunds. Do not trigger provider charges or refunds without authorization. Do not persist test rooms without approval.

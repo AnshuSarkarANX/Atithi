@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Access,Period,Report } from '@/api/team'
+import { occupancyBand,occupancyLabel } from '@/lib/occupancy'
+import { HotelLiveCharts, OccupancyChart } from './OccupancyChart'
 import { rupees } from './MealPicker'
 import '../styles/workspace.css'
 
@@ -14,7 +16,7 @@ function Summary({ hotel, detail=false }: { hotel:Hotel; detail?:boolean }) {
   const owner = role==='owner'
   const draft = status==='draft'
   const base = path(id)
-  return <article className="hotel-row">
+  return <article className={'hotel-row'+(detail?' hotel-dashboard-summary occupancy-'+(draft?'neutral':occupancyBand(activity.occupied,activity.operational)):'')}>
     <div className="hotel-heading">
       {photo && <img src={photo} alt="" loading="lazy" onError={event=>{event.currentTarget.hidden=true}}/>}
       <div><p className={'hotel-status '+status}>{status} · {roles[role]}</p>
@@ -24,12 +26,13 @@ function Summary({ hotel, detail=false }: { hotel:Hotel; detail?:boolean }) {
       <>
         {status==='paused' && <p>{hotel.platform_paused?'Paused by Atithi. Contact support for clearance.':'Paused by owner. Existing bookings remain active.'}</p>}
         <dl className="hotel-counts">
-          <div><dt>Occupancy now</dt><dd>{activity.occupancy==null?'Unavailable':activity.occupancy+'%'}</dd></div>
+          <div><dt>Occupancy now</dt><dd>{occupancyLabel(activity.occupied,activity.operational)}</dd></div>
           <div><dt>Guests present</dt><dd>{activity.present??'—'}</dd></div>
           <div><dt>Rooms occupied</dt><dd>{activity.occupied??'—'} / {activity.operational??'—'}</dd></div>
           <div><dt>Vacant now</dt><dd>{activity.vacant??'—'}</dd></div>
           <div><dt>Arrivals left today</dt><dd>{activity.arrivals}</dd></div>
           <div><dt>Arrivals tomorrow</dt><dd>{activity.tomorrow}</dd></div>
+          <div><dt>Upcoming bookings</dt><dd>{activity.upcoming??'—'}</dd></div>
           <div><dt>Departures left today</dt><dd>{activity.departures}</dd></div>
           <div><dt>Pending decisions</dt><dd>{activity.pending}</dd></div>
           <div><dt>Reserved tonight</dt><dd>{activity.reserved}</dd></div>
@@ -56,9 +59,8 @@ export function MyHotels({ hotels }: {hotels:Hotel[]}) {
   return <>
     <div className="team-line hotel-search">
       <label>Search hotels<input type="search" placeholder="Hotel name or location" value={search} onChange={e=>setSearch(e.target.value)}/></label>
-      <Link className="hotel-primary" to="/partner/register">Add hotel</Link>
     </div>
-    {!hotels.length ? <p>No hotels linked yet. Add a hotel or sign in with the account that received an invitation.</p> :
+    {!hotels.length ? <p>No hotels linked yet. Use Add hotel in the navigation.</p> :
       !filtered.length ? <p role="status">No matching hotels. <button onClick={()=>setSearch('')}>Clear search</button></p> :
       filtered.map(h=><Summary key={h.id} hotel={h}/>)}
   </>
@@ -74,10 +76,16 @@ export function Dashboard({ hotel, hotels,range,onChange,loading }: {hotel:Hotel
       {hotels.map(h=><option key={h.id} value={h.id}>{h.name} · {h.location || h.status}</option>)}
     </select></label>}
     <Summary hotel={hotel} detail/>
+    {hotel.status!=='draft'&&<>
+      <HotelLiveCharts present={hotel.activity.present} guestCapacity={hotel.activity.guest_capacity}
+        occupied={hotel.activity.occupied} operational={hotel.activity.operational}/>
+      <section className="hotel-history"><h2>Occupancy history</h2><OccupancyChart days={hotel.daily??[]}
+        occupied={hotel.activity.occupied} operational={hotel.activity.operational}/></section>
+    </>}
     {hotel.status!=='draft'&&(hotel.activity.report?
-      <Operations report={hotel.activity.report} hotel={hotel.id} range={range} onChange={onChange} loading={loading}/>:
+      <Operations report={hotel.activity.report} hotel={hotel.id} range={range} onChange={onChange} loading={loading} occupied={hotel.activity.occupied} operational={hotel.activity.operational}/>:
       <p role="alert">Forecast unavailable. Refresh to check hotel data.</p>)}
-    {hotel.status!=='draft' && percent<100 && <section className="profile-progress">
+    {hotel.role==='owner' && hotel.status!=='draft' && percent<100 && <section className="profile-progress">
       <div className="team-line"><h2>Profile completeness</h2><strong>{percent}%</strong></div>
       <progress aria-label="Profile completeness" value={percent} max={100}/>
       <p>Each optional section adds 10% the first time it’s saved.</p>
@@ -93,7 +101,7 @@ const percentage=(used:number,total:number)=>total?(100*used/total).toLocaleStri
 const names={today:'Today',tomorrow:'Tomorrow',week:'Next 7 days',month:'Next 30 days',custom:'Custom dates'}
 const booking=(hotel:string,ref:string)=>path(hotel)+'/front-desk?booking='+encodeURIComponent(ref)
 
-function Operations({report,hotel,range,onChange,loading}:Filters & {report:Report;hotel:string}){
+function Operations({report,hotel,range,onChange,loading,occupied,operational}:Filters & {report:Report;hotel:string;occupied?:number;operational?:number}){
   const [choice,setChoice]=useState(range.period)
   const [invalid,setInvalid]=useState(false)
   const {days,first,last,today}=report
@@ -151,10 +159,10 @@ function Operations({report,hotel,range,onChange,loading}:Filters & {report:Repo
       <span>{dateLabel(first)}{last!==first&&' – '+dateLabel(last)}</span>
     </div>
     <p>{first<today?'Past nights use recorded stays. ':''}{last>=today?'Today and future nights use confirmed rooms. ':''}Maintenance reduces capacity.</p>
-    <div className="metric-days" tabIndex={0} role="region" aria-label="Daily room occupancy">
+    <OccupancyChart days={days} occupied={occupied} operational={operational} selectedDates/>
+    <div className="metric-days metric-figures" tabIndex={0} role="region" aria-label="Daily room occupancy">
       {days.map(d=><div key={d.day}>
         <time dateTime={d.day}>{dateLabel(d.day)}</time>
-        <span className="metric-track" aria-hidden="true"><span style={{width:(d.capacity?100*d.used/d.capacity:0)+'%'}}/></span>
         <span>{d.used} / {d.capacity}</span><strong>{percentage(d.used,d.capacity)}</strong>
       </div>)}
     </div>

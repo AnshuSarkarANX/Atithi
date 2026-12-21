@@ -1,4 +1,5 @@
 import { AccessError, requireSelf, requireUser, type VerifyUser } from '../_shared/authorization.ts'
+import { readAccountProfile } from '../_shared/account-role.ts'
 
 const headers = {
   'Access-Control-Allow-Origin': '*',
@@ -7,8 +8,7 @@ const headers = {
   'Cache-Control': 'no-store',
 }
 
-type Profile = { user_id: string; role: 'guest' | 'staff' | 'owner' }
-type ReadProfile = (userId: string) => Promise<Profile>
+type ReadProfile = (userId: string) => Promise<unknown>
 
 export async function handleProfile(request: Request, verify: VerifyUser, readProfile: ReadProfile) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
@@ -23,9 +23,8 @@ export async function handleProfile(request: Request, verify: VerifyUser, readPr
     }
     const requestedId = params.get('user_id')
     if (requestedId !== null) requireSelf(user.id, requestedId)
-    const profile = await readProfile(user.id)
-    if (profile.user_id !== user.id) throw new Error('Unexpected profile')
-    return Response.json({ user_id: profile.user_id, role: profile.role }, { headers })
+    const profile = readAccountProfile(await readProfile(user.id), user.id)
+    return Response.json(profile, { headers })
   } catch (error) {
     const failure = error instanceof AccessError ? error : new AccessError(503, 'Account is unavailable.')
     return Response.json({ error: failure.message }, { status: failure.status, headers })

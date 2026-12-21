@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { teamHandler } from '../supabase/functions/property-team/handler.ts'
+import { AccessError } from '../supabase/functions/_shared/authorization.ts'
 
 const id = '10000000-0000-4000-8000-000000000001'
 function call(body, query = '', token = 'verified') {
@@ -51,4 +52,36 @@ test('membership changes reject mismatched identifiers and role overrides', asyn
   assert.equal((await call({ ...member, action: 'change_role', role: 'owner' })).status, 400)
   assert.equal((await call({ ...member, action: 'revoke' })).status, 200)
   assert.equal((await call({ action: 'revoke', property_id: id, invitation_id: id })).status, 400)
+})
+
+
+test('team transition conflicts remain recoverable and never retry with client authority', async () => {
+  const calls = []
+  const handler = teamHandler(async () => ({id:'verified-caller'}), async (caller, action, payload) => {
+    calls.push({caller,action,payload})
+    throw new AccessError(409,'Only guest accounts can accept staff invitations.')
+  })
+  const result = await handler(new Request('https://example.invalid/property-team', {
+    method:'POST', headers:{authorization:'Bearer verified'},
+    body:JSON.stringify({action:'accept',property_id:id,invitation_id:id}),
+  }))
+  assert.equal(result.status,409)
+  assert.deepEqual(await result.json(),{error:'Only guest accounts can accept staff invitations.'})
+  assert.deepEqual(calls,[{caller:'verified-caller',action:'accept',payload:{property_id:id,invitation_id:id}}])
+})
+
+
+test('invitation preview and acknowledgement accept only scoped validated requests', async () => {
+  assert.deepEqual(await (await call(undefined,'?invitation_id='+id)).json(),{
+    caller:'me',action:'preview',payload:{invitation_id:id},
+  })
+  assert.equal((await call(undefined,'?invitation_id='+id+'&property_id='+id)).status,400)
+  const decision={action:'accept',property_id:id,invitation_id:id}
+  assert.equal((await call({...decision,acknowledge_bookings:true})).status,200)
+  assert.equal((await call({...decision,acknowledge_bookings:'true'})).status,400)
+})
+
+test('portfolio uses only the verified account, rejecting a forged hotel filter',async()=>{
+  assert.deepEqual(await (await call(undefined,'?portfolio=1')).json(),{caller:'me',action:'portfolio',payload:{}})
+  assert.equal((await call(undefined,'?portfolio=1&property_id='+id)).status,400)
 })

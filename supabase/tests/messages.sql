@@ -6,6 +6,7 @@ declare
   guest uuid:=gen_random_uuid();
   staff uuid:=gen_random_uuid();
   boss uuid:=gen_random_uuid();
+  other_boss uuid:=gen_random_uuid();
   args jsonb:=jsonb_build_object('slug','letters','request',gen_random_uuid(),'message','Breakfast?','alternate','test@example.invalid');
   scope jsonb:=jsonb_build_object('hotel',h);
   q jsonb;
@@ -16,12 +17,12 @@ declare
 begin
   if has_function_privilege('authenticated','public.atithi_messages(uuid,text,jsonb)','execute') or
     has_function_privilege('anon','atithi_private.deliver_alerts(boolean)','execute') then raise exception 'Direct access'; end if;
-  insert into auth.users(id,email,email_confirmed_at) select u,u::text||'@example.invalid',now() from unnest(array[guest,staff,boss]) u;
+  insert into auth.users(id,email,email_confirmed_at) select u,u::text||'@example.invalid',now() from unnest(array[guest,staff,boss,other_boss]) u;
   insert into auth.identities(user_id,provider_id,provider,identity_data)
-    select id,id::text,'google',jsonb_build_object('email',email,'email_verified',true) from auth.users where id in (guest,staff,boss);
+    select id,id::text,'google',jsonb_build_object('email',email,'email_verified',true) from auth.users where id in (guest,staff,boss,other_boss);
   insert into atithi_private.properties(id,slug,name,locality,state,status)
     values(h,'letters','Letters','Hill','Assam','published'),(other,'other-mail','Other','Hill','Assam','published');
-  insert into atithi_private.property_memberships(property_id,user_id,role) values(h,staff,'receptionist'),(h,boss,'manager'),(other,boss,'manager');
+  insert into atithi_private.property_memberships(property_id,user_id,role) values(h,staff,'receptionist'),(h,boss,'manager'),(other,other_boss,'manager');
   q:=public.atithi_messages(guest,'ask',args);
   if public.atithi_messages(guest,'ask',args)<>q then raise exception 'Replay'; end if;
   a:=public.atithi_messages(staff,'unread',scope);
@@ -36,7 +37,7 @@ begin
     raise exception 'Other recipient';
   exception when sqlstate 'PT404' then null; end;
   begin
-    perform public.atithi_messages(boss,'resolve_question',q||jsonb_build_object('hotel',other));
+    perform public.atithi_messages(other_boss,'resolve_question',q||jsonb_build_object('hotel',other));
     raise exception 'Other hotel';
   exception when sqlstate 'PT404' then null; end;
   perform public.atithi_messages(staff,'open_alert',scope||jsonb_build_object('id',notice));
@@ -52,8 +53,8 @@ begin
     values(ref,h,guest,gen_random_uuid(),jsonb_build_object('check_in',today+1),'{}','test',now()+interval '1 hour');
   begin
     perform public.atithi_messages(staff,'ask',(args-'slug')||jsonb_build_object('booking',ref,'request',gen_random_uuid()));
-    raise exception 'Another guest booking';
-  exception when sqlstate 'PT404' then null; end;
+    raise exception 'Staff guest inquiry accepted';
+  exception when sqlstate 'PT403' then null; end;
   update atithi_private.reservations set status='awaiting_approval',decision_by=now()+interval '20 minutes',
     paid_at=now(),payment_id='pay_'||ref where id=ref;
   perform atithi_private.deliver_alerts(true);
@@ -84,7 +85,7 @@ begin
   update atithi_private.reservations set refund_state='processed' where id=ref;
   if (select count(*) from atithi_private.alerts where recipient=guest and booking=ref
     and kind in ('Booking cancelled','Refund queued','Refund processed'))<>3 then raise exception 'Refund notices'; end if;
-  delete from atithi_private.property_memberships where user_id=staff;
+  update atithi_private.property_memberships set status='removed',removed_at=clock_timestamp() where user_id=staff and status='active';
   for i in 1..5 loop
     update atithi_private.alerts set retry_at=now() where property_id=h and delivery='queued';
     perform atithi_private.deliver_alerts(true);

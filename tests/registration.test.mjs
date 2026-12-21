@@ -66,3 +66,15 @@ test('completion accepts one explicit optional choice and rejects hidden propert
     assert.equal((await complete(details)).status,400)
   }
 })
+
+
+test('registration forwards the authoritative staff denial without retry',async()=>{
+  let calls=0
+  const result=await call(draft,{run:async()=>{
+    calls++
+    throw new AccessError(403,'Staff accounts cannot register hotels. Sign in with a separate owner account.')
+  }})
+  assert.equal(result.status,403)
+  assert.deepEqual(await result.json(),{error:'Staff accounts cannot register hotels. Sign in with a separate owner account.'})
+  assert.equal(calls,1)
+})

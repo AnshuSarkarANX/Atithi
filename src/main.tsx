@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'sonner'
 import { FoundationPage } from './pages/FoundationPage'
 import { AccountPage } from './pages/AccountPage'
+import { AccountAccessProvider, useAccountAccess } from './lib/useAccountAccess'
+import { RoleGate } from './pages/RoleGate'
 import { GuestPage } from './pages/GuestPage'
 import './styles/index.css'
 import './styles/redesign.css'
@@ -13,6 +15,11 @@ const client = new QueryClient()
 const Marketplace = lazy(()=>import('./pages/Marketplace'))
 const HotelPage = lazy(()=>import('./pages/HotelPage'))
 
+function Home() {
+  const {role}=useAccountAccess()
+  return role==='owner'?<AccountPage view="portfolio"/>:<Suspense fallback={<p role="status">Loading Atithi…</p>}><Marketplace/></Suspense>
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={client}>
@@ -20,8 +27,8 @@ createRoot(document.getElementById('root')!).render(
         <Toaster position="top-right" closeButton visibleToasts={3} toastOptions={{
           style: { background: '#fffaf1', color: '#123a28', border: '1px solid #c9c4b3', fontFamily: "'Source Sans 3', system-ui, sans-serif" },
         }} />
-        <Routes>
-          <Route path="/" element={<Suspense fallback={<p role="status">Loading Atithi…</p>}><Marketplace /></Suspense>} />
+        <AccountAccessProvider><RoleGate><Routes>
+          <Route path="/" element={<Home/>} />
           <Route path="/search" element={<Suspense fallback={<p role="status">Loading search…</p>}><Marketplace results /></Suspense>} />
           <Route path="/hotels/:slug" element={<Suspense fallback={<p role="status">Loading hotel…</p>}><HotelPage /></Suspense>} />
           <Route path="/moi-achhin" element={<GuestPage view="home" />} />
@@ -44,6 +51,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/account/bookings" element={<AccountPage view="bookings" />} />
           <Route path="/ask" element={<AccountPage view="ask" />} />
           <Route path="/account/messages" element={<AccountPage view="messages" />} />
+          <Route path="/account/invitation" element={<AccountPage view="invitation" />} />
           <Route path="/account/alerts" element={<AccountPage view="alerts" />} />
           <Route path="/partner/:propertyId/inquiries" element={<AccountPage view="messages" />} />
           <Route path="/partner/:propertyId/notifications" element={<AccountPage view="alerts" />} />
@@ -55,7 +63,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/checkout" element={<AccountPage view="checkout" />} />
           <Route path="/reserve" element={<AccountPage view="reserve" />} />
           <Route path="*" element={<main><h1>Page unavailable</h1><Link to="/">Return to Atithi</Link></main>} />
-        </Routes>
+        </Routes></RoleGate></AccountAccessProvider>
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,

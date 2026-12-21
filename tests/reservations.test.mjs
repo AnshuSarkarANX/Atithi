@@ -75,3 +75,13 @@ test('marketplace checkout rejects identity, price, occupancy and meal tampering
   const denied=reservationHandler(async()=>null,{checkout:unused})
   assert.equal((await denied(request({action:'stay_quote',selection:stay}))).status,401)
 })
+
+
+test('staff active stays use verified identity without accepting booking or caller filters', async () => {
+  const handle = reservationHandler(verify, {list:unused,staffActive:async caller=>{
+    assert.equal(caller,'verified-guest')
+    return [{id,status:'confirmed'}]
+  }})
+  assert.deepEqual(await (await handle(request(null,'?view=staff-active'))).json(),[{id,status:'confirmed'}])
+  assert.equal((await handle(request(null,'?view=staff-active&id='+id))).status,400)
+})
