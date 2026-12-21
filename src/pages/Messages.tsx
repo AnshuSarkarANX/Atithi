@@ -5,12 +5,14 @@ import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {toast} from 'sonner'
 import {communications} from '@/api/communications'
 import {getBooking} from '@/api/reservations'
+import {useAccountAccess} from '@/lib/useAccountAccess'
+import type {AccountRole} from '@/lib/useAccountAccess'
 import '../styles/team.css'
 import '../styles/messages.css'
 
-type Access={session:Session;hotel?:string}
+type Access={session:Session;hotel?:string;role?:AccountRole}
 type Thread={id:string;name:string;booking:string|null;sender:string;alternate:string|null;message:string;reply:string|null;resolved_at:string|null;created_at:string}
-type Alert={id:string;name:string;booking:string|null;question:string|null;invitation?:string|null;kind:string;deadline:string|null;created_at:string;delivery:string}
+type Alert={id:string;name:string;property_id?:string;read_at?:string|null;booking:string|null;question:string|null;invitation?:string|null;kind:string;deadline:string|null;created_at:string;delivery:string}
 type Page={items:(Thread|Alert)[];unread:number;name:string|null;more:boolean}
 type Draft={request:string;message:string;alternate:string}
 const date=(value:string)=>new Date(value).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST'
@@ -18,11 +20,13 @@ const prefix=(hotel?:string)=>hotel?'/partner/'+hotel:'/account'
 const inbox=(hotel?:string)=>prefix(hotel)+(hotel?'/inquiries':'/messages')
 const alerts=(hotel?:string)=>prefix(hotel)+(hotel?'/notifications':'/alerts')
 const booking=(ref:string,hotel?:string)=>prefix(hotel)+(hotel?'/front-desk':'/bookings')+'?booking='+ref
-const key=({session,hotel}:Access)=>['communications',session.user.id,'market',hotel??'guest']
+const key=({session,hotel,role}:Access)=>['communications',session.user.id,'market',role??'guest',hotel??'account']
 const api=<T,>({session,hotel}:Access,op:string,args:Record<string,unknown>={})=>
   communications<T>(session.access_token,'',{action:'market',op,hotel,...args})
 
-export function AlertLink(access:Access){
+export function AlertLink({session,hotel}:Access){
+  const {role}=useAccountAccess()
+  const access={session,hotel,role}
   const badge=useQuery({queryKey:[...key(access),'badge'],queryFn:()=>api<Page>(access,'badge'),
     retry:false,gcTime:0,refetchInterval:30000})
   const count=badge.isError?undefined:badge.data?.unread
@@ -35,7 +39,7 @@ function useAction(access:Access){
   const cache=useQueryClient()
   return useMutation({
     mutationFn:({op,args}:{op:string;args:Record<string,unknown>})=>api<{id:string}>(access,op,args),
-    retry:false,onSettled:()=>cache.invalidateQueries({queryKey:key(access)}),
+    retry:false,onSettled:()=>cache.invalidateQueries({queryKey:['communications',access.session.user.id]}),
   })
 }
 
@@ -72,37 +76,40 @@ function Question({access,item}:{access:Access;item:Thread}){
 export function Messages({session,hotel,notifications}:{session:Session;hotel?:string;notifications:boolean}){
   const [params]=useSearchParams()
   const navigate=useNavigate()
-  const access={session,hotel}
+  const {role}=useAccountAccess()
+  const access={session,hotel,role}
   const id=notifications?null:params.get('id')
-  const op=notifications?(params.has('history')?'history':'unread'):'questions'
+  const op=notifications?(params.has('history')?'history':params.has('unread')?'unread':'all'):'questions'
   const page=id?0:Number(params.get('page')??0)
-  const link=(n:number)=>(notifications?alerts(hotel):inbox(hotel))+'?'+(op==='history'?'history=1&':'')+'page='+n
+  const link=(n:number)=>(notifications?alerts(hotel):inbox(hotel))+'?'+(op==='history'?'history=1&':op==='unread'?'unread=1&':'')+'page='+n
   const query=useQuery({queryKey:[...key(access),op,id,page],queryFn:()=>api<Page>(access,op,id?{id}:{page}),
     gcTime:0,retry:false,refetchInterval:30000})
   const open=useAction(access)
   function destination(item:Alert){
     if(item.invitation)return '/account/invitation?id='+encodeURIComponent(item.invitation)
-    return item.question?inbox(hotel)+'?id='+item.question:booking(item.booking!,hotel)
+    const property=hotel??(role==='guest'?undefined:item.property_id)
+    return item.question?inbox(property)+'?id='+item.question:booking(item.booking!,property)
   }
   return <div className="team messages">
-    <nav className="team-line">
-      {hotel?<Link to={prefix(hotel)+'/dashboard'}>Hotel dashboard</Link>:<Link to="/account/bookings">My bookings</Link>}
+    {notifications?<nav className="notification-filters" aria-label="Notification status">
+      <Link aria-current={op==='all'?'page':undefined} to={alerts(hotel)}>All</Link>
+      <Link aria-current={op==='unread'?'page':undefined} to={alerts(hotel)+'?unread=1'}>Unread{query.isSuccess?' ('+query.data.unread+')':''}</Link>
+      <Link aria-current={op==='history'?'page':undefined} to={alerts(hotel)+'?history=1'}>Read</Link>
+    </nav>:<nav className="team-line" aria-label="Inquiries">
       <Link to={inbox(hotel)}>All inquiries</Link>
-      <Link to={alerts(hotel)}>Unread{query.isSuccess?' ('+query.data.unread+')':''}</Link>
-      <Link to={alerts(hotel)+'?history=1'}>Read history</Link>
-    </nav>
+    </nav>}
     {query.isPending?<p role="status">Loading inbox…</p>:query.isError?
       <p role="alert">{query.error.message} <button onClick={()=>void query.refetch()}>Retry</button></p>:<>
-      <h2>{query.data.name&&query.data.name+' · '}{op==='history'?'Read history':op==='unread'?'Unread notifications':id?'Inquiry':'All inquiries'}</h2>
+      <h2>{query.data.name&&query.data.name+' · '}{op==='history'?'Read history':op==='unread'?'Unread notifications':op==='all'?'All notifications':id?'Inquiry':'All inquiries'}</h2>
       {open.isError&&<p role="alert">{open.error.message}</p>}
       {!query.data.items.length&&<p role="status">{id?'Inquiry unavailable.':page?'No more items.':notifications?'No notifications here.':'No inquiries yet.'}</p>}
       {query.data.items.map(item=>'message' in item?<Question key={item.id} item={item} access={access}/>:
-        <article key={item.id} className="team-line">
-          <div><strong>{item.kind}</strong><p>{item.name} · {item.question?'Inquiry':'Booking'} {(item.question??item.booking)?.slice(0,8)}</p>
+        <article key={item.id} className="team-line notification-row">
+          <div><strong>{item.kind}</strong>{!item.read_at&&<span className="notification-unread">Unread</span>}<p>{item.name}</p>
             <p>{date(item.created_at)}</p>
             {item.deadline&&<p>Decision deadline · {date(item.deadline)}</p>}
             {item.delivery==='failed'&&<p role="alert">Test email failed. Inbox copy retained.</p>}</div>
-          {op==='history'?<Link to={destination(item)}>View details</Link>:
+          {op==='history'||item.read_at?<Link to={destination(item)}>View details</Link>:
             <button disabled={open.isPending} onClick={()=>open.mutate({op:'open_alert',args:{id:item.id}},
               {onSuccess:()=>navigate(destination(item))})}>Open {item.invitation?'invitation':item.question?'inquiry':'booking'}</button>}
         </article>)}

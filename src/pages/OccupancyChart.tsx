@@ -70,7 +70,7 @@ export function OccupancyChart({days,occupied,operational,compact=false,selected
   </figure>
 }
 
-function CapacityPie({title,used,capacity,unit}:{title:string;used:number|undefined;capacity:number|undefined;unit:string}) {
+export function CapacityPie({title,used,capacity,unit,compact=false}:{title:string;used:number|undefined;capacity:number|undefined;unit:string;compact?:boolean}) {
   const available=used!=null&&capacity!=null&&capacity>0
   const color=colors[occupancyBand(used,capacity)]
   const remaining=available?Math.max(capacity-used,0):0
@@ -78,12 +78,12 @@ function CapacityPie({title,used,capacity,unit}:{title:string;used:number|undefi
     backgroundColor:[color,'#e8e4d8'],borderWidth:0}]}
   const options:ChartOptions<'doughnut'>={responsive:true,maintainAspectRatio:false,animation:false,cutout:'68%',
     plugins:{tooltip:{enabled:available}}}
-  return <figure className="capacity-pie">
-    <figcaption>{title}</figcaption>
+  return <figure className={compact?"capacity-pie capacity-pie-compact":"capacity-pie"}>
+    <figcaption className={compact?"sr-only":undefined}>{title}</figcaption>
     <div className="capacity-pie-ring"><Doughnut data={data} options={options} role="img" aria-label={title}/>
-      <strong>{occupancyLabel(used,capacity)}</strong></div>
-    <p><strong>{used??'—'} / {capacity??'—'}</strong> {unit.toLowerCase()}</p>
-    <p>{available&&used>capacity?used-capacity+' above capacity':available?remaining+' remaining':'Capacity unavailable'}</p>
+      <strong>{compact?`${used??'—'} / ${capacity??'—'}`:occupancyLabel(used,capacity)}</strong></div>
+    {!compact&&<><p><strong>{used??'—'} / {capacity??'—'}</strong> {unit.toLowerCase()}</p>
+      <p>{available&&used>capacity?used-capacity+' above capacity':available?remaining+' remaining':'Capacity unavailable'}</p></>}
   </figure>
 }
 

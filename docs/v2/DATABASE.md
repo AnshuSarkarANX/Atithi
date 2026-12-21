@@ -1,5 +1,7 @@
 # Proposed data model and migration
 
+Phase 18 navigation revision adds [account notifications](../../supabase/migrations/20261221000700_account_notifications.sql). The service-only RPC combines existing marketplace alerts and eligible guest invitations, filters by canonical role, active membership, designation and verified recipient, and supports read/unread/all pagination and authorized read marking. Apply migration and redeploy communications before updated frontend.
+
 Phase 18.9–18.12 adds [portfolio occupancy](../../supabase/migrations/20261221000600_portfolio_occupancy.sql). Daily room-night history uses actual recorded overnight stays with historical capacity approximation and bounded observation coverage. Portfolio performs weighted daily aggregation over verified owner properties. Operational guest capacity respects room-type max-total policy and room maintenance. Owner-only portfolio endpoint and scoped selected-hotel history preserve property isolation.
 
 Phase 18.6 adds [staff invitation notifications](../../supabase/migrations/20261221000500_staff_invitation_notifications.sql). Invitations now carry created/read timestamps, are included in verified guest notification pages and badge, and expose recipient-scoped read-only preview. Acceptance checks active booking acknowledgement under the account lock. The shared private active stay query serves both preview and staff account projection.

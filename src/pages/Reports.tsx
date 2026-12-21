@@ -36,7 +36,6 @@ export default function Reports({session,hotel}:{session:Session;hotel:string}){
   const data=query.isSuccess&&query.data.hotel===hotel?query.data:null
   const base='/partner/'+hotel
   return <div className="team ops">
-    <Link to={base+'/dashboard'}>Back to dashboard</Link>
     <div className="team-line"><h2>{data?.name}</h2>
       {data&&<button className="secondary" disabled={download.isPending} onClick={()=>download.mutate()}>
         {download.isPending?'Preparing CSV…':'Export ledger CSV'}</button>}</div>

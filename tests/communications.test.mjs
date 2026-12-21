@@ -22,6 +22,8 @@ test('marketplace verifies caller and rejects forged recipients and ambiguous ta
   assert.equal((await handle(request({...answer,hotel:key}))).status,200)
   for(const page of [-1,0.5,1000000])
     assert.equal((await handle(request({action:'market',op:'history',page}))).status,400)
+  assert.equal((await handle(request({action:'market',op:'all',page:0}))).status,200)
+  assert.equal((await handle(request({action:'market',op:'all',page:0,recipient:key}))).status,400)
 })
 
 test('notification pages validate read status and scope both lists to the signed-in account', async () => {

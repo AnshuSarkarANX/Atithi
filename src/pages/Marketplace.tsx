@@ -2,9 +2,8 @@ import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { searchHotels, type Result } from '@/api/marketplace'
-import { useAccountAccess } from '@/lib/useAccountAccess'
 import { useMobileMenu } from '@/lib/useMobileMenu'
-import { AlertLink } from './Messages'
+import { RoleNavLinks } from './RoleNavLinks'
 import HotelSearch, { rememberHotel } from './HotelSearch'
 import '../styles/guest.css'
 import '../styles/marketplace.css'
@@ -144,7 +143,6 @@ export default function Marketplace({results=false}:{results?:boolean}) {
   const address=(params.get('q')??'India').split(',').map(part=>part.trim()).filter(Boolean)
   const place=address.shift()??'India'
   const secondary=address.filter(part=>part.toLowerCase()!=='india').join(', ')
-  const {session}=useAccountAccess()
   const {headerRef,menuOpen,setMenuOpen}=useMobileMenu()
   return <div className={'guest-site marketplace'+(results?' marketplace-results':' guest-site-home')}>
     <header className="guest-nav" ref={headerRef}>
@@ -152,10 +150,7 @@ export default function Marketplace({results=false}:{results?:boolean}) {
       <button className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="guest-navigation" onClick={()=>setMenuOpen(!menuOpen)}>
         <span className="menu-icon" aria-hidden="true"/><span className="menu-toggle-label">Menu</span></button>
       <nav id="guest-navigation" className={menuOpen?'navigation-open':''} aria-label="Guest navigation" onClick={()=>setMenuOpen(false)}>
-        <Link className="list-property-link" to="/partner/register">List your property</Link>
-        {session&&<Link to="/account/bookings">My bookings</Link>}
-        {session&&<AlertLink session={session}/>}
-        <Link to="/account">{session?'My account':'Sign in'}</Link>
+        <RoleNavLinks/>
       </nav>
     </header>
     <main className="guest-main">

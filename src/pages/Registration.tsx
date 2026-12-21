@@ -107,7 +107,7 @@ function Editor({ initial, session }: { initial: Listing; session: Session }) {
     record.cover_path ? <p>Cover saved. Preview unavailable.</p> : null
 
   return <div className="team registration">
-    <div className="team-line"><Link to="/partner">My hotels</Link><span>{record.status ?? 'New listing'} · {session.user.email}</span></div>
+    <div className="team-line"><span>{record.status ?? 'New listing'} · {session.user.email}</span></div>
     <form onSubmit={event => {event.preventDefault(); if (step<4) save(step+1)}}>
       <fieldset disabled={mutation.isPending}>
         {!section && step<4 && <p>Step {step+1} of 5 · {steps[step]}</p>}
@@ -195,7 +195,7 @@ function Editor({ initial, session }: { initial: Listing; session: Session }) {
               onClick={()=>mutation.mutate({action:draft?'publish':'resume'})}>{draft?'Publish hotel':'Resume listing'}</button>}
         </section>}
         {section && <div className="team-controls">
-          <button type="submit">Save section</button><Link to={'/partner/'+id+'/dashboard'}>Back to dashboard</Link>
+          <button type="submit">Save section</button>
         </div>}
         {!section && step<4 && <div className="team-controls">
           {step>0 && <button type="button" className="secondary" onClick={()=>move(step-1)}>Back</button>}

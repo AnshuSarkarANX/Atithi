@@ -14,6 +14,8 @@ test('exclusive role home and routes allow only assigned operational navigation'
   assert.equal(roleAllows(guest,'/account/invitation'),true)
   assert.equal(roleAllows(owner,'/search'),false)
   assert.equal(roleAllows(owner,'/account/bookings'),false)
+  assert.equal(roleAllows(owner,'/account/alerts'),true)
+  assert.equal(roleAllows(staff,'/account/alerts'),true)
   assert.equal(roleAllows(staff,'/partner/register'),false)
   assert.equal(roleAllows(staff,'/partner/'+hotel+'/front-desk'),true)
   assert.equal(roleAllows(staff,'/partner/'+hotel+'/rates'),false)

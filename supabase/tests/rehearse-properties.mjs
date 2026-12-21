@@ -38,6 +38,7 @@ const roleTransitionMigration = sql('migrations/20261221000300_atomic_account_tr
 const guestRoleMigration = sql('migrations/20261221000400_guest_role_guards.sql')
 const inviteNotificationMigration = sql('migrations/20261221000500_staff_invitation_notifications.sql')
 const portfolioMigration = sql('migrations/20261221000600_portfolio_occupancy.sql')
+const accountNotificationsMigration = sql('migrations/20261221000700_account_notifications.sql')
 const tables = ['public.rooms','public.meal_options','public.bookings','atithi_private.inventory_settings',
   'atithi_private.room_categories','atithi_private.inquiries','atithi_private.notifications',
   'atithi_private.profiles','atithi_private.role_allowlist']
@@ -164,6 +165,7 @@ try {
   await query(guestRoleMigration)
   await query(inviteNotificationMigration)
   await query(portfolioMigration)
+  await query(accountNotificationsMigration)
   assert.deepEqual(await snapshot(),before)
   process.stdout.write('Membership lifecycle conflicts, backfill and preservation passed\n')
   process.stdout.write('Upgrade and rollback passed. Original rows ' +
@@ -174,7 +176,7 @@ try {
   await query('begin;\n' + migration + '\n' + membershipMigration + '\n' + registrationMigration + '\ncommit;')
   await client.query({text:lifecycleMigration, queryMode:'extended'})
   process.stdout.write('Membership lifecycle standalone extended-protocol migration passed\n')
-  await query('begin;\n' + accountRoleMigration + '\n' + roleTransitionMigration + '\n' + guestRoleMigration + '\n' + inviteNotificationMigration + '\n' + portfolioMigration + '\ncommit;')
+  await query('begin;\n' + accountRoleMigration + '\n' + roleTransitionMigration + '\n' + guestRoleMigration + '\n' + inviteNotificationMigration + '\n' + portfolioMigration + '\n' + accountNotificationsMigration + '\ncommit;')
   await query(sql('seed.sql'))
   const seeded = await snapshot()
   await query(sql('seed.sql'))

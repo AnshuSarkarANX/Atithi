@@ -62,7 +62,7 @@ npm.cmd run build
 npm.cmd run db:test -- --disposable 'C:\Users\User\AppData\Local\Temp\atithi-phase5-pg' 55584
 ```
 
-Local review: sign in as owner of multiple properties. Homepage displays three compact hotel previews and weighted daily occupancy. Each chart line uses current occupancy color, not historical color. Switch 6 months and 1 year, inspect an exact day and open Daily figures. Click View all and View hotel. Add hotel appears in owner navbar only. Staff opens their one assigned dashboard with live guest and room capacity pies and daily history. Verify guest uses marketplace, invite/accept acknowledgement, staff removal restores guest, and old booking remains. Test at 375 and 1280px.
+Local review: sign in as owner of multiple properties. Homepage displays three compact hotel previews and weighted daily occupancy. Each chart line uses current occupancy color, not historical color. Switch 6 months and 1 year, inspect an exact day and open Daily figures. Click View all and View hotel. Add hotel appears on My hotels. The navbar contains My hotels, Notifications and My account. Staff opens their one assigned dashboard with live guest and room capacity pies and daily history. Verify guest uses marketplace, invite/accept acknowledgement, staff removal restores guest, and old booking remains. Test at 375 and 1280px.
 
 Read-only linked review completed 21 December 2026. Last applied migration `20261218000200`; pending (in order):
 
@@ -73,6 +73,7 @@ Read-only linked review completed 21 December 2026. Last applied migration `2026
 5. `20261221000400_guest_role_guards.sql`
 6. `20261221000500_staff_invitation_notifications.sql`
 7. `20261221000600_portfolio_occupancy.sql`
+8. `20261221000700_account_notifications.sql` (navigation revision)
 
 Before authorized cutover, rerun both membership and invitation portions of [PREFLIGHT.sql](PREFLIGHT.sql) and review a dry run. CLI reports last result set when both queries are in one file; run the two selects separately inside read-only transactions for complete results. No conflicts observed in current read-only check. After user release approval, apply all pending migrations in order and redeploy current Edge bundle and frontend together. Commands below are for the user or separately authorized deployment:
 
@@ -96,3 +97,6 @@ Chart polish: inspect curved line at 375/1280px, confirm exact daily figures via
 
 
 21 December 2026 · User push output listed six role migrations pending and stopped at statement 0 of 20261221000100. Meal policy is absent from the pending list. Corrected migration passes standalone extended-protocol execution and full disposable regression on port 55585. Retry with `npx.cmd supabase db push --linked --dry-run`, then `npx.cmd supabase db push --linked`. Continue the coordinated release checklist on success.
+
+
+Navigation revision: apply `20261221000700_account_notifications.sql` and redeploy `communications`, then deploy frontend. Owner navbar has exactly My hotels, Notifications and My account. My hotels contains Add hotel and each hotel action menu, occupancy trend and room capacity chart. Check 375px and 1280px including staff dashboard 60/40 layout and menus, neutral borders, guest navbar and absent role label. Notifications defaults to All with Unread and Read filters. Check owner notices across two hotels, staff designation scope, guest invitations and booking links, marking read, and denial after removal.

@@ -187,16 +187,15 @@ export default function FrontDesk(access:Access){
     queryFn:({signal})=>desk<Desk>(session.access_token,hotel,'read',{},signal),
     gcTime:0,retry:false,refetchInterval:30000,
   })
-  const back=<Link to={'/partner/'+hotel+'/dashboard'}>Back to dashboard</Link>
   if(query.isPending)return <p role="status">Loading stays…</p>
-  if(query.isError)return <div>{back}<p role="alert">{query.error.message}</p><button onClick={()=>void query.refetch()}>Retry</button></div>
+  if(query.isError)return <div><p role="alert">{query.error.message}</p><button onClick={()=>void query.refetch()}>Retry</button></div>
   const data=query.data
   const rows=data.bookings.filter(b=>(!arrival||arrival===b.arrival)&&(!departure||departure===b.departure)&&
     (!status||b.status===status)&&(!source||b.source===source)&&
     [b.name,b.phone,b.id,...b.rooms.map(r=>r.number)].join(' ').toLowerCase().includes(term.trim().toLowerCase()))
   if(params.has('directory')){
     const visits=rows.filter(b=>['confirmed','checked_in','partially_completed','completed','no_show'].includes(b.status))
-    return <div className="team front-desk">{back} · <Link to={'/partner/'+hotel+'/front-desk'}>All stays</Link>
+    return <div className="team front-desk"> · <Link to={'/partner/'+hotel+'/front-desk'}>All stays</Link>
       <h2>{data.name} · Guest directory</h2>
       <label>Guest, phone, room or reference<input type="search" value={term} onChange={e=>setTerm(e.target.value)}/></label>
       <p>One entry per stay. Search a phone number to compare visits.</p>
@@ -214,7 +213,7 @@ export default function FrontDesk(access:Access){
   }
   const overdue=data.bookings.flatMap(b=>b.rooms).filter(r=>r.overdue)
   return <div className="team front-desk">
-    {back} · <Link to={'/partner/'+hotel+'/calendar'}>Room calendar</Link>
+     · <Link to={'/partner/'+hotel+'/calendar'}>Room calendar</Link>
     <div className="team-line"><h2>{data.name}</h2>
       <button onClick={()=>setCreating(!creating)}>{creating?'Back to stays':'New stay'}</button>
     </div>

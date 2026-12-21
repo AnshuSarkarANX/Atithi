@@ -11,6 +11,8 @@ import { nextDay, propertyToday } from '@/lib/stay'
 import { partyAssignmentMessages, scaled, decimal } from '../../supabase/functions/_shared/room-match'
 import { HotelGallery } from './HotelGallery'
 import { HotelDates } from './HotelDates'
+import { RoleNavLinks } from './RoleNavLinks'
+import { useMobileMenu } from '@/lib/useMobileMenu'
 import '../styles/guest.css'
 import '../styles/hotel.css'
 
@@ -182,6 +184,7 @@ function StayEditor({hotel,search,refresh,initialDraft,initialPreference,onDates
 }
 
 export default function HotelPage() {
+  const {headerRef,menuOpen,setMenuOpen}=useMobileMenu()
   const {slug=''}=useParams()
   const [params,setParams]=useSearchParams()
   const location=useLocation()
@@ -219,8 +222,9 @@ export default function HotelPage() {
     setParams(nextParams,{state:{dateDraft:{search:next,draft,preference}}})
   }
   return <div className="guest-site hotel-page">
-    <header className="guest-nav"><Link className="guest-brand" to="/">Atithi</Link>
-      <Link to="/account">My account</Link></header>
+    <header className="guest-nav" ref={headerRef}><Link className="guest-brand" to="/">Atithi</Link>
+      <button className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="hotel-navigation" onClick={()=>setMenuOpen(!menuOpen)}><span className="menu-icon" aria-hidden="true"/><span className="menu-toggle-label">Menu</span></button>
+      <nav id="hotel-navigation" className={menuOpen?'navigation-open':''} aria-label="Guest navigation" onClick={()=>setMenuOpen(false)}><RoleNavLinks/></nav></header>
     <main className="guest-main">
       <Link className="hotel-back" to={params.has('q')?'/search?'+resultsSearch:'/'}>{params.has('q')?'Back to results':'Back to search'}</Link>
       {data.isPending&&<p role="status">Checking availability…</p>}

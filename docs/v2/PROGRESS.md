@@ -1,5 +1,7 @@
 # V2 progress
 
+Phase 18 navigation revision: unified role-specific navbar and notifications, Add hotel on My hotels, compact chart summaries, three-dot hotel actions, 60/40 desktop dashboard, neutral occupancy borders and email-only account identity. New `20261221000700_account_notifications.sql` and communications Edge deployment required before frontend release. User review and hosted deployment pending.
+
 21 December 2026 · User-reported hosted push listed six role migrations pending and failed at the first membership lifecycle statement (SQLSTATE 25P01). Corrected atomic migration passed standalone extended-protocol execution, upgrade/rollback, all 28 SQL suites twice, 13 concurrency/recovery checks, paid journey and ESLint. User to retry linked push; no hosted migration run by the assistant. See Phase 18 release checklist.
 
 Phase 18 · role-based accounts, invitations, membership lifecycle, role-specific homepages and occupancy portfolios. 18.1–18.12 complete locally: role flows, owner portfolio and staff dashboard with daily Chart.js occupancy, live capacity pies and navbar Add hotel. 28 disposable SQL suites twice, 13 concurrency/recovery groups and paid journey; 84 Node tests, lint/typecheck/build and 375/1280 browser verification passed. Linked read-only lint and conflict preflight passed. User-reported push listed six role migrations pending. [Final review](phases/18-role-accounts/REVIEW.md) and [release checklist](phases/18-role-accounts/HOW_TO_TEST.md) remain current. Local development complete; hosted verification pending.

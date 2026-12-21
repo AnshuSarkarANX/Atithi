@@ -38,7 +38,7 @@ export function communicationHandler(verify: VerifyUser, run: Repository) {
         (args.alternate===null||(typeof args.alternate==='string'&&args.alternate.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(args.alternate))))
         return run(caller.id,'market',{op,...args,message:args.message.trim()})
       if((op==='badge'&&!size)||
-        (['questions','unread','history'].includes(op)&&size===1&&Number.isInteger(args.page)&&args.page>=0&&args.page<=999999)||
+        (['questions','all','unread','history'].includes(op)&&size===1&&Number.isInteger(args.page)&&args.page>=0&&args.page<=999999)||
         (uuid(args.id)&&((size===1&&(op==='questions'||op==='open_alert'||(scoped&&op==='resolve_question')))||
           (scoped&&op==='answer'&&size===2&&message(args.message))))){
         return run(caller.id,'market',{op,...(scoped?{hotel}:{}),...args})

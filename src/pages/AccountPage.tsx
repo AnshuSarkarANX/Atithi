@@ -1,4 +1,5 @@
-import { AlertLink,AskHotel,Messages } from './Messages'
+import { AskHotel,Messages } from './Messages'
+import { RoleNavLinks } from './RoleNavLinks'
 import { Checkout } from './Checkout'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -9,9 +10,7 @@ import { useMobileMenu } from '@/lib/useMobileMenu'
 import { OwnerInventory } from './OwnerInventory'
 import { MyBookings, ReservationForm } from './Reservations'
 import { pendingDraft, Inbox, InquiryForm } from './Inquiries'
-import { OwnerNavigation } from './OwnerWorkspace'
 import { InvitationDetails, StaffBookings } from './AccountRoleDetails'
-import { roleHome } from '@/lib/roleNavigation'
 
 const PortfolioHome = lazy(() => import('./PortfolioHome').then(module => ({default:module.PortfolioHome})))
 const Reports = lazy(() => import('./Reports'))
@@ -132,23 +131,19 @@ function Account({ view, access }: { view: AccountView; access: ReturnType<typeo
       <p>Signed in as {session.user.email ?? 'a guest'}.</p>
       {profile.isPending && <p>Loading your account…</p>}
       {profile.isError && <><p>{profile.error.message}</p><button onClick={() => void profile.refetch()} disabled={profile.isFetching}>Retry account</button></>}
-      {profile.isSuccess && <p>Account role: {role}</p>}
-      {view === 'account' && role==='owner' && <p><Link to="/partner">My hotels</Link></p>}
-      {view === 'account' && role==='staff' && <p><Link to={roleHome(access.account)}>Hotel dashboard</Link></p>}
       {view === 'account' && legacyOwner && <p><Link to="/account/inventory">Legacy hotel inventory</Link> · <Link to="/account/owner-inquiries">Legacy hotel inquiries</Link></p>}
-      {view === 'account' && role === 'guest' && <><p><Link to="/account/bookings">My bookings</Link></p>
-        <p><Link to="/account/inquiries">Legacy inquiries</Link></p></>}
-      {view==='account'&&role==='guest'&&<><p><Link to="/account/messages">My inquiries</Link></p><p><AlertLink session={session}/></p></>}
+      {view === 'account' && role === 'guest' && <><p><Link to="/account/inquiries">Legacy inquiries</Link></p></>}
+      {view==='account'&&role==='guest'&&<><p><Link to="/account/messages">My inquiries</Link></p></>}
     </section>}
     {view === 'account' && role==='staff' && session && <StaffBookings session={session}/>}
     {view === 'inventory' && profile.isSuccess && session && (legacyOwner
-      ? <OwnerInventory key={session.user.id} session={session} />
+      ? <><nav className="legacy-inventory-links" aria-label="Inventory sections"><Link to="/account/inventory?section=rooms">Rooms</Link><Link to="/account/inventory?section=meals">Meals</Link><Link to="/account/inventory?section=categories">Categories</Link></nav><OwnerInventory key={session.user.id} session={session} /></>
       : <p>Owner access to Moi Achhin Hotel &amp; Lodging is required.</p>)}
     {view === 'reserve' && showGuestActions && (session
       ? <ReservationForm key={session.user.id + reservationKey} session={session} />
       : <p>Sign in to review your quote and hold this room.</p>)}
     {view === 'checkout' && (session ? <Checkout session={session} key={session.user.id+location.search} /> : <p>Continue with Google to review your stay. Your room and meal selections will be kept in this tab.</p>)}
-    {view==='bookings'&&session&&<p><Link to="/account/messages">My inquiries</Link> · <AlertLink session={session}/></p>}
+    {view==='bookings'&&session&&<p><Link to="/account/messages">My inquiries</Link></p>}
     {view === 'bookings' && session && <MyBookings key={session.user.id} session={session} />}
     {view === 'inquiry' && showGuestActions && <InquiryForm key={session?.user.id ?? 'signed-out'} session={session} busy={busy} signIn={changeSession} />}
     {session && role && ((view === 'mine' && role === 'guest') || (view === 'owner_inquiries' && legacyOwner)) &&
@@ -168,47 +163,20 @@ export function AccountPage({ view = 'account' }: { view?: AccountView }) {
   const { headerRef, menuOpen, setMenuOpen } = useMobileMenu()
   const guestView = ['inquiry', 'mine', 'reserve'].includes(view)
   if (guestView && (access.role === 'owner' || access.role === 'staff')) return <Navigate to="/account" replace />
-  const marketplace = ['platform','ask','messages','alerts'].includes(view)||view==='checkout'||view==='bookings'
-  const brand = view==='portfolio' || view === 'invitation' || view === 'account' || partner || marketplace ? 'Atithi' : 'Moi Achhin Hotel & Lodging'
+  const brand = 'Atithi'
   const titles = { portfolio:'Hotels',invitation:'Staff invitation',platform:'Platform operations',reports:'Hotel reports',ask:'Ask the hotel',messages:partner?'Guest inquiries':'My inquiries',alerts:'Notifications', calendar:'Room calendar', desk: 'Front desk', checkout:'Guest details', rates: 'Rates and availability', property_inventory: 'Rooms and meals', dashboard: 'Hotel dashboard', account: 'My account', registration: location.pathname === '/partner/register' ? 'List your property' : 'Manage listing', team: location.pathname === '/partner' ? 'My hotels' : 'Hotel access', inventory: 'Inventory', reserve: 'Reserve a room', bookings: 'My bookings',
     inquiry: 'Ask the hotel', mine: 'My inquiries', owner_inquiries: 'Guest inquiries' }
-  if (view!=='account' && view!=='portfolio' && !marketplace && !partner && access.legacyOwner && access.session) {
-    const section = new URLSearchParams(location.search).get('section')
-    const inventoryTitles: Record<string, string> = { rooms: 'Rooms', meals: 'Meal options', categories: 'Room categories' }
-    const title = view === 'inventory' && section ? inventoryTitles[section] ?? titles.inventory : titles[view]
-    return <div className="owner-workspace">
-      <header className="owner-header" ref={headerRef}>
-        <div className="owner-topbar"><Link className="owner-brand" to="/account">{brand}</Link>
-          <div className="owner-topbar-actions"><Link className="owner-add-hotel" to="/partner/register">Add hotel</Link>
-          <button className="mobile-menu-toggle owner-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="owner-navigation" onClick={() => setMenuOpen(!menuOpen)}>
-            <span className="menu-icon" aria-hidden="true" />Menu
-          </button>
-          </div>
-        </div>
-        <OwnerNavigation view={view} section={section} session={access.session} open={menuOpen} onNavigate={() => setMenuOpen(false)} />
-      </header>
-      <main className={`owner-main account-view-${view}`}>
-        <div className="owner-page-heading"><p>Moi Achhin Hotel &amp; Lodging</p><h1>{title}</h1></div>
-        <Account view={view} access={access} />
-      </main>
-    </div>
-  }
   return <div className="account-site">
     <header className="account-nav" ref={headerRef}><Link className="account-brand" to="/">{brand}</Link>
       <button className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="account-navigation" onClick={() => setMenuOpen(!menuOpen)}>
         <span className="menu-icon" aria-hidden="true" /><span className="menu-toggle-label">Menu</span>
       </button>
       <nav id="account-navigation" className={menuOpen ? 'navigation-open' : ''} aria-label="Main navigation" onClick={() => setMenuOpen(false)}>
-        {access.role==='owner'?<><Link to="/">Dashboard</Link><Link to="/partner">My hotels</Link><Link className="owner-add-hotel" to="/partner/register">Add hotel</Link></>:
-          access.role==='staff'?<><Link to={roleHome(access.account)}>Hotel dashboard</Link>
-            {access.session&&access.account?.assigned_hotel_id&&<AlertLink session={access.session} hotel={access.account.assigned_hotel_id}/>}</>:
-          <Link to="/">Find a stay</Link>}
-        <Link to="/account">{access.session?'My account':'Sign in'}</Link>
+        <RoleNavLinks/>
       </nav>
     </header>
     <main className={`booking-page account-main account-view-${view}`}>
       {view!=='portfolio'&&<div className="account-heading"><div className="account-heading-inner">
-        <Link className="account-back" to={view === 'account' ? '/' : '/account'}>{view === 'account' ? 'Back to Atithi' : 'Back to account'}</Link>
         <h1>{guestView && !access.showGuestActions ? 'My account' : titles[view]}</h1>
       </div></div>}
       <div className="account-content"><Account view={view} access={access} /></div>

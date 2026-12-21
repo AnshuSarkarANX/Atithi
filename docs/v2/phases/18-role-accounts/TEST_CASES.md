@@ -58,3 +58,6 @@ Chart revision: occupancy line uses rounded monotone cubic interpolation between
 
 
 Deployment regression · Execute membership lifecycle as a standalone extended-protocol statement without an outer BEGIN. Expect success, followed by clean replay, conflict rejection and original membership preservation. Disposable port 55585 passed 28 SQL suites twice, 13 concurrency/recovery checks and the paid journey.
+
+
+Navigation regression: `account_notifications.sql` checks two-hotel owner aggregate, read marking without losing read history, staff foreign-hotel and manager-only denial, personal guest notification and immediate membership revocation. Passed both upgrade and clean replay. Chrome synthetic fixtures passed 375/1280 owner list (four charts, exactly three nav links and Add hotel), staff dashboard (single column mobile, 60/40 desktop, neutral border), both alert filters and no Account role label; guest desktop navbar checked.

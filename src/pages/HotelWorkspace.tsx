@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Access,Period,Report } from '@/api/team'
-import { occupancyBand,occupancyLabel } from '@/lib/occupancy'
-import { HotelLiveCharts, OccupancyChart } from './OccupancyChart'
+import { occupancyLabel } from '@/lib/occupancy'
+import { CapacityPie, HotelLiveCharts, OccupancyChart } from './OccupancyChart'
 import { rupees } from './MealPicker'
 import '../styles/workspace.css'
 
@@ -11,24 +11,50 @@ const roles = { owner:'Owner', manager:'Manager', receptionist:'Receptionist' }
 const sections = { facilities:'Facilities', meal:'Meals', policies:'Booking policies' }
 const path = (id:string) => '/partner/'+id
 
+function HotelActions({hotel,detail}:{hotel:Hotel;detail:boolean}) {
+  const base=path(hotel.id)
+  const owner=hotel.role==='owner'
+  const draft=hotel.status==='draft'
+  return <details className="hotel-action-menu" onBlur={event=>{
+    if(!event.currentTarget.contains(event.relatedTarget))event.currentTarget.open=false
+  }} onKeyDown={event=>{
+    if(event.key==='Escape'){
+      event.currentTarget.open=false
+      event.currentTarget.querySelector('summary')?.focus()
+    }
+  }}>
+    <summary aria-label={'Actions for '+hotel.name}><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="16" cy="10" r="1.7"/></svg></summary>
+    <nav aria-label={'Hotel actions for '+hotel.name} onClick={event=>{if((event.target as Element).closest('a'))event.currentTarget.parentElement!.removeAttribute('open')}}>
+      {!detail&&<Link to={base+'/dashboard'}>View dashboard</Link>}
+      {detail&&!draft&&<><Link to={base+'/front-desk'}>Front desk</Link><Link to={base+'/calendar'}>Room calendar</Link>
+        <Link to={base+'/front-desk?directory=1'}>Guest directory</Link><Link to={base+'/inquiries'}>Guest inquiries</Link>
+        {hotel.role!=='receptionist'&&<><Link to={base+'/reports'}>Reports</Link><Link to={base+'/inventory'}>Rooms and meals</Link><Link to={base+'/rates'}>Rates and availability</Link></>}
+      </>}
+      {owner&&<Link to={base+'/registration'}>{draft?'Continue registration':hotel.status==='paused'&&!hotel.platform_paused?'Review and resume':'Manage listing'}</Link>}
+      <Link to={base+'/team'}>{owner?'Manage team':'View access'}</Link>
+    </nav>
+  </details>
+}
+
 function Summary({ hotel, detail=false }: { hotel:Hotel; detail?:boolean }) {
-  const { id, name, activity, location, role, status, photo, missing } = hotel
-  const owner = role==='owner'
+  const { name, activity, location, role, status, photo, missing } = hotel
   const draft = status==='draft'
-  const base = path(id)
-  return <article className={'hotel-row'+(detail?' hotel-dashboard-summary occupancy-'+(draft?'neutral':occupancyBand(activity.occupied,activity.operational)):'')}>
+  return <article className={'hotel-row'+(detail?' hotel-dashboard-summary':' hotel-list-row')}>
     <div className="hotel-heading">
       {photo && <img src={photo} alt="" loading="lazy" onError={event=>{event.currentTarget.hidden=true}}/>}
-      <div><p className={'hotel-status '+status}>{status} · {roles[role]}</p>
+      <div className="hotel-identity"><p className={'hotel-status '+status}>{status} · {roles[role]}</p>
         <h2>{name}</h2><p>{location || 'Location pending'}</p></div>
+      <HotelActions hotel={hotel} detail={detail}/>
     </div>
     {draft ? <p>{missing?.length ? 'Still needed · '+missing.join(', ') : 'Ready for owner review'}</p> :
       <>
         {status==='paused' && <p>{hotel.platform_paused?'Paused by Atithi. Contact support for clearance.':'Paused by owner. Existing bookings remain active.'}</p>}
-        <dl className="hotel-counts">
-          <div><dt>Occupancy now</dt><dd>{occupancyLabel(activity.occupied,activity.operational)}</dd></div>
+        <dl className={detail?'hotel-counts':'hotel-counts hotel-list-counts'}>
+          <div className="hotel-list-trend"><dt>Occupancy now</dt><dd>{occupancyLabel(activity.occupied,activity.operational)}
+            {!detail&&<OccupancyChart days={hotel.daily??[]} occupied={activity.occupied} operational={activity.operational} compact/>}</dd></div>
+          <div className="hotel-list-rooms"><dt>Rooms occupied</dt><dd>{detail?`${activity.occupied??'—'} / ${activity.operational??'—'}`:
+            <CapacityPie title="Occupied and available rooms" used={activity.occupied} capacity={activity.operational} unit="Rooms" compact/>}</dd></div>
           <div><dt>Guests present</dt><dd>{activity.present??'—'}</dd></div>
-          <div><dt>Rooms occupied</dt><dd>{activity.occupied??'—'} / {activity.operational??'—'}</dd></div>
           <div><dt>Vacant now</dt><dd>{activity.vacant??'—'}</dd></div>
           <div><dt>Arrivals left today</dt><dd>{activity.arrivals}</dd></div>
           <div><dt>Arrivals tomorrow</dt><dd>{activity.tomorrow}</dd></div>
@@ -39,30 +65,20 @@ function Summary({ hotel, detail=false }: { hotel:Hotel; detail?:boolean }) {
         </dl>
         {detail && <p>Live counts use check-ins. Vacant rooms may be reserved for later. All dates use IST.</p>}
       </>}
-    <div className="hotel-actions">
-      {detail && !draft && <Link className="hotel-primary" to={base+'/front-desk'}>Front desk</Link>}
-      {detail && !draft && <Link to={base+'/calendar'}>Room calendar</Link>}
-      {detail && !draft && <Link to={base+'/front-desk?directory=1'}>Guest directory</Link>}
-      {detail && !draft && role!=='receptionist' && <Link to={base+'/reports'}>Reports</Link>}
-      {!detail && <Link className="hotel-primary" to={base+'/dashboard'}>View dashboard</Link>}
-      {detail && !draft && role!=='receptionist' && <Link className="hotel-primary" to={base+'/inventory'}>Rooms and meals</Link>}
-      {detail && !draft && role!=='receptionist' && <Link to={base+'/rates'}>Rates and availability</Link>}
-      {owner && <Link to={base+'/registration'}>{draft?'Continue registration':status==='paused' && !hotel.platform_paused?'Review and resume':'Manage listing'}</Link>}
-      <Link to={base+'/team'}>{owner?'Manage team':'View access'}</Link>
-    </div>
   </article>
 }
 
-export function MyHotels({ hotels }: {hotels:Hotel[]}) {
+export function MyHotels({ hotels,canAdd }: {hotels:Hotel[];canAdd:boolean}) {
   const [search,setSearch] = useState('')
   const filtered = hotels.filter(h=>(h.name+' '+h.location).toLowerCase().includes(search.trim().toLowerCase()))
   return <>
     <div className="team-line hotel-search">
       <label>Search hotels<input type="search" placeholder="Hotel name or location" value={search} onChange={e=>setSearch(e.target.value)}/></label>
+      {canAdd&&<Link className="hotel-primary" to="/partner/register">Add hotel</Link>}
     </div>
-    {!hotels.length ? <p>No hotels linked yet. Use Add hotel in the navigation.</p> :
+    {!hotels.length ? <p>No hotels linked yet.</p> :
       !filtered.length ? <p role="status">No matching hotels. <button onClick={()=>setSearch('')}>Clear search</button></p> :
-      filtered.map(h=><Summary key={h.id} hotel={h}/>)}
+      <div className="hotel-list-grid">{filtered.map(h=><Summary key={h.id} hotel={h}/>)}</div>}
   </>
 }
 
@@ -75,13 +91,15 @@ export function Dashboard({ hotel, hotels,range,onChange,loading }: {hotel:Hotel
       onChange={event=>navigate(path(event.target.value)+'/dashboard')}>
       {hotels.map(h=><option key={h.id} value={h.id}>{h.name} · {h.location || h.status}</option>)}
     </select></label>}
-    <Summary hotel={hotel} detail/>
-    {hotel.status!=='draft'&&<>
+    <div className={hotel.status==='draft'?'hotel-dashboard-grid hotel-dashboard-draft':'hotel-dashboard-grid'}>
+      <Summary hotel={hotel} detail/>
+      {hotel.status!=='draft'&&<div className="hotel-dashboard-charts">
       <HotelLiveCharts present={hotel.activity.present} guestCapacity={hotel.activity.guest_capacity}
         occupied={hotel.activity.occupied} operational={hotel.activity.operational}/>
       <section className="hotel-history"><h2>Occupancy history</h2><OccupancyChart days={hotel.daily??[]}
         occupied={hotel.activity.occupied} operational={hotel.activity.operational}/></section>
-    </>}
+      </div>}
+    </div>
     {hotel.status!=='draft'&&(hotel.activity.report?
       <Operations report={hotel.activity.report} hotel={hotel.id} range={range} onChange={onChange} loading={loading} occupied={hotel.activity.occupied} operational={hotel.activity.operational}/>:
       <p role="alert">Forecast unavailable. Refresh to check hotel data.</p>)}

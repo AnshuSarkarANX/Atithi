@@ -7,7 +7,7 @@ export function roleHome(account:AccountProfile|undefined) {
 
 export function roleAllows(account:AccountProfile,path:string):boolean {
   path=path.toLowerCase().replace(/\/+$/,'')||'/'
-  if(path==='/account'||path==='/admin')return true
+  if(['/account','/admin','/account/alerts','/account/notifications','/account/notifications/history'].includes(path))return true
   const partner=/^\/partner\/([a-f0-9-]{36})\/(dashboard|team|registration|inventory|rates|calendar|reports|front-desk|inquiries|notifications)$/i.exec(path)
   if(account.role==='owner')return path==='/'||path==='/partner'||path==='/partner/register'||!!partner||
     (account.legacy_owner&&['/account/inventory','/account/owner-inquiries'].includes(path))

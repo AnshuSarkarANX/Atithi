@@ -10,3 +10,8 @@ Chart revision: occupancy line uses rounded monotone cubic interpolation between
 
 
 21 December 2026 · Fixed user-reported migration push failure (SQLSTATE 25P01). Regression tested standalone extended-protocol PostgreSQL execution, original-data upgrade/rollback, 28 suites twice, 13 concurrency checks and paid journey. ESLint passed. Hosted retry remains with the user.
+
+
+Navigation revision: Add hotel moved to My hotels, owner/staff dashboard actions use a contextual three-dot menu, desktop individual dashboard uses a 60/40 grid and the hotel list uses compact chart summaries. Occupancy colors remain inside graphs; neutral card borders and numeric indicators. My account omits the visible role label. Synthetic Chrome smoke checks passed at 375/1280 for owner list and staff dashboard, including chart count, menu, alert status filters, neutral border and absence of overflow; guest navbar verified. New account notification SQL suite passed during upgrade and clean replay. Migration and communications Edge Function must ship before the frontend.
+
+Final verification: 84 Node tests, targeted communications and role-navigation checks, typecheck, ESLint and production build passed. Disposable upgrade and clean replay passed 29 SQL suites twice, plus 13 concurrency/recovery checks and paid journey. The Windows runner stalled during shutdown because an isolated PostgreSQL child remained after its parent exited; stopping that verified orphan completed cleanup, runner exit 0. Impeccable identified existing design-system advisory findings and a stale generated sidecar; source DESIGN.md updated. Hosted changes remain to be applied.

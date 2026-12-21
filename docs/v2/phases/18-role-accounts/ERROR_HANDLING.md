@@ -23,3 +23,6 @@
 
 
 21 December 2026 · User-reported CLI 2.122.1 push stopped at the first membership lifecycle statement with SQLSTATE 25P01 (LOCK TABLE requires a transaction). The migration now uses one atomic DO statement, retaining the lock for the complete migration. The failed statement applied no changes. After the dry run, retry the linked push normally. No migration repair or reset is required for this failure. If a later migration fails, stop and inspect its exact error and migration history.
+
+
+Unified notification feed verifies recipient, canonical role and active hotel assignment on every read and open action. Ineligible reads cannot expose removed hotel membership alerts; unauthorized open returns PT404. Missing history remains unavailable, and query failure offers retry. Deploy the new migration and communications Edge Function before the frontend.

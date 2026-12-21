@@ -64,11 +64,7 @@
 .portfolio-links a,.portfolio-hotel-header a,.portfolio-more a { font-weight:600; text-underline-offset:.2em; }
 .portfolio-button { padding:.35rem .65rem; border-radius:var(--radius); background:var(--primary); color:var(--primary-foreground); text-decoration:none; }
 .portfolio-button:hover { background:#28583f; }
-.portfolio-hotel { border:2px solid var(--occupancy-color,#a4aaa1); border-radius:var(--radius); margin-top:.7rem; padding:.7rem; overflow-wrap:anywhere; }
-.occupancy-green { --occupancy-color:#21644b; }
-.occupancy-yellow { --occupancy-color:#b58d17; }
-.occupancy-red { --occupancy-color:#aa3c35; }
-.occupancy-neutral { --occupancy-color:#a4aaa1; }
+.portfolio-hotel { border:1px solid var(--border); border-radius:var(--radius); margin-top:.7rem; padding:.7rem; overflow-wrap:anywhere; }
 .portfolio-hotel-header { display:flex; align-items:start; justify-content:space-between; gap:.5rem; padding-bottom:.4rem; border-bottom:1px solid var(--border); }
 .portfolio-hotel-header > div { min-width:0; }
 .portfolio-hotel-header a { flex-shrink:0; }
@@ -85,7 +81,6 @@
 .portfolio-totals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
 .portfolio-totals h2,.portfolio-occupancy h2 { font:500 clamp(1.15rem,2.2vw,1.55rem)/1.2 Spectral,serif; margin:0; }
 .portfolio-totals strong,.portfolio-occupancy .portfolio-panel-heading strong { display:block; margin-top:.5rem; font:600 clamp(1.75rem,3vw,2.6rem)/1.1 Spectral,serif; font-variant-numeric:tabular-nums; }
-.portfolio-occupancy { border-color:var(--occupancy-color); border-top:3px solid var(--occupancy-color); }
 .portfolio-current,.portfolio-as-of,.occupancy-note { margin:.45rem 0; color:var(--muted-foreground); font-size:.85rem; }
 .portfolio-more { margin:.75rem 0 0; }
 .occupancy-chart { margin:.65rem 0 0; min-width:0; }
@@ -110,7 +105,7 @@
   font:600 clamp(1rem,2vw,1.35rem)/1 Spectral,serif; }
 .capacity-pie p { margin:.3rem 0 0; }
 .capacity-pie p:last-child { font-size:.85rem; }
-.hotel-dashboard-summary { border:2px solid var(--occupancy-color); border-radius:var(--radius); padding:.85rem; background:#fffaf1; }
+.hotel-dashboard-summary { border:1px solid var(--border); border-radius:var(--radius); padding:.85rem; background:#fffaf1; }
 @media (max-width:58rem) { .portfolio-grid { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:40rem) {
   .account-view-portfolio { min-height:calc(100svh - 5.5rem); background-attachment:scroll; }
@@ -129,4 +124,56 @@
   .capacity-pies { gap:.55rem; }
   .capacity-pie-ring { width:min(100%,7rem); }
   .capacity-pie figcaption { font-size:.9rem; min-height:2.5em; display:grid; place-items:center; }
+}
+
+.hotel-list-row { gap:.75rem; }
+.hotel-list-row .hotel-heading { gap:.85rem; align-items:center; }
+.hotel-list-row .hotel-heading img { flex:none; width:clamp(4.5rem,13vw,8rem); }
+.hotel-identity { flex:1; min-width:0; }
+.hotel-identity h2 { overflow-wrap:anywhere; }
+.hotel-list-counts { gap:.65rem 1rem; align-items:start; }
+.hotel-list-counts dd { min-width:0; }
+.hotel-list-counts .occupancy-chart { font:400 .85rem/1.35 'Source Sans 3',sans-serif; }
+.hotel-list-counts .occupancy-canvas { height:4.5rem; }
+.hotel-list-counts .capacity-pie-compact { text-align:left; }
+.hotel-list-counts .capacity-pie-ring { width:5rem; margin:0; }
+.hotel-list-counts .capacity-pie-ring strong { font-size:.95rem; }
+.hotel-list-counts .capacity-pie-compact figcaption { min-height:0; }
+.hotel-list-counts .occupancy-empty { padding-block:.4rem; }
+.team .hotel-search .hotel-primary { min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
+@media(max-width:40rem) {
+  .team .hotel-search { gap:.45rem; }
+  .team .hotel-search label { flex:1 1 100%; }
+  .hotel-list-counts { gap:.7rem .5rem; }
+  .hotel-list-counts .capacity-pie-ring { width:4.5rem; }
+}
+
+.hotel-action-menu { position:relative; flex:none; align-self:flex-start; }
+.hotel-action-menu summary { display:grid; width:44px; height:44px; place-items:center; cursor:pointer; list-style:none; border:1px solid var(--border); border-radius:var(--radius); background:var(--primary-foreground); color:var(--primary); }
+.hotel-action-menu summary::-webkit-details-marker { display:none; }
+.hotel-action-menu summary:hover,.hotel-action-menu[open] summary { background:var(--background); }
+.hotel-action-menu nav { position:absolute; top:calc(100% + .25rem); right:0; z-index:12; min-width:12.5rem; padding:.3rem; border:1px solid var(--border); border-radius:var(--radius); background:#fffaf1; box-shadow:0 8px 20px #123a2825; }
+.hotel-action-menu nav a { display:block; padding:.55rem .7rem; border-radius:var(--radius); text-decoration:none; white-space:nowrap; }
+.hotel-action-menu nav a:hover,.hotel-action-menu nav a:focus-visible { background:var(--background); text-decoration:underline; }
+.team.hotel-workspace-wide { max-width:none; }
+.account-view-dashboard .account-content,.account-view-team .account-content { max-width:90rem; }
+.hotel-list-grid { display:grid; gap:1rem; }
+.hotel-dashboard-grid { display:grid; gap:.85rem; margin-block:.75rem; align-items:start; }
+.hotel-dashboard-charts { display:grid; gap:.85rem; min-width:0; }
+.team .hotel-dashboard-charts section { margin:0; padding:.8rem; }
+.hotel-dashboard-summary .hotel-heading img { flex:none; width:clamp(4.5rem,12vw,9rem); }
+.hotel-dashboard-summary .hotel-counts { padding:.35rem 0; background:transparent; }
+.hotel-dashboard-summary .hotel-heading { gap:.8rem; }
+.hotel-dashboard-summary { gap:.85rem; }
+@media(min-width:64rem) {
+  .hotel-dashboard-grid:not(.hotel-dashboard-draft) { grid-template-columns:minmax(0,3fr) minmax(0,2fr); }
+  .hotel-list-grid { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+  .hotel-list-grid .hotel-row { border:1px solid var(--border); border-radius:var(--radius); padding:.8rem; }
+  .hotel-list-grid .hotel-row + .hotel-row { border-top:1px solid var(--border); }
+}
+@media(max-width:40rem) {
+  .hotel-heading h2 { font-size:clamp(1.12rem,5vw,1.65rem); }
+  .hotel-action-menu nav { min-width:11rem; }
+  .hotel-dashboard-summary .hotel-heading img { width:4.5rem; }
+  .hotel-list-row .hotel-heading { gap:.6rem; }
 }

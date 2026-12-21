@@ -6,7 +6,7 @@ import { nextDay, propertyToday, readStay, type Stay } from '@/lib/stay'
 import { useAccountAccess } from '@/lib/useAccountAccess'
 import { useMobileMenu } from '@/lib/useMobileMenu'
 import { supabase } from '@/lib/supabase'
-import { AlertLink } from './Messages'
+import { RoleNavLinks } from './RoleNavLinks'
 import { MealPicker, rupees } from './MealPicker'
 import { readMealPlan, writeMealPlan, describeMealPlan, totalServings, type MealPlan } from '@/lib/mealPlan'
 import '../styles/guest.css'
@@ -120,9 +120,7 @@ export function GuestPage({ view }: { view: View }) {
         <span className="menu-icon" aria-hidden="true" /><span className="menu-toggle-label">Menu</span>
       </button>
       <nav id="guest-navigation" className={menuOpen ? 'navigation-open' : ''} aria-label="Guest navigation" onClick={() => setMenuOpen(false)}><Link aria-current={property ? 'page' : undefined} to={home ? '/property' : '/property?' + search}>Property</Link>
-        <Link className="list-property-link" to="/partner/register">List your property</Link>
-        {session && <AlertLink session={session} />}
-        <Link to="/account">{session?'My account':'Sign in'}</Link></nav></header>
+        <RoleNavLinks/></nav></header>
     <main className="guest-main">
       {home ? <><div className="guest-hero"><h1>A restful<br />mountain stay<br /><em>in Tenga</em></h1></div>
         <section className="guest-search-section" aria-label="Stay dates and guests">

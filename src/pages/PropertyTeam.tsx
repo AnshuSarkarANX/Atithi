@@ -1,11 +1,10 @@
 import { PaymentLedger } from './Payments'
-import { AlertLink } from './Messages'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Session } from '@supabase/supabase-js'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { changeTeam, readTeam, type Access, type TeamAction, type TeamRole, type Period } from '@/api/team'
+import { changeTeam, readTeam, readPortfolio, type Access, type TeamAction, type TeamRole, type Period } from '@/api/team'
 import '../styles/team.css'
 import { useAccountAccess } from '@/lib/useAccountAccess'
 import { Dashboard, MyHotels } from './HotelWorkspace'
@@ -37,7 +36,7 @@ export default function PropertyTeam({ session, propertyId, dashboard }: { sessi
     queryKey: [...key, propertyId,period], retry: false, gcTime: 0, refetchInterval: 30000,
     placeholderData: (previous,prior) => dashboard && prior?.queryKey[1]===session.user.id &&
       prior.queryKey[2]===propertyId ? previous : undefined,
-    queryFn: ({ signal }) => readTeam(session.access_token, propertyId, signal,period),
+    queryFn: async ({ signal }) => !propertyId&&role==='owner' ? {...await readPortfolio(session.access_token,signal),invitations:[]} : readTeam(session.access_token, propertyId, signal,period),
   })
   const mutation = useMutation({
     mutationFn: (action: TeamAction) => changeTeam(session.access_token, action),
@@ -50,26 +49,20 @@ export default function PropertyTeam({ session, propertyId, dashboard }: { sessi
   })
   const data = query.data
   const hotel = data?.hotels.find(item => item.id === propertyId)
-  const back = propertyId && role==='owner' && <Link to="/partner">All my hotels</Link>
   if (query.isPending) return <p role="status">Checking hotel access…</p>
   if (!data || data.denied || (propertyId && !hotel)) return <div className="team">
-    {back}<p role="alert">{query.error?.message ?? data?.denied ?? 'You no longer have access to this hotel.'}</p>
+    <p role="alert">{query.error?.message ?? data?.denied ?? 'You no longer have access to this hotel.'}</p>
     <button onClick={() => void query.refetch()}>Retry</button>
     {dashboard&&range.period!=='week'&&<button onClick={()=>setRange({period:'week'})}>Reset dates</button>}</div>
   const busy = mutation.isPending
   const submit = mutation.mutate
-  return <div className="team">
-    <div className="team-line">{back}<span>Signed in as {session.user.email}</span></div>
+  return <div className={dashboard?"team hotel-workspace-wide":!hotel?"team hotel-workspace-wide":"team"}>
     {mutation.isError && <p role="alert">{mutation.error.message}</p>}
     {query.isError && <p role="alert">Refresh failed. Showing the last saved view. <button onClick={()=>void query.refetch()}>Retry</button></p>}
     {data.as_of && <p>Updated {new Date(data.as_of).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})} IST</p>}
-    {dashboard&&hotel&&hotel.status!=='draft'&&<nav className="team-line" aria-label="Hotel inbox">
-      <Link to={'/partner/'+hotel.id+'/inquiries'}>Guest inquiries</Link>
-      {role==='owner'&&<AlertLink session={session} hotel={hotel.id}/>}
-    </nav>}
     {dashboard && hotel ? <><Dashboard hotel={hotel} hotels={data.hotels} range={range} onChange={setRange} loading={query.isPlaceholderData}/>
       {hotel.status!=='draft'&&hotel.role!=='receptionist'&&<PaymentLedger session={session} hotel={hotel.id}/>}</> : !hotel ? <>
-      <MyHotels hotels={data.hotels}/>
+      <MyHotels hotels={data.hotels} canAdd={role==='owner'}/>
     </> : <>
       <section><div className="team-line"><div><h2>{hotel.name}</h2><p>{hotel.locality} · {roles[hotel.role]}</p></div>
         {data.hotels.length > 1 && <label>Switch hotel<select value={hotel.id} disabled={busy}

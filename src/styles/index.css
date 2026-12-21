@@ -138,3 +138,7 @@ button:disabled { opacity: .6; cursor: default; }
   min-height:2.65rem; padding:.45rem .85rem; background:#fffaf1; color:#123a28;
   border:1px solid #fffaf1; border-radius:var(--radius); font-weight:600; text-decoration:none; }
 .account-nav .owner-add-hotel:hover,.owner-topbar-actions .owner-add-hotel:hover { background:#e9e5d8; text-decoration:none; }
+
+.account-nav a[aria-current="page"] { text-decoration:underline; text-underline-offset:.3em; }
+.account-nav .list-property-link { display:inline-flex; align-items:center; min-height:2.75rem; padding:.4rem .7rem; background:var(--primary-foreground); color:var(--primary); border-radius:var(--radius); }
+.legacy-inventory-links { display:flex; flex-wrap:wrap; gap:1rem; margin-bottom:1rem; }

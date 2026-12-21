@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Session } from '@supabase/supabase-js'
 import { toast } from 'sonner'
@@ -39,11 +38,10 @@ export default function PropertyInventory({session,propertyId}:{session:Session;
     },
   })
   const data=query.data
-  const back=<Link to={'/partner/'+propertyId+'/dashboard'}>Back to dashboard</Link>
   const denied=query.error instanceof InventoryDenied || save.error instanceof InventoryDenied
   if(query.isPending) return <p role="status">Loading rooms and meals…</p>
-  if(!data||denied) return <div className="team">{back}<p role="alert">{query.error?.message || save.error?.message}</p>
-    <Link to="/partner">My hotels</Link> <button onClick={()=>void query.refetch().then(result=>{
+  if(!data||denied) return <div className="team"><p role="alert">{query.error?.message || save.error?.message}</p>
+    <button onClick={()=>void query.refetch().then(result=>{
       if(result.isSuccess) save.reset()
     })}>Retry</button></div>
   const stock=data
@@ -202,7 +200,7 @@ export default function PropertyInventory({session,propertyId}:{session:Session;
     </section>
   }
   return <div className="team stock">
-    <div className="team-line">{back}<strong>{stock.name}</strong>
+    <div className="team-line"><strong>{stock.name}</strong>
       <button className="secondary" disabled={query.isFetching||busy} onClick={()=>void query.refetch()}>Refresh</button></div>
     <nav aria-label="Inventory sections"><a href="#stock-type">Room types</a><a href="#stock-room">Numbered rooms</a><a href="#stock-meal">Meals</a></nav>
     {query.isError && <p role="alert">Refresh failed. Showing the last saved inventory.</p>}

@@ -109,7 +109,7 @@ export default function Calendar(access:Access){
   const types=new Map(board?.rooms.map(r=>[r.type,r.name]))
   const base='/partner/'+hotel
   return <div className="team room-calendar">
-    <nav><Link to={base+'/dashboard'}>Back to dashboard</Link> · <Link to={base+'/front-desk'}>Front desk</Link></nav>
+    <nav><Link to={base+'/front-desk'}>Front desk</Link></nav>
     <h2>{board?.name}</h2>
     <div className="calendar-tools">
       <label>Room type<select value={type} onChange={e=>setType(e.target.value)}>

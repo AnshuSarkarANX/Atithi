@@ -70,7 +70,7 @@ Inside the hotel workspace, the same colours frame compact lists and room schedu
 
 ## Colors
 
-Forest green carries primary actions, navigation and body text. Warm paper frames lighter cream panels. Gold accents the guest welcome underline and the joined marketplace search frames. Hotel and portfolio occupancy uses green at 70% or more, yellow from 40% to below 70%, red below 40%, and neutral for unavailable capacity. History lines use current occupancy color and rounded monotone cubic interpolation; exact daily values appear on inspection. Missing history remains blank. Live capacity uses pie charts with readable counts.
+Forest green carries primary actions, navigation and body text. Warm paper frames lighter cream panels. Gold accents the guest welcome underline and the joined marketplace search frames. Hotel and portfolio charts use green at 70% or more, yellow from 40% to below 70%, red below 40%, and neutral for unavailable capacity. Card borders use the standard neutral border. History lines use current occupancy color and rounded monotone cubic interpolation; exact daily values appear on inspection. Missing history remains blank. Live capacity uses pie charts with readable counts.
 
 **The Contrast Rule.** Place guest search fields on an opaque surface, even over artwork.
 
@@ -94,7 +94,7 @@ Give inputs and buttons matching small radii. Use slightly broader corners on ph
 
 - Primary buttons lighten on hover. Secondary actions use a fine outline. Keep the keyboard focus outline offset from the edge.
 - Marketplace search uses joined cream fields with visible labels inside, one horizontal row on desktop and stacked fields on narrower screens. Mobile results group Search and Filters together. On desktop, results scroll beside an open filter panel. Hotel listings pair a landscape crop with a guest split and a stay total.
-- Navigation uses the Atithi wordmark. Keep the selected hotel visible inside the workspace and highlight its current section in a lighter green.
+- Navigation uses the Atithi wordmark and role-specific links. Owner navigation contains My hotels, Notifications and My account. Add hotel is in My hotels. Contextual hotel actions use a three-dot menu beside the hotel name. Desktop hotel dashboards use a 60/40 summary-and-chart grid that stacks on mobile.
 
 ## Do's and Don'ts
 

@@ -46,10 +46,9 @@ export default function Rates({session,propertyId}:{session:Session;propertyId:s
     },
   })
   const data=query.data
-  const back=<Link to={'/partner/'+propertyId+'/dashboard'}>Back to dashboard</Link>
   const denied=[query.error,save.error,preview.error].find(error=>error instanceof InventoryDenied)
   if(query.isPending) return <p role="status">Loading rates…</p>
-  if(!data||denied) return <div className="team">{back}<p role="alert">{denied?.message||query.error?.message}</p>
+  if(!data||denied) return <div className="team"><p role="alert">{denied?.message||query.error?.message}</p>
     <button onClick={()=>void query.refetch().then(r=>{if(r.isSuccess){save.reset();preview.reset()}})}>Retry</button></div>
   const busy=save.isPending||preview.isPending
   const options=data.types.map(t=>({id:t.id,label:t.name+' · '+t.capacity+' guests · Base '+money(t.rate)+(t.advance===null?' · Online booking off':'')}))
@@ -72,7 +71,7 @@ export default function Rates({session,propertyId}:{session:Session;propertyId:s
   }
   const offer=preview.data?.offer
   return <div className="team stock rates">
-    <div className="team-line">{back}<strong>{data.name}</strong>
+    <div className="team-line"><strong>{data.name}</strong>
       <button className="secondary" disabled={busy||query.isFetching} onClick={()=>{preview.reset();void query.refetch()}}>Refresh</button></div>
     {query.isError && <p role="alert">Refresh failed. Showing the last saved rules.</p>}
     <nav aria-label="Rate sections"><a href="#match">Check a stay</a><a href="#change">Set dates</a><a href="#rules">Upcoming rules</a></nav>
